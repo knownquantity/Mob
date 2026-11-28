@@ -5,6 +5,7 @@
 # Mob
 
 [![Discord](https://img.shields.io/badge/Discord-join%20the%20Mob-5865F2?logo=discord&logoColor=white)](https://discord.gg/7uuTp76w)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **Fuck it, push to main.**
 
