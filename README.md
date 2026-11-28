@@ -10,7 +10,26 @@
 
 **"Fuck it, push to main."**
 
-Mob is a merge gate for agent swarms. Your agents push straight to main: no code review, no pull requests, no CI queue. Mob runs every change against a recording of what your code does today and lands it only if every output stays byte-identical (and, if you asked for speed, only if it is measurably faster). Everything else is refused, with the reason sent back to the agent.
+Mob is a merge gate for agent swarms. Point 5, 50 or 500 agents at one repo and let them all push straight to main. There are no pull requests, no code review and no CI queue. Mob checks every push against a recording of what your code does today. It lands a push only if nothing your users depend on changed, and refuses the rest with the reason.
+
+## Why this exists
+
+Agents now write code faster than people can read it. One agent is manageable: you review its pull request. A swarm is not. Twenty agents working all night produce thousands of attempts, and most of them are wrong. Nobody can review that many, so in practice people either throttle the swarm down to what they can read, or merge without reading and hope.
+
+Pull requests, review and CI were built for a few humans making a few careful changes a day. A swarm needs the opposite: thousands of cheap attempts, with an automatic referee that a wrong attempt cannot get past. Then the swarm can work in parallel, and humans spend their time choosing the goal instead of reading diffs.
+
+Mob is that referee. You write down once what "correct" means: these inputs must keep producing exactly these outputs. Optionally, you can also require "and get faster." After that, every push is judged by running the code, never by a model's opinion. A change that breaks something is refused even if it passes the project's own tests. In our first run, 29 of the bad changes passed every official test, and Mob refused all 29.
+
+## What it's for
+
+Large, ambitious projects where many agents attack one codebase at once, and where "correct" can be checked by running the code:
+
+- **Speed-ups.** "Make this 3× faster without changing a single output." The swarm tries thousands of ideas, and only the real wins land.
+- **Rewrites and ports.** Move a library to new internals, a new language target or a new architecture. The old version's outputs are the spec the new one must match.
+- **Refactors and cleanups at scale.** Remove a dependency, split a module or modernize a codebase, with `goal: 'same'` guaranteeing behavior doesn't move.
+- **Anything with a clear answer key.** Parsers, formatters, compilers, engines, converters, data pipelines: code where the same input should always give the same output.
+
+It is not for work where "correct" is a matter of taste, such as UI design or product copy. It also doesn't fit code whose output changes from run to run.
 
 ## The first result
 
@@ -68,13 +87,37 @@ Agents cannot change `mob.config.mjs` or `.mob/`; the gate refuses those commits
 
 Today Mob handles JavaScript and TypeScript modules with deterministic output.
 
-## Repository
+## Layout
 
-- `bin/`, `src/`: the `mob` command and the gate.
-- `examples/wordfreq/`: a small project to try it on.
-- `experiments/`: the harnesses behind the published runs (commonmark.js, Prettier, and the Stockfish-to-TypeScript plan).
-- `results/`: the reports.
-- `web/`: the mob.computer page (static: open `web/index.html`).
+```text
+Mob/
+├── bin/
+│   └── mob.mjs                 # The `mob` command: init, status, check
+├── src/
+│   ├── gate.mjs                # Decides whether one push lands
+│   ├── worker.mjs              # Runs untrusted agent code in a locked-down process
+│   ├── selftest.mjs            # Plants bugs to test your recorded inputs
+│   ├── config-template.mjs     # Starting mob.config.mjs written by `mob init`
+│   └── agents-section.md       # Instructions `mob init` adds to AGENTS.md
+├── test/
+│   └── gate.test.mjs           # End-to-end tests of init and the gate
+├── examples/
+│   └── wordfreq/               # A small project to try Mob on
+├── experiments/
+│   ├── commonmark/             # The 20-agent commonmark.js run
+│   ├── prettier/               # Prettier speed-up harness (next run)
+│   ├── stockfish/              # Plan for a Stockfish-to-TypeScript port
+│   └── provider.mjs            # Calls the model API for experiment swarms
+├── results/
+│   ├── pushmain.json           # Full commonmark.js report
+│   ├── pushmain.svg            # Speed over time graph
+│   ├── pushmain-analysis.md    # What the official tests would have missed
+│   └── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
+└── web/
+    ├── index.html              # mob.computer
+    ├── assets/                 # Logo, favicons, social cards
+    └── font/                   # Geist Mono
+```
 
 The earlier language-based version of Mob lives at [knownquantity/Mob-Lang](https://github.com/knownquantity/Mob-Lang).
 
