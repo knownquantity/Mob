@@ -58,8 +58,11 @@ Next:
   if (!fs.existsSync(exclude) || !fs.readFileSync(exclude, 'utf8').split('\n').includes('.mob/')) fs.appendFileSync(exclude, '\n.mob/\n')
 
   const head = sh('rev-parse', 'HEAD')
+  // Workers load a snapshot, so agents' later edits to the repo cannot change
+  // the contract. Inputs are collected once, from the repo's own file, so a
+  // config may read sample files relative to itself.
   fs.copyFileSync(configFile, p.config)
-  const config = (await import(pathToFileURL(p.config).href)).default
+  const config = (await import(pathToFileURL(configFile).href)).default
   for (const key of ['entry', 'inputs', 'run']) if (!config[key]) fail(`mob.config.mjs is missing "${key}"`)
   const goal = config.goal ?? 'faster'
   if (!['faster', 'same'].includes(goal)) fail(`goal must be 'faster' or 'same', not ${JSON.stringify(goal)}`)
@@ -71,7 +74,7 @@ Next:
   fs.writeFileSync(p.expected, '[]')
 
   const meta = {
-    root, branch, goal, original: head, inputs: inputs.length, protect: config.protect ?? [],
+    root, branch, goal, original: head, inputs: inputs.length, protect: config.protect ?? [], docs: config.docs ?? [],
     samples: Number(flag('samples', 11)), minMs: Number(flag('min-ms', 100)), alpha: 0.05, minSpeedup: Number(flag('min-speedup', 1)),
     benchCores: process.env.MOB_BENCH_CORES ?? null, forward: flag('forward', null), createdAt: new Date().toISOString()
   }
@@ -108,13 +111,14 @@ Next:
   sh('fetch', '--quiet', 'mob')
 
   appendLog(p, { event: 'init', sha: head, inputs: inputs.length, throws: recorded.throws, goal, noise })
+  const agentsNote = writeAgentsSection(root, goal) ? '\n  AGENTS.md: added the Mob section; commit it so agents see it' : ''
   say(`
 Mob is on.
   recorded:  ${inputs.length} inputs (${recorded.throws} of them throw, which is recorded too)
   goal:      ${goal === 'faster' ? 'identical outputs, measurably faster' : 'identical outputs'}${noise ? `\n  timing:    one pass ${noise.msPerPass.toFixed(0)} ms; main vs itself ${noise.speedup.toFixed(3)}× (should be close to 1)` : ''}
   gate:      git push mob HEAD:main     (agents: see the Mob section in AGENTS.md)
   clone:     git clone -o mob ${p.gate} <dir>  (one copy per agent)
-  progress:  mob status`)
+  progress:  mob status${agentsNote}`)
 }
 
 function writeAgentsSection(root, goal) {
@@ -124,7 +128,9 @@ function writeAgentsSection(root, goal) {
   const next = current.includes('<!-- mob:start -->')
     ? current.replace(/<!-- mob:start -->[\s\S]*?<!-- mob:end -->\n?/, section)
     : (current ? current.replace(/\n*$/, '\n\n') : '') + section
+  if (next === current) return false
   fs.writeFileSync(file, next)
+  return true
 }
 
 function mobDirHere() {

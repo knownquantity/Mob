@@ -1,73 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" font-family="Helvetica, Arial, sans-serif" font-size="13">
-<rect width="900" height="520" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="650" viewBox="0 0 900 650" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<rect width="900" height="650" fill="white"/>
 <text x="70" y="28" font-size="17" font-weight="bold">commonmark.js speed while the swarm pushed to main (× the original)</text>
-<line x1="70" x2="870" y1="460" y2="460" stroke="#eee"/><text x="62" y="464" text-anchor="end" fill="#555">1×</text>
-<line x1="70" x2="870" y1="345.16895206018046" y2="345.16895206018046" stroke="#eee"/><text x="62" y="349.16895206018046" text-anchor="end" fill="#555">2×</text>
-<line x1="70" x2="870" y1="277.9970950968726" y2="277.9970950968726" stroke="#eee"/><text x="62" y="281.9970950968726" text-anchor="end" fill="#555">3×</text>
-<line x1="70" x2="870" y1="193.3705636231754" y2="193.3705636231754" stroke="#eee"/><text x="62" y="197.3705636231754" text-anchor="end" fill="#555">5×</text>
-<line x1="70" x2="870" y1="78.53951568335577" y2="78.53951568335577" stroke="#eee"/><text x="62" y="82.53951568335577" text-anchor="end" fill="#555">10×</text>
-<line x1="70" x2="70" y1="50" y2="460" stroke="#f3f3f3"/><text x="70" y="478" text-anchor="middle" fill="#555">0 h</text>
-<line x1="264.05700424499696" x2="264.05700424499696" y1="50" y2="460" stroke="#f3f3f3"/><text x="264.05700424499696" y="478" text-anchor="middle" fill="#555">2 h</text>
-<line x1="458.114008489994" x2="458.114008489994" y1="50" y2="460" stroke="#f3f3f3"/><text x="458.114008489994" y="478" text-anchor="middle" fill="#555">4 h</text>
-<line x1="652.171012734991" x2="652.171012734991" y1="50" y2="460" stroke="#f3f3f3"/><text x="652.171012734991" y="478" text-anchor="middle" fill="#555">6 h</text>
-<line x1="846.228016979988" x2="846.228016979988" y1="50" y2="460" stroke="#f3f3f3"/><text x="846.228016979988" y="478" text-anchor="middle" fill="#555">8 h</text>
-<line x1="70" x2="870" y1="345.16895206018046" y2="345.16895206018046" stroke="#2a9d8f" stroke-width="1.5" stroke-dasharray="6 4"/><text x="866" y="340.16895206018046" text-anchor="end" fill="#2a9d8f" font-weight="bold">2× reached at 3.61 h</text>
-<line x1="70" x2="870" y1="193.3705636231754" y2="193.3705636231754" stroke="#e9c46a" stroke-width="1.5" stroke-dasharray="6 4"/><text x="866" y="188.3705636231754" text-anchor="end" fill="#e9c46a" font-weight="bold">5× not reached</text>
-<line x1="70" x2="870" y1="78.53951568335577" y2="78.53951568335577" stroke="#e76f51" stroke-width="1.5" stroke-dasharray="6 4"/><text x="866" y="73.53951568335577" text-anchor="end" fill="#e76f51" font-weight="bold">10× not reached</text>
-<line x1="131.90418435415404" x2="131.90418435415404" y1="50" y2="460" stroke="#888" stroke-width="1.5" stroke-dasharray="3 3"/><text x="125.90418435415404" y="64" text-anchor="end" fill="#666">before tuning</text><text x="137.90418435415404" y="64" fill="#666">after tuning</text>
-<line x1="436.8647665251668" x2="436.8647665251668" y1="50" y2="460" stroke="#06a" stroke-width="1" stroke-dasharray="1 3"/><text x="439.8647665251668" y="130" fill="#06a" font-size="11">R1</text>
-<line x1="595.4093389933294" x2="595.4093389933294" y1="50" y2="460" stroke="#06a" stroke-width="1" stroke-dasharray="1 3"/><text x="598.4093389933294" y="144" fill="#06a" font-size="11">R2</text>
-<line x1="624.9060036385689" x2="624.9060036385689" y1="50" y2="460" stroke="#06a" stroke-width="1" stroke-dasharray="1 3"/><text x="627.9060036385689" y="158" fill="#06a" font-size="11">R3</text>
-<line x1="629.7574287446938" x2="629.7574287446938" y1="50" y2="460" stroke="#06a" stroke-width="1" stroke-dasharray="1 3"/><text x="632.7574287446938" y="172" fill="#06a" font-size="11">R4</text>
-<line x1="710.6791995148575" x2="710.6791995148575" y1="50" y2="460" stroke="#06a" stroke-width="1" stroke-dasharray="1 3"/><text x="713.6791995148575" y="186" fill="#06a" font-size="11">R5</text>
-<text x="866" y="388" text-anchor="end" fill="#06a" font-size="11">R1 at 3.78 h: stop after 4 h without a landing ≥1% faster</text>
-<text x="866" y="403" text-anchor="end" fill="#06a" font-size="11">R2 at 5.42 h: stop after 4 h without a landing ≥3% faster</text>
-<text x="866" y="418" text-anchor="end" fill="#06a" font-size="11">R3 at 5.72 h: run until 3× (no stall stop)</text>
-<text x="866" y="433" text-anchor="end" fill="#06a" font-size="11">R4 at 5.77 h: no stall stop until 3×</text>
-<text x="866" y="448" text-anchor="end" fill="#06a" font-size="11">R5 at 6.60 h: no stall stop until 3×, deadline 11:00 UTC</text>
-<line x1="624.9060036385689" x2="624.9060036385689" y1="50" y2="460" stroke="#7a3" stroke-width="1.5" stroke-dasharray="5 2"/><text x="630.9060036385689" y="112" fill="#7a3">5 agents on big rewrites</text>
-<line x1="144.42086112795636" x2="144.42086112795636" y1="50" y2="460" stroke="#a05" stroke-width="1.5" stroke-dasharray="2 4"/><text x="150.42086112795636" y="80" fill="#a05">thinking capped (low)</text>
-<path d="M70.0,460.0 L71.6,460.0 L71.6,455.6 L74.1,455.6 L74.1,452.4 L74.9,452.4 L74.9,450.3 L82.1,450.3 L82.1,445.9 L89.0,445.9 L89.0,445.3 L89.8,445.3 L89.8,443.2 L99.5,443.2 L99.5,440.9 L103.2,440.9 L103.2,438.6 L105.6,438.6 L105.6,438.6 L107.3,438.6 L107.3,438.3 L116.1,438.3 L116.1,426.2 L125.4,426.2 L125.4,406.2 L126.7,406.2 L126.7,400.1 L137.9,400.1 L137.9,393.5 L158.2,393.5 L158.2,393.4 L160.6,393.4 L160.6,390.1 L182.1,390.1 L182.1,382.0 L187.3,382.0 L187.3,382.0 L189.7,382.0 L189.7,382.0 L192.2,382.0 L192.2,382.0 L193.3,382.0 L193.3,380.9 L197.0,380.9 L197.0,377.6 L208.8,377.6 L208.8,374.3 L225.0,374.3 L225.0,371.5 L228.9,371.5 L228.9,371.5 L231.0,371.5 L231.0,371.5 L232.2,371.5 L232.2,371.5 L236.6,371.5 L236.6,371.5 L241.1,371.5 L241.1,371.5 L245.9,371.5 L245.9,371.5 L307.0,371.5 L307.0,370.9 L349.5,370.9 L349.5,370.9 L365.3,370.9 L365.3,369.6 L385.1,369.6 L385.1,366.4 L419.9,366.4 L419.9,317.5 L535.9,317.5 L535.9,315.2 L549.7,315.2 L549.7,313.8 L588.9,313.8 L588.9,312.4 L603.5,312.4 L603.5,312.4 L686.4,312.4 L686.4,309.6 L775.4,309.6 L775.4,309.6 L870.0,309.6" fill="none" stroke="#264653" stroke-width="2.5"/>
-<circle cx="71.64948453608247" cy="455.58633298162385" r="3" fill="#264653"/>
-<circle cx="74.07519708914494" cy="452.3911291462789" r="3" fill="#264653"/>
-<circle cx="74.85142510612492" cy="450.34681238004896" r="3" fill="#264653"/>
-<circle cx="82.12856276531231" cy="445.8753270551436" r="3" fill="#264653"/>
-<circle cx="89.0175864160097" cy="445.2679343182792" r="3" fill="#264653"/>
-<circle cx="89.79381443298969" cy="443.1594271581748" r="3" fill="#264653"/>
-<circle cx="99.49666464523955" cy="440.9297005868697" r="3" fill="#264653"/>
-<circle cx="103.18374772589448" cy="438.58394552432196" r="3" fill="#264653"/>
-<circle cx="105.60946027895694" cy="438.58394552432196" r="3" fill="#264653"/>
-<circle cx="107.25894481503943" cy="438.29304784922255" r="3" fill="#264653"/>
-<circle cx="116.08853850818679" cy="426.2443823868156" r="3" fill="#264653"/>
-<circle cx="125.40327471194664" cy="406.1621587079854" r="3" fill="#264653"/>
-<circle cx="126.66464523953911" cy="400.0517912408389" r="3" fill="#264653"/>
-<circle cx="137.91995148574892" cy="393.4921366446194" r="3" fill="#264653"/>
-<circle cx="158.19890842935115" cy="393.38128606610894" r="3" fill="#264653"/>
-<circle cx="160.6246209824136" cy="390.08979666812166" r="3" fill="#264653"/>
-<circle cx="182.06791995148578" cy="382.03278353594" r="3" fill="#264653"/>
-<circle cx="187.3074590661007" cy="386.22443492956523" r="3" fill="#264653"/>
-<circle cx="189.73317161916316" cy="385.3775771958796" r="3" fill="#264653"/>
-<circle cx="192.1588841722256" cy="383.69673910289566" r="3" fill="#264653"/>
-<circle cx="193.3232261976956" cy="380.89843237670874" r="3" fill="#264653"/>
-<circle cx="197.01030927835052" cy="377.6419897703485" r="3" fill="#264653"/>
-<circle cx="208.75075803517285" cy="374.3495091931831" r="3" fill="#264653"/>
-<circle cx="224.9545178896301" cy="371.5091680735506" r="3" fill="#264653"/>
-<circle cx="228.93268647665252" cy="372.87428855105657" r="3" fill="#264653"/>
-<circle cx="230.970285021225" cy="374.84418314508787" r="3" fill="#264653"/>
-<circle cx="232.23165554881746" cy="376.23718028186954" r="3" fill="#264653"/>
-<circle cx="236.59793814432993" cy="371.89805600659383" r="3" fill="#264653"/>
-<circle cx="241.06124924196484" cy="376.03746213423" r="3" fill="#264653"/>
-<circle cx="245.91267434808978" cy="374.74513011768084" r="3" fill="#264653"/>
-<circle cx="307.04063068526386" cy="370.92754249051325" r="3" fill="#264653"/>
-<circle cx="349.5391146149181" cy="371.31506590324665" r="3" fill="#264653"/>
-<circle cx="365.257731958763" cy="369.5783049176933" r="3" fill="#264653"/>
-<circle cx="385.0515463917526" cy="366.4407740942285" r="3" fill="#264653"/>
-<circle cx="419.88477865372954" cy="317.5383478714201" r="3" fill="#264653"/>
-<circle cx="535.9308671922378" cy="315.2407762476286" r="3" fill="#264653"/>
-<circle cx="549.7089144936326" cy="313.79510330823655" r="3" fill="#264653"/>
-<circle cx="588.9084293511219" cy="312.36193686196634" r="3" fill="#264653"/>
-<circle cx="603.4627046694967" cy="312.9064441176514" r="3" fill="#264653"/>
-<circle cx="686.422073984233" cy="309.5990851444625" r="3" fill="#264653"/>
-<circle cx="775.3972104305641" cy="311.5485169786934" r="3" fill="#264653"/>
-<text x="470" y="505" text-anchor="middle" fill="#333">hours of running time (each dot is one change landed on main)</text>
+<line x1="70" x2="870" y1="520" y2="520" stroke="#eee"/><text x="62" y="524" text-anchor="end" fill="#555">1×</text>
+<line x1="70" x2="870" y1="451.84514025186326" y2="451.84514025186326" stroke="#eee"/><text x="62" y="455.84514025186326" text-anchor="end" fill="#555">1.5×</text>
+<line x1="70" x2="870" y1="403.48849770008553" y2="403.48849770008553" stroke="#eee"/><text x="62" y="407.48849770008553" text-anchor="end" fill="#555">2×</text>
+<line x1="70" x2="870" y1="335.3336379519488" y2="335.3336379519488" stroke="#eee"/><text x="62" y="339.3336379519488" text-anchor="end" fill="#555">3×</text>
+<line x1="70" x2="870" y1="249.46866943229503" y2="249.46866943229503" stroke="#eee"/><text x="62" y="253.46866943229503" text-anchor="end" fill="#555">5×</text>
+<line x1="70" x2="870" y1="132.95716713238048" y2="132.95716713238048" stroke="#eee"/><text x="62" y="136.95716713238048" text-anchor="end" fill="#555">10×</text>
+<text x="18" y="312" transform="rotate(-90 18 312)" text-anchor="middle" fill="#777" font-size="11">speed, log scale</text>
+<line x1="70" x2="70" y1="104" y2="520" stroke="#f3f3f3"/><text x="70" y="538" text-anchor="middle" fill="#555">0 h</text>
+<line x1="172.3541453428864" x2="172.3541453428864" y1="104" y2="520" stroke="#f3f3f3"/><text x="172.3541453428864" y="538" text-anchor="middle" fill="#555">1 h</text>
+<line x1="274.7082906857728" x2="274.7082906857728" y1="104" y2="520" stroke="#f3f3f3"/><text x="274.7082906857728" y="538" text-anchor="middle" fill="#555">2 h</text>
+<line x1="377.0624360286592" x2="377.0624360286592" y1="104" y2="520" stroke="#f3f3f3"/><text x="377.0624360286592" y="538" text-anchor="middle" fill="#555">3 h</text>
+<line x1="479.41658137154553" x2="479.41658137154553" y1="104" y2="520" stroke="#f3f3f3"/><text x="479.41658137154553" y="538" text-anchor="middle" fill="#555">4 h</text>
+<line x1="581.7707267144319" x2="581.7707267144319" y1="104" y2="520" stroke="#f3f3f3"/><text x="581.7707267144319" y="538" text-anchor="middle" fill="#555">5 h</text>
+<line x1="684.1248720573184" x2="684.1248720573184" y1="104" y2="520" stroke="#f3f3f3"/><text x="684.1248720573184" y="538" text-anchor="middle" fill="#555">6 h</text>
+<line x1="786.4790174002047" x2="786.4790174002047" y1="104" y2="520" stroke="#f3f3f3"/><text x="786.4790174002047" y="538" text-anchor="middle" fill="#555">7 h</text>
+<line x1="70" x2="870" y1="403.48849770008553" y2="403.48849770008553" stroke="#2a9d8f" stroke-width="1.5" stroke-dasharray="6 4"/><text x="156.50562947799386" y="397.48849770008553" fill="#2a9d8f" font-weight="bold">2× reached at 3.61 h</text>
+<line x1="70" x2="870" y1="249.46866943229503" y2="249.46866943229503" stroke="#e9c46a" stroke-width="1.5" stroke-dasharray="6 4"/><text x="156.50562947799386" y="243.46866943229503" fill="#e9c46a" font-weight="bold">5× not reached</text>
+<line x1="70" x2="870" y1="132.95716713238048" y2="132.95716713238048" stroke="#e76f51" stroke-width="1.5" stroke-dasharray="6 4"/><text x="156.50562947799386" y="126.95716713238048" fill="#e76f51" font-weight="bold">10× not reached</text>
+<line x1="135.3019447287615" x2="135.3019447287615" y1="58" y2="520" stroke="#888" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="135.3019447287615" cy="50" r="8" fill="white" stroke="#888"/><text x="135.3019447287615" y="54" text-anchor="middle" fill="#888" font-size="10" font-weight="bold">1</text>
+<line x1="148.50562947799386" x2="148.50562947799386" y1="79" y2="520" stroke="#a05" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="148.50562947799386" cy="71" r="8" fill="white" stroke="#a05"/><text x="148.50562947799386" y="75" text-anchor="middle" fill="#a05" font-size="10" font-weight="bold">2</text>
+<line x1="457.0010235414535" x2="457.0010235414535" y1="58" y2="520" stroke="#06a" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="457.0010235414535" cy="50" r="8" fill="white" stroke="#06a"/><text x="457.0010235414535" y="54" text-anchor="middle" fill="#06a" font-size="10" font-weight="bold">3</text>
+<line x1="624.2476970317298" x2="624.2476970317298" y1="58" y2="520" stroke="#06a" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="624.2476970317298" cy="50" r="8" fill="white" stroke="#06a"/><text x="624.2476970317298" y="54" text-anchor="middle" fill="#06a" font-size="10" font-weight="bold">4</text>
+<line x1="655.3633572159673" x2="655.3633572159673" y1="58" y2="520" stroke="#06a" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="655.3633572159673" cy="50" r="8" fill="white" stroke="#06a"/><text x="655.3633572159673" y="54" text-anchor="middle" fill="#06a" font-size="10" font-weight="bold">5</text>
+<line x1="655.3633572159673" x2="655.3633572159673" y1="79" y2="520" stroke="#7a3" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="655.3633572159673" cy="71" r="8" fill="white" stroke="#7a3"/><text x="655.3633572159673" y="75" text-anchor="middle" fill="#7a3" font-size="10" font-weight="bold">6</text>
+<line x1="660.4810644831116" x2="660.4810644831116" y1="100" y2="520" stroke="#06a" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="660.4810644831116" cy="92" r="8" fill="white" stroke="#06a"/><text x="660.4810644831116" y="96" text-anchor="middle" fill="#06a" font-size="10" font-weight="bold">7</text>
+<line x1="745.8444216990788" x2="745.8444216990788" y1="58" y2="520" stroke="#06a" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="745.8444216990788" cy="50" r="8" fill="white" stroke="#06a"/><text x="745.8444216990788" y="54" text-anchor="middle" fill="#06a" font-size="10" font-weight="bold">8</text>
+<path d="M70.0,520.0 L71.7,520.0 L71.7,515.5 L74.3,515.5 L74.3,512.3 L75.1,512.3 L75.1,510.2 L82.8,510.2 L82.8,505.7 L90.1,505.7 L90.1,505.1 L90.9,505.1 L90.9,502.9 L101.1,502.9 L101.1,500.7 L105.0,500.7 L105.0,498.3 L107.6,498.3 L107.6,498.3 L109.3,498.3 L109.3,498.0 L118.6,498.0 L118.6,485.8 L128.4,485.8 L128.4,465.4 L129.8,465.4 L129.8,459.2 L141.6,459.2 L141.6,452.5 L163.0,452.5 L163.0,452.4 L165.6,452.4 L165.6,449.1 L188.2,449.1 L188.2,440.9 L193.7,440.9 L193.7,440.9 L196.3,440.9 L196.3,440.9 L198.9,440.9 L198.9,440.9 L200.1,440.9 L200.1,439.7 L204.0,439.7 L204.0,436.4 L216.4,436.4 L216.4,433.1 L233.5,433.1 L233.5,430.2 L237.7,430.2 L237.7,430.2 L239.8,430.2 L239.8,430.2 L241.1,430.2 L241.1,430.2 L245.7,430.2 L245.7,430.2 L250.5,430.2 L250.5,430.2 L255.6,430.2 L255.6,430.2 L320.1,430.2 L320.1,429.6 L364.9,429.6 L364.9,429.6 L381.5,429.6 L381.5,428.3 L402.3,428.3 L402.3,425.1 L439.1,425.1 L439.1,375.5 L561.5,375.5 L561.5,373.1 L576.0,373.1 L576.0,371.7 L617.4,371.7 L617.4,370.2 L632.7,370.2 L632.7,370.2 L720.3,370.2 L720.3,367.4 L814.1,367.4 L814.1,367.4 L870.0,367.4" fill="none" stroke="#264653" stroke-width="2.5"/>
+<circle cx="71.74002047082907" cy="515.5217427325745" r="3" fill="#264653"/>
+<circle cx="74.29887410440122" cy="512.2797798167122" r="3" fill="#264653"/>
+<circle cx="75.11770726714433" cy="510.205546219757" r="3" fill="#264653"/>
+<circle cx="82.79426816786079" cy="505.6686245242433" r="3" fill="#264653"/>
+<circle cx="90.06141248720573" cy="505.05234311318077" r="3" fill="#264653"/>
+<circle cx="90.88024564994882" cy="502.9129797507335" r="3" fill="#264653"/>
+<circle cx="101.11566018423746" cy="500.6506230344824" r="3" fill="#264653"/>
+<circle cx="105.00511770726715" cy="498.27053984906814" r="3" fill="#264653"/>
+<circle cx="107.5639713408393" cy="498.27053984906814" r="3" fill="#264653"/>
+<circle cx="109.30399181166837" cy="497.9753851348209" r="3" fill="#264653"/>
+<circle cx="118.61821903787103" cy="485.75039773881775" r="3" fill="#264653"/>
+<circle cx="128.4442169907881" cy="465.37428785980956" r="3" fill="#264653"/>
+<circle cx="129.77482088024564" cy="459.17450038094876" r="3" fill="#264653"/>
+<circle cx="141.64790174002047" cy="452.51885083941875" r="3" fill="#264653"/>
+<circle cx="163.03991811668374" cy="452.4063780573203" r="3" fill="#264653"/>
+<circle cx="165.59877175025588" cy="449.0667205218015" r="3" fill="#264653"/>
+<circle cx="188.21903787103378" cy="440.89179988036835" r="3" fill="#264653"/>
+<circle cx="193.74616171954966" cy="445.14479251390037" r="3" fill="#264653"/>
+<circle cx="196.3050153531218" cy="444.2855417402095" r="3" fill="#264653"/>
+<circle cx="198.86386898669394" cy="442.5801060165966" r="3" fill="#264653"/>
+<circle cx="200.09211873080858" cy="439.74084846027034" r="3" fill="#264653"/>
+<circle cx="203.98157625383828" cy="436.43675059625605" r="3" fill="#264653"/>
+<circle cx="216.36642784032753" cy="433.096087376498" r="3" fill="#264653"/>
+<circle cx="233.45957011258955" cy="430.2141802892611" r="3" fill="#264653"/>
+<circle cx="237.6560900716479" cy="431.5992781396086" r="3" fill="#264653"/>
+<circle cx="239.80552712384852" cy="433.59800045940625" r="3" fill="#264653"/>
+<circle cx="241.13613101330603" cy="435.0113829201408" r="3" fill="#264653"/>
+<circle cx="245.74206755373595" cy="430.6087592652269" r="3" fill="#264653"/>
+<circle cx="250.4503582395087" cy="434.8087420679017" r="3" fill="#264653"/>
+<circle cx="255.568065506653" cy="433.4974978755006" r="3" fill="#264653"/>
+<circle cx="320.0511770726714" cy="429.62404311232564" r="3" fill="#264653"/>
+<circle cx="364.88229273285566" cy="430.0172375993917" r="3" fill="#264653"/>
+<circle cx="381.4636642784033" cy="428.25506059941563" r="3" fill="#264653"/>
+<circle cx="402.3439099283521" cy="425.0716146907294" r="3" fill="#264653"/>
+<circle cx="439.0890481064483" cy="375.4535432061238" r="3" fill="#264653"/>
+<circle cx="561.5046059365404" cy="373.1223485829598" r="3" fill="#264653"/>
+<circle cx="576.0388945752303" cy="371.6555194542108" r="3" fill="#264653"/>
+<circle cx="617.3899692937564" cy="370.20137984043413" r="3" fill="#264653"/>
+<circle cx="632.7430910951894" cy="370.75385549498293" r="3" fill="#264653"/>
+<circle cx="720.2558853633573" cy="367.39809614657656" r="3" fill="#264653"/>
+<circle cx="814.114636642784" cy="369.3760562515523" r="3" fill="#264653"/>
+<text x="431.0890481064483" y="379.4535432061238" text-anchor="end" fill="#264653" font-size="12">one change: 1.34× faster</text>
+<text x="470" y="558" text-anchor="middle" fill="#333">hours of running time (each dot is one change landed on main)</text>
+<text x="70" y="584" fill="#888" font-size="11" font-weight="bold">1</text><text x="86" y="584" fill="#888" font-size="11">0.64 h: agents assigned to the slowest functions</text>
+<text x="470" y="584" fill="#a05" font-size="11" font-weight="bold">2</text><text x="486" y="584" fill="#a05" font-size="11">0.77 h: model thinking capped (low)</text>
+<text x="70" y="601" fill="#06a" font-size="11" font-weight="bold">3</text><text x="86" y="601" fill="#06a" font-size="11">3.78 h: stop rule: stop after 4 h without a landing ≥1% faster</text>
+<text x="470" y="601" fill="#06a" font-size="11" font-weight="bold">4</text><text x="486" y="601" fill="#06a" font-size="11">5.42 h: stop rule: stop after 4 h without a landing ≥3% faster</text>
+<text x="70" y="618" fill="#06a" font-size="11" font-weight="bold">5</text><text x="86" y="618" fill="#06a" font-size="11">5.72 h: stop rule: run until 3× (no stall stop)</text>
+<text x="470" y="618" fill="#7a3" font-size="11" font-weight="bold">6</text><text x="486" y="618" fill="#7a3" font-size="11">5.72 h: 5 agents moved to big rewrites only</text>
+<text x="70" y="635" fill="#06a" font-size="11" font-weight="bold">7</text><text x="86" y="635" fill="#06a" font-size="11">5.77 h: stop rule: no stall stop below 3×</text>
+<text x="470" y="635" fill="#06a" font-size="11" font-weight="bold">8</text><text x="486" y="635" fill="#06a" font-size="11">6.60 h: stop rule: no stall stop below 3×, deadline 11:00 UTC</text>
 </svg>

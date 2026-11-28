@@ -85,6 +85,7 @@ export function runJob(p, meta, job, { timeoutMs = 600000 } = {}) {
 }
 
 const PROTECTED = ['mob.config.mjs', '.mob/']
+const isDocs = (file, extra) => /\.(md|markdown|txt)$/i.test(file) || /(^|\/)(LICENSE|AUTHORS|CHANGELOG)[^/]*$/.test(file) || extra.some((rule) => (rule.endsWith('/') ? file.startsWith(rule) : file === rule))
 const isProtected = (file, extra) => [...PROTECTED, ...extra].some((rule) => (rule.endsWith('/') ? file.startsWith(rule) : file === rule))
 
 // The full gate for `newSha` against main at `baseSha`. `gitDir` holds both
@@ -105,6 +106,8 @@ export async function judge(p, { gitDir, baseSha, newSha, log = () => {} }) {
   log('checking recorded outputs…')
   const checked = await runJob(p, meta, { mode: 'check', lib: cand })
   if (!checked.ok) return { landed: false, reason: checked.reason, detail: checked.detail, first: checked.first }
+  // Documentation cannot make code faster or slower, so it lands untimed.
+  if (changed.every((file) => isDocs(file, meta.docs ?? []))) return { landed: true, reason: 'docs-only', detail: `only documentation changed; all ${meta.inputs} recorded outputs identical` }
   if (meta.goal !== 'faster') return { landed: true, reason: 'identical', detail: `all ${meta.inputs} recorded outputs identical` }
   const timings = []
   for (const run of [1, 2]) {

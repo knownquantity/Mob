@@ -25,5 +25,10 @@ export default {
 
   // Optional: more files or folders (ending in /) agents may not change, such
   // as tests or fixtures.
-  protect: []
+  protect: [],
+
+  // Optional: more files or folders (ending in /) that are documentation.
+  // Commits that change only documentation land without a speed test.
+  // Markdown, .txt, LICENSE and CHANGELOG files always count.
+  docs: []
 }

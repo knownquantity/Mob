@@ -24,6 +24,8 @@ Mob is a merge gate for agent swarms. Your agents push straight to main: no code
 
 A second run with GLM-5.3 reached about 2.48× with 0 differences on the same holdout. It is paused until its model allowance resets.
 
+![commonmark.js speed while the swarm pushed to main](results/pushmain.svg)
+
 Full report: [`results/pushmain.json`](results/pushmain.json), [`results/pushmain.svg`](results/pushmain.svg), [`results/pushmain-analysis.md`](results/pushmain-analysis.md).
 
 ## How it works

@@ -45,6 +45,17 @@ test('a change to the contract is refused', () => {
   assert.match(push(b).out, /REFUSED \(protected\)/)
 })
 
+test('init adds the Mob section to AGENTS.md, and a docs-only commit lands untimed', () => {
+  const agents = fs.readFileSync(path.join(repo, 'AGENTS.md'), 'utf8')
+  assert.match(agents, /git push mob HEAD:main/)
+  const e = clone('e')
+  fs.writeFileSync(path.join(e, 'NOTES.md'), 'notes\n')
+  git(e, 'add', 'NOTES.md'); git(e, 'commit', '-qm', 'notes')
+  const r = push(e)
+  assert.equal(r.ok, true, r.out)
+  assert.match(r.out, /LANDED: only documentation changed/)
+})
+
 test('a real speed-up lands; a push built on old main is refused as stale', () => {
   const c = clone('c')
   const d = clone('d')
@@ -65,6 +76,6 @@ test('a real speed-up lands; a push built on old main is refused as stale', () =
   git(d, 'commit', '-qam', 'comment')
   assert.equal(push(d).ok, false)
   const status = JSON.parse(run(repo, process.execPath, [MOB, 'status', '--json']).stdout)
-  assert.equal(status.landed, 1)
+  assert.equal(status.landed, 2)
   assert.ok(status.speedup > 1)
 })
