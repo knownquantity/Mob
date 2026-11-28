@@ -2,10 +2,11 @@
   <img src="web/assets/m-logo.png" alt="Mob" width="240">
 </p>
 
-# Mob
-
-[![Discord](https://img.shields.io/badge/Discord-join%20the%20Mob-5865F2?logo=discord&logoColor=white)](https://discord.gg/Ymfn99CrvM)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+<h1 align="center">
+  Mob
+  <a href="https://discord.gg/Ymfn99CrvM"><img src="https://img.shields.io/badge/Discord-join%20the%20Mob-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+</h1>
 
 **Fuck it, push to main.**
 
