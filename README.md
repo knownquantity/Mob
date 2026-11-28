@@ -1,4 +1,10 @@
+<p align="center">
+  <img src="web/assets/m-logo.png" alt="Mob" width="240">
+</p>
+
 # Mob
+
+[![Discord](https://img.shields.io/badge/Discord-join%20the%20Mob-5865F2?logo=discord&logoColor=white)](https://discord.gg/7uuTp76w)
 
 **Fuck it, push to main.**
 
