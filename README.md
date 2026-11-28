@@ -63,6 +63,7 @@ Today Mob handles JavaScript and TypeScript modules with deterministic output.
 - `examples/wordfreq/`: a small project to try it on.
 - `experiments/`: the harnesses behind the published runs (commonmark.js, Prettier, and the Stockfish-to-TypeScript plan).
 - `results/`: the reports.
+- `web/`: the mob.computer page (static: open `web/index.html`).
 
 The earlier language-based version of Mob lives at [knownquantity/Mob-Lang](https://github.com/knownquantity/Mob-Lang).
 
