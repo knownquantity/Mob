@@ -8,7 +8,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
 </h1>
 
-**Fuck it, push to main.**
+**"Fuck it, push to main."**
 
 Mob is a merge gate for agent swarms. Your agents push straight to main: no code review, no pull requests, no CI queue. Mob runs every change against a recording of what your code does today and lands it only if every output stays byte-identical (and, if you asked for speed, only if it is measurably faster). Everything else is refused, with the reason sent back to the agent.
 
