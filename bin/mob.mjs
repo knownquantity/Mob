@@ -2,8 +2,8 @@
 // mob: let your agent swarm push straight to main.
 //   mob init            set up the gate in this repo (run twice: once to write
 //                       mob.config.mjs, once after you have filled it in).
-//                       The second run also plants small bugs to test the
-//                       recorded inputs (--bugs=N, default 40; 0 skips it)
+//                       The second run also tests the recorded inputs by
+//                       planting small bugs; --fix adds the inputs it finds
 //   mob status [--json] what has landed, what was refused, and why
 //   mob check [rev]     run the gate on a commit without landing it
 //   mob hook ...        called by git; not for direct use
@@ -12,7 +12,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { appendLog, exportTree, git, judge, mobPaths, readLog, readMeta, runJob, withLock } from '../src/gate.mjs'
-import { selfTest } from '../src/selftest.mjs'
+import { neverRun, plantAll, selfTest } from '../src/selftest.mjs'
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src')
 const SELF = fileURLToPath(import.meta.url)
@@ -50,55 +50,81 @@ Next:
   // Step 2: record and turn on the gate.
   const branch = flag('branch', 'main')
   if (sh('rev-parse', '--abbrev-ref', 'HEAD') !== branch) fail(`check out ${branch} first (or pass --branch=<name>)`)
-  if (sh('status', '--porcelain', '--', 'mob.config.mjs')) fail('commit mob.config.mjs first; the gate records from the committed version')
+  if (sh('status', '--porcelain', '--', 'mob.config.mjs', 'mob.inputs.json')) fail('commit mob.config.mjs (and mob.inputs.json) first; the gate records from the committed version')
   if (fs.existsSync(p.dir)) {
     if (!flag('force')) fail('.mob/ already exists; pass --force to start over (this clears the gate and its history)')
     fs.rmSync(p.dir, { recursive: true, force: true })
   }
   fs.mkdirSync(p.dir, { recursive: true })
+  const extraFile = path.join(root, 'mob.inputs.json')
   const exclude = path.join(sh('rev-parse', '--git-path', 'info/exclude').replace(/^(?!\/)/, root + '/'))
   fs.mkdirSync(path.dirname(exclude), { recursive: true })
   if (!fs.existsSync(exclude) || !fs.readFileSync(exclude, 'utf8').split('\n').includes('.mob/')) fs.appendFileSync(exclude, '\n.mob/\n')
 
-  const head = sh('rev-parse', 'HEAD')
   // Workers load a snapshot, so agents' later edits to the repo cannot change
   // the contract. Inputs are collected once, from the repo's own file, so a
-  // config may read sample files relative to itself.
+  // config may read sample files relative to itself. mob.inputs.json holds
+  // inputs the self-test found (`mob init --fix`).
   fs.copyFileSync(configFile, p.config)
   const config = (await import(pathToFileURL(configFile).href)).default
   for (const key of ['entry', 'inputs', 'run']) if (!config[key]) fail(`mob.config.mjs is missing "${key}"`)
   const goal = config.goal ?? 'faster'
   if (!['faster', 'same'].includes(goal)) fail(`goal must be 'faster' or 'same', not ${JSON.stringify(goal)}`)
-  const inputs = await config.inputs()
-  if (!Array.isArray(inputs) || inputs.length === 0) fail('inputs() must return a non-empty array')
-  const json = JSON.stringify(inputs)
-  if (JSON.stringify(JSON.parse(json)) !== json) fail('inputs must survive a JSON round trip unchanged')
-  fs.writeFileSync(p.inputs, json)
-  fs.writeFileSync(p.expected, '[]')
-
+  const own = await config.inputs()
+  if (!Array.isArray(own) || own.length === 0) fail('inputs() must return a non-empty array')
+  let extra = fs.existsSync(extraFile) ? JSON.parse(fs.readFileSync(extraFile, 'utf8')) : []
+  let head = sh('rev-parse', 'HEAD')
   const meta = {
-    root, branch, goal, original: head, inputs: inputs.length, protect: config.protect ?? [], docs: config.docs ?? [],
+    root, branch, goal, original: head, inputs: 0, protect: config.protect ?? [], docs: config.docs ?? [],
     samples: Number(flag('samples', 11)), minMs: Number(flag('min-ms', 100)), alpha: 0.05, minSpeedup: Number(flag('min-speedup', 1)),
     benchCores: process.env.MOB_BENCH_CORES ?? null, forward: flag('forward', null), createdAt: new Date().toISOString()
   }
-  fs.writeFileSync(p.meta, JSON.stringify(meta, null, 2) + '\n')
-
-  say(`Recording ${inputs.length} outputs from ${head.slice(0, 7)}…`)
-  const tree = exportTree(p, sh('rev-parse', '--absolute-git-dir'), head, root)
   const coverage = path.join(p.dir, 'coverage')
-  fs.mkdirSync(coverage)
-  const started = Date.now()
-  const recorded = await runJob(p, meta, { mode: 'record', lib: tree, out: p.expected, coverage })
-  const recordMs = Date.now() - started
-  if (!recorded.ok) fail(`recording failed: ${recorded.reason ?? ''} ${recorded.detail ?? ''}`)
-  if (recorded.throws === recorded.inputs) fail('every input threw an error; check entry and run() in mob.config.mjs')
+  // Records the outputs of `head` for own + extra inputs, with coverage.
+  const recordAt = async () => {
+    const inputs = [...own, ...extra]
+    const json = JSON.stringify(inputs)
+    if (JSON.stringify(JSON.parse(json)) !== json) fail('inputs must survive a JSON round trip unchanged')
+    fs.writeFileSync(p.inputs, json)
+    fs.writeFileSync(p.expected, '[]')
+    Object.assign(meta, { original: head, inputs: inputs.length })
+    fs.writeFileSync(p.meta, JSON.stringify(meta, null, 2) + '\n')
+    say(`Recording ${inputs.length} outputs from ${head.slice(0, 7)}…`)
+    const tree = exportTree(p, sh('rev-parse', '--absolute-git-dir'), head, root)
+    fs.rmSync(coverage, { recursive: true, force: true })
+    fs.mkdirSync(coverage)
+    const recorded = await runJob(p, meta, { mode: 'record', lib: tree, out: p.expected, coverage })
+    if (!recorded.ok) fail(`recording failed: ${recorded.reason ?? ''} ${recorded.detail ?? ''}`)
+    if (recorded.throws === recorded.inputs) fail('every input threw an error; check entry and run() in mob.config.mjs')
+    return { tree, recorded }
+  }
+  let { tree, recorded } = await recordAt()
 
-  // Plant small bugs in the code the inputs ran and see which the check misses.
-  const count = Number(flag('bugs', 40))
+  // Plant a small bug at every place one fits, and see which the check misses.
+  const bugs = flag('bugs', 'all')
+  const count = bugs === 'all' ? Infinity : Number(bugs)
+  const huntMs = Number(flag('hunt-ms', 2000))
   let selftest = null
   if (count > 0) {
-    say(`Self-test: planting up to ${count} small bugs, one at a time, to see if the recorded outputs notice…`)
-    selftest = await selfTest(p, meta, { tree, coverageDir: coverage, count, recordMs, log: say })
+    say('Self-test: planting small bugs, one at a time, to see if the recorded outputs notice…')
+    selftest = await selfTest(p, meta, { tree, coverageDir: coverage, count, huntMs, log: say })
+    if (flag('fix') && selftest.inputsToAdd.length) {
+      const seen = new Set(extra.map((v) => JSON.stringify(v)))
+      const added = selftest.inputsToAdd.filter((v) => !seen.has(JSON.stringify(v)))
+      extra = [...extra, ...added]
+      fs.writeFileSync(extraFile, JSON.stringify(extra, null, 1) + '\n')
+      sh('add', 'mob.inputs.json')
+      sh('commit', '--quiet', '-m', `mob: add ${added.length} inputs found by the self-test`, '--', 'mob.inputs.json')
+      const old = tree
+      head = sh('rev-parse', 'HEAD')
+      ;({ tree, recorded } = await recordAt())
+      fs.rmSync(old, { recursive: true, force: true })
+      // The proof: the bugs those inputs exposed are now refused by the check itself.
+      say('Checking the exposed bugs again with the new inputs…')
+      const again = await plantAll(p, meta, tree, selftest.exposed, { hunt: false })
+      selftest.fixed = { added: added.length, nowCaught: again.filter((r) => r.caught).length, of: again.length, commit: head }
+      selftest.neverRun = neverRun(tree, coverage)
+    }
     fs.writeFileSync(p.selftest, JSON.stringify(selftest, null, 2) + '\n')
   }
   fs.rmSync(coverage, { recursive: true, force: true })
@@ -127,11 +153,11 @@ Next:
   sh('remote', sh('remote').split('\n').includes('mob') ? 'set-url' : 'add', 'mob', p.gate)
   sh('fetch', '--quiet', 'mob')
 
-  appendLog(p, { event: 'init', sha: head, inputs: inputs.length, throws: recorded.throws, goal, noise, selftest: selftest && { planted: selftest.planted, caught: selftest.caught, neverRun: selftest.neverRun.length } })
+  appendLog(p, { event: 'init', sha: head, inputs: meta.inputs, throws: recorded.throws, goal, noise, selftest: selftest && { planted: selftest.planted, caught: selftest.caught, exposed: selftest.exposed.length, unresolved: selftest.unresolved.length, fixed: selftest.fixed ?? null, neverRun: selftest.neverRun.length } })
   const agentsNote = writeAgentsSection(root, goal) ? '\n  AGENTS.md: added the Mob section; commit it so agents see it' : ''
   say(`
 Mob is on.
-  recorded:  ${inputs.length} inputs (${recorded.throws} of them throw, which is recorded too)
+  recorded:  ${meta.inputs} inputs (${recorded.throws} of them throw, which is recorded too)
   goal:      ${goal === 'faster' ? 'identical outputs, measurably faster' : 'identical outputs'}${noise ? `\n  timing:    one pass ${noise.msPerPass.toFixed(0)} ms; main vs itself ${noise.speedup.toFixed(3)}× (should be close to 1)` : ''}
   gate:      git push mob HEAD:main     (agents: see the Mob section in AGENTS.md)
   clone:     git clone -o mob ${p.gate} <dir>  (one copy per agent)
@@ -140,20 +166,28 @@ Mob is on.
 }
 
 function selftestReport(t) {
-  const lines = ['', `Self-test: the recorded outputs caught ${t.caught} of ${t.planted} planted bugs.`]
-  if (t.missed.length) {
-    lines.push('  Missed. No input shows a difference when this line changes, so a real bug here would land:')
-    for (const m of t.missed.slice(0, 12)) lines.push(`    ${m.file}:${m.line}  ${m.from} → ${m.to}   ${m.code}`)
-    if (t.missed.length > 12) lines.push(`    … and ${t.missed.length - 12} more`)
-    lines.push('  Some may change nothing in practice. For the rest, add inputs that use those lines.')
+  const site = (m) => `    ${m.file}:${m.line}:${m.col + 1}  ${m.to ? `${m.from.trim()} → ${m.to.trim()}   ${m.code}` : `delete   ${m.code}`}`
+  const show = (x, n) => { const j = JSON.stringify(x); return j.length > n ? j.slice(0, n) + '…' : j }
+  const lines = ['', `Self-test: planted ${t.planted} bugs, one at a time${t.planted === t.sites ? ', at every place in the code where one fits' : ` (of ${t.sites} places)`}.`, `  ${t.caught} refused by the recorded outputs.`]
+  if (t.fixed) {
+    lines.push(`  ${t.exposed.length} got past them, but Mob found an input that shows each one. Added ${t.fixed.added} inputs to mob.inputs.json (committed ${t.fixed.commit.slice(0, 7)}) and recorded again.`)
+    lines.push(`  Checked again: ${t.fixed.nowCaught} of those ${t.fixed.of} are now refused. In total ${t.caught + t.fixed.nowCaught} of ${t.planted} planted bugs are refused.`)
+  } else if (t.exposed.length) {
+    lines.push(`  ${t.exposed.length} got past them, but Mob found an input that shows each one (${t.inputsToAdd.length} distinct inputs). For example:`)
+    for (const m of t.exposed.slice(0, 6)) lines.push(site(m), `        input ${show(m.input, 60)}`, `          right:    ${show(m.expected, 70)}`, `          with bug: ${show(m.got, 70)}`)
+    lines.push('  Run `mob init --force --fix` to add these inputs, commit them, and record again.')
+  }
+  if (t.unresolved.length) {
+    lines.push(`  ${t.unresolved.length} got past them, and no input Mob tried shows any difference. These probably change nothing; look over them:`)
+    for (const m of t.unresolved.slice(0, 10)) lines.push(site(m) + (m.reached ? '' : '   (never run)') + (m.hung ? '   (hangs)' : ''))
+    if (t.unresolved.length > 10) lines.push(`    … and ${t.unresolved.length - 10} more`)
   }
   if (t.neverRun.length) {
-    lines.push(`  Never run by any input (${t.neverRun.length} function${t.neverRun.length === 1 ? '' : 's'}). Changes inside them cannot be checked:`)
-    for (const f of t.neverRun.slice(0, 12)) lines.push(`    ${f.file}:${f.line}  ${f.name}`)
-    if (t.neverRun.length > 12) lines.push(`    … and ${t.neverRun.length - 12} more`)
+    lines.push(`  Never run by any recorded input (${t.neverRun.length} function${t.neverRun.length === 1 ? '' : 's'}):`)
+    for (const f of t.neverRun.slice(0, 10)) lines.push(`    ${f.file}:${f.line}  ${f.name}`)
+    if (t.neverRun.length > 10) lines.push(`    … and ${t.neverRun.length - 10} more`)
   }
-  if (t.missed.length || t.neverRun.length) lines.push('  Add inputs to mob.config.mjs, commit it, and run `mob init --force` to record again.  Full list: .mob/selftest.json')
-  else lines.push('  Every planted bug was refused, and every function ran.')
+  lines.push('  Full list: .mob/selftest.json')
   return lines.join('\n')
 }
 
@@ -245,7 +279,7 @@ function status() {
   if (flag('json')) return say(JSON.stringify(summary, null, 2))
   say(`main ${main.slice(0, 7)} · goal: ${meta.goal === 'faster' ? 'identical outputs, faster' : 'identical outputs'} · ${meta.inputs} recorded inputs`)
   if (meta.goal === 'faster') say(`speed: ${speedup.toFixed(2)}× the original`)
-  if (summary.selftest) say(`self-test: recorded outputs caught ${summary.selftest.caught} of ${summary.selftest.planted} planted bugs; ${summary.selftest.neverRun} functions never run`)
+  if (summary.selftest) { const t = summary.selftest; say(`self-test: ${t.caught + (t.fixed?.nowCaught ?? 0)} of ${t.planted} planted bugs refused; ${t.unresolved ?? 0} probably change nothing`) }
   say(`landed: ${landed.length}   refused: ${refused.length}${refused.length ? '  (' + Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n} ${r}`).join(', ') + ')' : ''}`)
   if (summary.recent.length) {
     say('\nrecent:')

@@ -55,6 +55,7 @@ async function check() {
       if (got !== expected[i]) {
         differing += 1
         if (!first) first = { input: i, pass, given: clip(JSON.stringify(inputs[i])), expected: clip(expected[i]), got: clip(got) }
+        if (job.stopAtFirst) break
       }
     }
     if (differing) break
@@ -121,5 +122,122 @@ async function bench() {
   return { ok: true, samples: n, currentMs: median(cur), candidateMs: median(cand), speedup: median(ratios), lower: ratios[signRank(n, job.alpha)] }
 }
 
-const modes = { record, check, bench }
+// The self-test's search: the original tree and a tree with one planted bug
+// give the same output on every recorded input. Change recorded inputs a
+// little, again and again, until one makes the two disagree; then make that
+// input as small as it can be while they still disagree.
+const CHARS = ['-', '+', '0', '1', '9', ' ', '\n', '\t', '\\', "'", '"', ':', '#', ',', '.', '_', '/', '<', '>', '&', '*', '[', '{', 'é', '🙂', '\u0000', 'x', 'A']
+
+function rng(seed) {
+  let s = seed >>> 0 || 1
+  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32)
+}
+
+function collectStrings(value, out) {
+  if (out.length >= 2000) return out
+  if (typeof value === 'string') out.push(value)
+  else if (value && typeof value === 'object') for (const v of Object.values(value)) collectStrings(v, out)
+  return out
+}
+
+function* smaller(v) {
+  if (typeof v === 'string') {
+    for (let size = v.length >> 1; size >= 1; size >>= 1) for (let i = 0; i + size <= v.length; i += size) yield v.slice(0, i) + v.slice(i + size)
+  } else if (Array.isArray(v)) {
+    for (let i = 0; i < v.length; i++) yield [...v.slice(0, i), ...v.slice(i + 1)]
+    for (let i = 0; i < v.length; i++) for (const x of smaller(v[i])) { const a = [...v]; a[i] = x; yield a }
+  } else if (v && typeof v === 'object') {
+    for (const k of Object.keys(v)) { const o = { ...v }; delete o[k]; yield o }
+    for (const k of Object.keys(v)) for (const x of smaller(v[k])) yield { ...v, [k]: x }
+  } else if (typeof v === 'number' && v !== 0 && Number.isFinite(v)) {
+    yield 0
+    if (Math.trunc(v / 2) !== v) yield Math.trunc(v / 2)
+  }
+}
+
+async function hunt() {
+  const bugged = await load(job.lib)
+  const original = await load(job.current)
+  const r = rng(job.seed)
+  const pick = (xs) => xs[Math.floor(r() * xs.length)]
+  const sized = inputs.map((v) => [JSON.stringify(v).length, v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v)
+  const strings = collectStrings(inputs, [])
+  const words = [...job.words, ...CHARS]
+  const numbers = [0, 1, -1, ...job.words.map(Number).filter(Number.isFinite)]
+  const kind = (c) => (/\d/.test(c) ? 0 : /\p{L}/u.test(c) ? 1 : /\s/.test(c) ? 2 : 3)
+  const token = () => {
+    if (r() < 0.5) return pick(words)
+    const o = pick(strings) ?? ''
+    const j = Math.floor(r() * o.length)
+    return o.slice(j, j + 1 + Math.floor(r() * 8))
+  }
+  const mutateString = (s) => {
+    let i = Math.floor(r() * (s.length + 1))
+    // Half the time, a place where letters, digits, spaces or symbols meet.
+    if (s.length > 1 && r() < 0.5) for (let t = 0; t < 8; t++) { const j = 1 + Math.floor(r() * (s.length - 1)); if (kind(s[j - 1]) !== kind(s[j])) { i = j; break } }
+    const len = 1 + Math.floor(r() * 4)
+    switch (Math.floor(r() * 7)) {
+      case 0: case 1: return s.slice(0, i) + token() + s.slice(i)
+      case 2: return s.slice(0, i) + s.slice(i + len)
+      case 3: return s.slice(0, i) + token() + s.slice(i + len)
+      case 4: return s.slice(0, i) + s.slice(i, i + len * 4) + s.slice(i)
+      case 5: return s.slice(0, i)
+      default: {
+        const c = s[i]
+        if (!c) return s + token()
+        return s.slice(0, i) + (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()) + s.slice(i + 1)
+      }
+    }
+  }
+  const mutate = (v) => {
+    if (typeof v === 'string') return mutateString(v)
+    if (typeof v === 'number') return pick([-v, v + 1, v - 1, v * 2, Math.trunc(v / 2), v + 0.5, pick(numbers)])
+    if (typeof v === 'boolean') return !v
+    if (v === null) return pick([0, '', false, []])
+    if (Array.isArray(v)) {
+      const a = [...v]
+      const i = Math.floor(r() * a.length)
+      const op = a.length ? Math.floor(r() * 6) : 5
+      if (op <= 1) a[i] = mutate(a[i])
+      else if (op === 2) a.splice(i, 1)
+      else if (op === 3) a.splice(i, 0, a[i])
+      else if (op === 4) a.reverse()
+      else a.push(a.length ? pick(a) : 0)
+      return a
+    }
+    const keys = Object.keys(v)
+    if (!keys.length) return v
+    const o = { ...v }
+    const k = pick(keys)
+    if (r() < 0.8) o[k] = mutate(o[k]); else delete o[k]
+    return o
+  }
+  const differs = async (c) => {
+    const a = await outputOf(original, c)
+    const b = await outputOf(bugged, c)
+    return a === b ? null : [a, b]
+  }
+  const deadline = performance.now() + job.budgetMs
+  let tries = 0
+  while (performance.now() < deadline) {
+    let c = sized[Math.floor(r() ** 2 * sized.length)]
+    for (let k = 1 + Math.floor(r() * 3); k > 0; k--) c = mutate(c)
+    try { c = JSON.parse(JSON.stringify(c) ?? 'null') } catch { continue }
+    tries++
+    if (!(await differs(c))) continue
+    const stop = performance.now() + job.budgetMs / 2
+    for (let improved = true; improved && performance.now() < stop;) {
+      improved = false
+      for (const x of smaller(c)) {
+        if (performance.now() >= stop) break
+        if (await differs(x)) { c = x; improved = true; break }
+      }
+    }
+    const [a, b] = await differs(c)
+    return { ok: true, found: true, input: c, expected: clip(a, 200), got: clip(b, 200), tries }
+  }
+  return { ok: true, found: false, tries }
+}
+
+const modes = { record, check, bench, hunt }
 process.stdout.write(JSON.stringify(await modes[job.mode]()) + '\n')

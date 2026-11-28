@@ -38,21 +38,29 @@ The bugs that only the tests caught are in code the recorded inputs never reach:
 
 Mob is only as strong as the inputs it records. Here, a hand-written input list missed paths that a mature test suite covers.
 
-## The fix: `mob init` now tests its own inputs
+## The fix: `mob init` now tests its own inputs, and finds the missing ones
 
-`mob init` now plants 40 bugs like these in the code the inputs ran (read from V8 coverage of the recording run). It reports each one the recorded outputs miss, with its file and line, plus every function no input ran. On js-yaml it took 51 seconds and reported:
+`mob init` now plants a small bug at every place in the code where one fits: operator swaps (`===`→`!==`, `<`→`<=`, `+`→`-`, `&&`→`||`, `true`→`false`) and deleting one statement. It runs the normal output check on each. For each bug the recorded outputs miss, it searches for an input that shows the bug by changing recorded inputs a little, again and again, then shrinking the one that works. `mob init --fix` adds the inputs it finds to `mob.inputs.json`, commits it, and records again.
 
-- 32 of 40 planted bugs caught.
-- Missed: `lib/type/int.js:115  || → &&   if (ch === '-' || ch === '+') {`. That is the sign handling the `Number()` bug broke.
-- Never run: 15 functions, including `binary`, `octal` and `hexadecimal` in `lib/type/int.js`.
+On js-yaml, starting from the original hand-written inputs (no signed-number input), it took 21 minutes on 4 cores:
 
-Acting on it took one added input, `a: -0x1F\nb: +0b11\nc: -0o17\nd: +42\ne: -0\nf: -1_000`. After `mob init --force`, the same `Number()` commit is refused for changing an output:
+| | Count |
+|---|---|
+| Places a bug was planted | 2,213 |
+| Refused by the original recorded outputs | 1,351 |
+| Got past them; Mob found an input that shows each one | 197 (175 distinct inputs added) |
+| Of those, refused after recording again | 197 of 197 |
+| No input Mob tried shows any difference ("probably change nothing") | 665 |
+
+The test that matters: the `Number()` commit, which broke `-0x1F` and earlier passed the output check, is now refused by an input Mob found on its own:
 
 ```
 WOULD BE REFUSED (changed-output): 1 recorded output(s) differ
-first difference: input #61 "a: -0x1F\nb: +0b11\nc: -0o17\nd: +42\ne: -0\nf: -1_000"
-  expected: ... ["a",-31],["b",3],["c",-15] ...
-  got:      ... ["a",{"$":"NaN"}],["b",{"$":"NaN"}],["c",{"$":"NaN"}] ...
+first difference: input #1714 "-0x4"
+  expected: {"loaded":-4,"dumped":"-4\n"}
+  got:      {"loaded":{"$":"NaN"},"dumped":".nan\n"}
 ```
 
-Before the new input, the same commit passed the output check and was refused only as not faster (0.997×).
+Operator swaps alone were not enough: an earlier version planted only those, found 102 inputs, and the `Number()` commit still passed (the sign line's bug was shown by the input `-0`, which never touches hex). Deleting `ch = value[0];` is a bug that only a signed hex, octal or binary number shows, and the search found one.
+
+What stays: the 665 "probably change nothing" bugs, about half of them in code no input ran, are listed in `.mob/selftest.json` for a person to look over. Planting bugs tests the inputs against bugs of these kinds; a real bug of a different kind can still get through.

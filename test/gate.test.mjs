@@ -80,10 +80,10 @@ test('a real speed-up lands; a push built on old main is refused as stale', () =
   assert.ok(status.speedup > 1)
 })
 
-test('init self-test reports planted bugs the inputs miss and functions they never run', () => {
+test('init self-test finds the input a weak contract misses, and --fix adds it', () => {
   const dir = path.join(tmp, 'weak')
   fs.mkdirSync(dir)
-  // Inputs 5 and 7 never reach x === 0 or below, and never call unused().
+  // The inputs 5 and 7 never reach x === 0 or below, and run() never calls unused().
   fs.writeFileSync(path.join(dir, 'index.js'), [
     'export function sign(x) {',
     "  if (x < 0) return 'neg'",
@@ -97,14 +97,27 @@ test('init self-test reports planted bugs the inputs miss and functions they nev
   ].join('\n'))
   fs.writeFileSync(path.join(dir, 'mob.config.mjs'), "export default { entry: 'index.js', goal: 'same', inputs: () => [5, 7], run: (lib, x) => lib.sign(x) }\n")
   git(dir, 'init', '-q', '-b', 'main'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'weak')
-  const r = run(dir, process.execPath, [MOB, 'init'])
+  const r = run(dir, process.execPath, [MOB, 'init', '--hunt-ms=500'])
   assert.equal(r.status, 0, r.stderr)
   const t = JSON.parse(fs.readFileSync(path.join(dir, '.mob/selftest.json'), 'utf8'))
-  // Reached swaps: x < 0 → x <= 0 changes nothing for 5 and 7 (missed);
-  // x === 0 → x !== 0 turns 'pos' into 'zero' (caught). a + 1 never ran.
-  assert.deepEqual(t.missed.map((m) => `${m.line} ${m.from}→${m.to}`), ['2 <→<='])
+  // x === 0 → x !== 0 turns 5 into 'zero': caught. x < 0 → x <= 0 differs only
+  // at 0, which the search must find. a + 1 → a - 1 never affects an output.
+  assert.equal(t.planted, 3)
   assert.equal(t.caught, 1)
+  assert.deepEqual(t.exposed.map((m) => [m.line, m.input]), [[2, 0]])
+  assert.deepEqual(t.unresolved.map((m) => m.line), [7])
   assert.deepEqual(t.neverRun.map((f) => `${f.line} ${f.name}`), ['6 unused'])
-  assert.match(r.stdout, /caught 1 of 2 planted bugs/)
-  assert.match(r.stdout, /index\.js:2 +< → <=/)
+  assert.match(r.stdout, /index\.js:2:8 +< → <=/)
+
+  const fixed = run(dir, process.execPath, [MOB, 'init', '--force', '--fix', '--hunt-ms=500'])
+  assert.equal(fixed.status, 0, fixed.stderr)
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'mob.inputs.json'), 'utf8')), [0])
+  assert.match(git(dir, 'log', '-1', '--format=%s'), /mob: add 1 inputs/)
+  assert.match(fixed.stdout, /1 of those 1 are now refused\. In total 2 of 3/)
+  // The gate now refuses that bug on a real push.
+  const w = path.join(tmp, 'weak-agent')
+  git(tmp, 'clone', '-q', '-o', 'mob', path.join(dir, '.mob/gate.git'), w)
+  edit(path.join(w, 'index.js'), 'x < 0', 'x <= 0')
+  git(w, 'commit', '-qam', 'off by one')
+  assert.match(push(w).out, /REFUSED \(changed-output\)/)
 })
