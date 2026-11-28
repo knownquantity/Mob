@@ -55,7 +55,7 @@
       "hours": 0.125,
       "speedup": 1.089,
       "inRun": 1.0860733808293122,
-      "summary": "Cheaper character-level work in the block parser \u2014 hoist the per-line NUL scan to one per document, reject block starts/list markers with a single charCode test before any substring+regexp work, and use numeric char tests in advanceOffset.",
+      "summary": "Cheaper character-level work in the block parser — hoist the per-line NUL scan to one per document, reject block starts/list markers with a single charCode test before any substring+regexp work, and use numeric char tests in advanceOffset.",
       "sha": "387036550e14e8ea9826d2f911827e7938f59562",
       "best": 1.089
     },
@@ -73,7 +73,7 @@
       "hours": 0.204,
       "speedup": 1.107,
       "inRun": 1.1098534048325919,
-      "summary": "Skip the slice+regexp `match` work in the inline link path \u2014 hand-roll `spnl`/initial-space skipping and only attempt the link-label, link-title and `<...>` destination regexps when the leading character can start them, plus a numeric code-unit scan for bare destinations.",
+      "summary": "Skip the slice+regexp `match` work in the inline link path — hand-roll `spnl`/initial-space skipping and only attempt the link-label, link-title and `<...>` destination regexps when the leading character can start them, plus a numeric code-unit scan for bare destinations.",
       "sha": "8c818cbd11f5e01cceac83dae6dc8b0fabb11815",
       "best": 1.107
     },
@@ -91,7 +91,7 @@
       "hours": 0.342,
       "speedup": 1.138,
       "inRun": 1.1317083009048998,
-      "summary": "Hand-roll the `& < > \"` escaping in `escapeXml` so the global regexp is scanned only once \u2014 reuse the `test()` match position via `exec()` and splice in replacements directly, dropping the callback-based `String.prototype.replace` pass.",
+      "summary": "Hand-roll the `& < > \"` escaping in `escapeXml` so the global regexp is scanned only once — reuse the `test()` match position via `exec()` and splice in replacements directly, dropping the callback-based `String.prototype.replace` pass.",
       "sha": "25acdc9a4c2a5c57a25633fbba8c956795841489",
       "best": 1.138
     },
@@ -118,7 +118,7 @@
       "hours": 0.475,
       "speedup": 1.226,
       "inRun": 1.2201226315422335,
-      "summary": "Stop walking the whole block tree twice per document \u2014 collect paragraph/heading nodes for inline parsing and flag reference-definition candidates during block finalization, so `processInlines` iterates a small list and `removeLinkReferenceDefinitions` is skipped when no paragraph starts with `[`.",
+      "summary": "Stop walking the whole block tree twice per document — collect paragraph/heading nodes for inline parsing and flag reference-definition candidates during block finalization, so `processInlines` iterates a small list and `removeLinkReferenceDefinitions` is skipped when no paragraph starts with `[`.",
       "sha": "89710b4bedfeae389ed42f4966da0acd8866225d",
       "best": 1.226
     },
@@ -352,7 +352,7 @@
       "hours": 4.944,
       "speedup": 2.417,
       "inRun": 2.407766345780554,
-      "summary": "Replace `unescapeString`'s whole-string entity/escape regexp plus per-match callback with a cheap `\\`/`&` pre-scan (two native `indexOf`s), a hand-rolled capped entity scanner, and a single forward pass that appends slices \u2014 identical matching/decoding semantics.",
+      "summary": "Replace `unescapeString`'s whole-string entity/escape regexp plus per-match callback with a cheap `\\`/`&` pre-scan (two native `indexOf`s), a hand-rolled capped entity scanner, and a single forward pass that appends slices — identical matching/decoding semantics.",
       "sha": "bba77d20df81d45bf43ff64981e3061c49f58367",
       "best": 2.417
     },
@@ -967,7 +967,7 @@
       "n": 4,
       "hours": 0.125,
       "agent": 15,
-      "summary": "Cheaper character-level work in the block parser \u2014 hoist the per-line NUL scan to one per document, reject block starts/list markers with a single charCode test before any substring+regexp work, and use numeric char tests in advanceOffset.",
+      "summary": "Cheaper character-level work in the block parser — hoist the per-line NUL scan to one per document, reject block starts/list markers with a single charCode test before any substring+regexp work, and use numeric char tests in advanceOffset.",
       "files": [
         "lib/blocks.js"
       ],
@@ -989,7 +989,7 @@
       "n": 6,
       "hours": 0.204,
       "agent": 6,
-      "summary": "Skip the slice+regexp `match` work in the inline link path \u2014 hand-roll `spnl`/initial-space skipping and only attempt the link-label, link-title and `<...>` destination regexps when the leading character can start them, plus a numeric code-unit scan for bare destinations.",
+      "summary": "Skip the slice+regexp `match` work in the inline link path — hand-roll `spnl`/initial-space skipping and only attempt the link-label, link-title and `<...>` destination regexps when the leading character can start them, plus a numeric code-unit scan for bare destinations.",
       "files": [
         "lib/inlines.js"
       ],
@@ -1011,7 +1011,7 @@
       "n": 8,
       "hours": 0.342,
       "agent": 14,
-      "summary": "Hand-roll the `& < > \"` escaping in `escapeXml` so the global regexp is scanned only once \u2014 reuse the `test()` match position via `exec()` and splice in replacements directly, dropping the callback-based `String.prototype.replace` pass.",
+      "summary": "Hand-roll the `& < > \"` escaping in `escapeXml` so the global regexp is scanned only once — reuse the `test()` match position via `exec()` and splice in replacements directly, dropping the callback-based `String.prototype.replace` pass.",
       "files": [
         "lib/common.js"
       ],
@@ -1044,7 +1044,7 @@
       "n": 11,
       "hours": 0.475,
       "agent": 1,
-      "summary": "Stop walking the whole block tree twice per document \u2014 collect paragraph/heading nodes for inline parsing and flag reference-definition candidates during block finalization, so `processInlines` iterates a small list and `removeLinkReferenceDefinitions` is skipped when no paragraph starts with `[`.",
+      "summary": "Stop walking the whole block tree twice per document — collect paragraph/heading nodes for inline parsing and flag reference-definition candidates during block finalization, so `processInlines` iterates a small list and `removeLinkReferenceDefinitions` is skipped when no paragraph starts with `[`.",
       "files": [
         "lib/blocks.js"
       ],
@@ -1330,7 +1330,7 @@
       "n": 37,
       "hours": 4.944,
       "agent": 12,
-      "summary": "Replace `unescapeString`'s whole-string entity/escape regexp plus per-match callback with a cheap `\\`/`&` pre-scan (two native `indexOf`s), a hand-rolled capped entity scanner, and a single forward pass that appends slices \u2014 identical matching/decoding semantics.",
+      "summary": "Replace `unescapeString`'s whole-string entity/escape regexp plus per-match callback with a cheap `\\`/`&` pre-scan (two native `indexOf`s), a hand-rolled capped entity scanner, and a single forward pass that appends slices — identical matching/decoding semantics.",
       "files": [
         "lib/common.js"
       ],
@@ -1942,9 +1942,9 @@
         "document": 0,
         "mode": "html",
         "pass": "forward",
-        "input": "* \u1e9e \u0130stanbul [___\u0000nul__[```\\```&ngE; ___\u0000nul it's___---)](javascript:alert(1)) __&copy__  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha< \t\n  \t\u201cq\u201d *'x' =*](\"quoted\" \"*em*\"\n  ***|_\u00fcber_\"q\"\u00df*** \t _the\u2018<http://foo.bar/baz> *<https://a.b/c?d=e&f=g> <a href=\"javascript:alert(1)\">x</a>**[**b>a**na\u00efve `*no em*`***\u00c5 * \u01c5x\u2028y\u3000*\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac&copy;\\\n _ bar- * \"q\"\t\n****e\u0301 [![img](i)](<url with space> \"t\" extra) na\u00efve\u2014 >***_\ud83d\ude00 \\}\u2018\ud83d\udc4d\ud83c\udffd_ I [I\u2014 ```<a href=\"`\">``` ![*\u05e2\u05d1\u05e8\u05d9\u05ea*[][] <http://foo.bar/baz bim> <http://ex.com/\\[\\>](<url with space> 'a' 'b'](file:///etc/passwd \"unclosed )[**[ foo ][] I lorem**](foo(a\u2026 (2435 chars)",
-        "expected": "<ul>\n<li>\u1e9e \u0130stanbul [_<strong>\ufffdnul</strong><a href=\"javascript:alert(1)\"><code>\\</code>\u2267\u0338 <em><strong>\ufffdnul it's</strong></em>---)</a> <strong>&amp;copy</strong>  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha&lt; \t\n\u201cq\u201d <em>'x' =</em>](&quot;quoted&quot; &quot;<em>em</em>&quot;\n<em><strong>|<em>\u00fcber</em>&quot;q&quot;\u00df</strong></em> \t _the\u2018<a href=\"http://foo.bar/baz\">http://foo.bar/baz</a> <em><a href=\"https://a.b/c?d=e&amp;f=g\">https://a.b/c?d=e&amp;f=g</a> <a href=\"javascript:alert(1)\">x</a><em><em>[<strong>b&gt;a</strong>na\u00efve <code>*no em*</code><em><strong>\u00c5 * \u01c5x\u2028y\u3000*\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac\u00a9<br \u2026 (3579 chars)",
-        "got": "<ul>\n<li>\u1e9e \u0130stanbul \u1e9e \u0130stanbul [[__<strong>\ufffdnul\ufffdnul</strong><a href=\"javascript:alert(1)\"><code>\\</code><code>\\</code>\u2267\u0338\u2267\u0338  <em><strong>\ufffdnul it\ufffdnul it''ss</strong></em>---)---)</a>  <strong>&amp;&amp;copycopy</strong>    [[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]][[linklink]]]][[]]alphaalpha&lt;&lt; \t \t\n\n\u201cq\u201d \u201cq\u201d <em>''xx'' = =</em>]]((&quot;&quot;quotedquoted&quot;&quot;  &quot;&quot;<em>emem</em>&quot;&quot;\n\n<em><strong>||<em>\u00fcber\u00fcber</em>&quot;&quot;qq&quot;&quot;\u00df\u00df</strong></em> \t  \t __the\u2018the\u2018<a href=\"http://foo.bar/baz\">http://foo.bar/bazhttp://fo\u2026 (5929 chars)"
+        "input": "* ẞ İstanbul [___\u0000nul__[```\\```&ngE; ___\u0000nul it's___---)](javascript:alert(1)) __&copy__  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha< \t\n  \t“q” *'x' =*](\"quoted\" \"*em*\"\n  ***|_über_\"q\"ß*** \t _the‘<http://foo.bar/baz> *<https://a.b/c?d=e&f=g> <a href=\"javascript:alert(1)\">x</a>**[**b>a**naïve `*no em*`***Å * ǅx y　*Ελληνικά&copy;\\\n _ bar- * \"q\"\t\n****é [![img](i)](<url with space> \"t\" extra) naïve— >***_😀 \\}‘👍🏽_ I [I— ```<a href=\"`\">``` ![*עברית*[][] <http://foo.bar/baz bim> <http://ex.com/\\[\\>](<url with space> 'a' 'b'](file:///etc/passwd \"unclosed )[**[ foo ][] I lorem**](foo(a… (2435 chars)",
+        "expected": "<ul>\n<li>ẞ İstanbul [_<strong>�nul</strong><a href=\"javascript:alert(1)\"><code>\\</code>≧̸ <em><strong>�nul it's</strong></em>---)</a> <strong>&amp;copy</strong>  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha&lt; \t\n“q” <em>'x' =</em>](&quot;quoted&quot; &quot;<em>em</em>&quot;\n<em><strong>|<em>über</em>&quot;q&quot;ß</strong></em> \t _the‘<a href=\"http://foo.bar/baz\">http://foo.bar/baz</a> <em><a href=\"https://a.b/c?d=e&amp;f=g\">https://a.b/c?d=e&amp;f=g</a> <a href=\"javascript:alert(1)\">x</a><em><em>[<strong>b&gt;a</strong>naïve <code>*no em*</code><em><strong>Å * ǅx y　*Ελληνικά©<br … (3579 chars)",
+        "got": "<ul>\n<li>ẞ İstanbul ẞ İstanbul [[__<strong>�nul�nul</strong><a href=\"javascript:alert(1)\"><code>\\</code><code>\\</code>≧̸≧̸  <em><strong>�nul it�nul it''ss</strong></em>---)---)</a>  <strong>&amp;&amp;copycopy</strong>    [[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]][[linklink]]]][[]]alphaalpha&lt;&lt; \t \t\n\n“q” “q” <em>''xx'' = =</em>]]((&quot;&quot;quotedquoted&quot;&quot;  &quot;&quot;<em>emem</em>&quot;&quot;\n\n<em><strong>||<em>überüber</em>&quot;&quot;qq&quot;&quot;ßß</strong></em> \t  \t __the‘the‘<a href=\"http://foo.bar/baz\">http://foo.bar/bazhttp://fo… (5929 chars)"
       },
       "bench": null,
       "edits": [
@@ -1966,9 +1966,9 @@
         "document": 0,
         "mode": "safe",
         "pass": "forward",
-        "input": "* \u1e9e \u0130stanbul [___\u0000nul__[```\\```&ngE; ___\u0000nul it's___---)](javascript:alert(1)) __&copy__  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha< \t\n  \t\u201cq\u201d *'x' =*](\"quoted\" \"*em*\"\n  ***|_\u00fcber_\"q\"\u00df*** \t _the\u2018<http://foo.bar/baz> *<https://a.b/c?d=e&f=g> <a href=\"javascript:alert(1)\">x</a>**[**b>a**na\u00efve `*no em*`***\u00c5 * \u01c5x\u2028y\u3000*\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac&copy;\\\n _ bar- * \"q\"\t\n****e\u0301 [![img](i)](<url with space> \"t\" extra) na\u00efve\u2014 >***_\ud83d\ude00 \\}\u2018\ud83d\udc4d\ud83c\udffd_ I [I\u2014 ```<a href=\"`\">``` ![*\u05e2\u05d1\u05e8\u05d9\u05ea*[][] <http://foo.bar/baz bim> <http://ex.com/\\[\\>](<url with space> 'a' 'b'](file:///etc/passwd \"unclosed )[**[ foo ][] I lorem**](foo(a\u2026 (2435 chars)",
-        "expected": "<ul data-sourcepos=\"1:1-5:470\">\n<li data-sourcepos=\"1:1-5:470\">\u1e9e \u0130stanbul [_<strong>\ufffdnul</strong><a><code>\\</code>\u2267\u0338 <em><strong>\ufffdnul it's</strong></em>---)</a> <strong>&amp;copy</strong>  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha&lt; \t\n\u201cq\u201d <em>'x' =</em>](&quot;quoted&quot; &quot;<em>em</em>&quot;\n<em><strong>|<em>\u00fcber</em>&quot;q&quot;\u00df</strong></em> \t _the\u2018<a href=\"http://foo.bar/baz\">http://foo.bar/baz</a> <em><a href=\"https://a.b/c?d=e&amp;f=g\">https://a.b/c?d=e&amp;f=g</a> <!-- raw HTML omitted -->x<!-- raw HTML omitted --><em><em>[<strong>b&gt;a</strong>na\u00efve <code>*no em\u2026 (4140 chars)",
-        "got": "<ul data-sourcepos=\"1:1-5:470\">\n<li data-sourcepos=\"1:1-5:470\">\u1e9e \u0130stanbul [_<strong>\ufffdnul</strong><a data-sourcepos=\"0:0-0:0\"><code>\\</code>\u2267\u0338 <em><strong>\ufffdnul it's</strong></em>---)</a> <strong>&amp;copy</strong>  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha&lt; \t\n\u201cq\u201d <em>'x' =</em>](&quot;quoted&quot; &quot;<em>em</em>&quot;\n<em><strong>|<em>\u00fcber</em>&quot;q&quot;\u00df</strong></em> \t _the\u2018<a data-sourcepos=\"0:0-0:0\" href=\"http://foo.bar/baz\">http://foo.bar/baz</a> <em><a data-sourcepos=\"0:0-0:0\" href=\"https://a.b/c?d=e&amp;f=g\">https://a.b/c?d=e&amp;f=g</a> <!-- raw HTML omitted -->x\u2026 (4390 chars)"
+        "input": "* ẞ İstanbul [___\u0000nul__[```\\```&ngE; ___\u0000nul it's___---)](javascript:alert(1)) __&copy__  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha< \t\n  \t“q” *'x' =*](\"quoted\" \"*em*\"\n  ***|_über_\"q\"ß*** \t _the‘<http://foo.bar/baz> *<https://a.b/c?d=e&f=g> <a href=\"javascript:alert(1)\">x</a>**[**b>a**naïve `*no em*`***Å * ǅx y　*Ελληνικά&copy;\\\n _ bar- * \"q\"\t\n****é [![img](i)](<url with space> \"t\" extra) naïve— >***_😀 \\}‘👍🏽_ I [I— ```<a href=\"`\">``` ![*עברית*[][] <http://foo.bar/baz bim> <http://ex.com/\\[\\>](<url with space> 'a' 'b'](file:///etc/passwd \"unclosed )[**[ foo ][] I lorem**](foo(a… (2435 chars)",
+        "expected": "<ul data-sourcepos=\"1:1-5:470\">\n<li data-sourcepos=\"1:1-5:470\">ẞ İstanbul [_<strong>�nul</strong><a><code>\\</code>≧̸ <em><strong>�nul it's</strong></em>---)</a> <strong>&amp;copy</strong>  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha&lt; \t\n“q” <em>'x' =</em>](&quot;quoted&quot; &quot;<em>em</em>&quot;\n<em><strong>|<em>über</em>&quot;q&quot;ß</strong></em> \t _the‘<a href=\"http://foo.bar/baz\">http://foo.bar/baz</a> <em><a href=\"https://a.b/c?d=e&amp;f=g\">https://a.b/c?d=e&amp;f=g</a> <!-- raw HTML omitted -->x<!-- raw HTML omitted --><em><em>[<strong>b&gt;a</strong>naïve <code>*no em… (4140 chars)",
+        "got": "<ul data-sourcepos=\"1:1-5:470\">\n<li data-sourcepos=\"1:1-5:470\">ẞ İstanbul [_<strong>�nul</strong><a data-sourcepos=\"0:0-0:0\"><code>\\</code>≧̸ <em><strong>�nul it's</strong></em>---)</a> <strong>&amp;copy</strong>  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha&lt; \t\n“q” <em>'x' =</em>](&quot;quoted&quot; &quot;<em>em</em>&quot;\n<em><strong>|<em>über</em>&quot;q&quot;ß</strong></em> \t _the‘<a data-sourcepos=\"0:0-0:0\" href=\"http://foo.bar/baz\">http://foo.bar/baz</a> <em><a data-sourcepos=\"0:0-0:0\" href=\"https://a.b/c?d=e&amp;f=g\">https://a.b/c?d=e&amp;f=g</a> <!-- raw HTML omitted -->x… (4390 chars)"
       },
       "bench": null,
       "edits": [
@@ -2050,9 +2050,9 @@
         "document": 3,
         "mode": "html",
         "pass": "forward",
-        "input": "-10) <custom-element attr=\"1\">\n      *x*\n\t</custom-element>\n     [bar]:https://ex.com/\ud835\udd18  \n     >\\  <a href=\"\\\"\"> _[\ufeffbom [bar] [1] quux](\u00e4/\u00fc) 'tis I_\n     ___\n-  *     2) </foo >ipsum *``````\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac [\u1e9e] [ foo ] bar *** [bar][] *foo**bar**baz** \u200bzw_<!-- comment --> caf\u00e9 ![bar]_ ..._<a href=\"\\\"\"> [baz:_under_1._alpha ***[a](a b 't') \u201cq\u201d***ipsum]( http://example.com \"*em*\")__foo_ bar_&gta&b**\\! \ufeffbom a*x1*a&b** \u2019Kfoo;!['\"' [\\!na\u00efve &#0; ----](foo(and(bar) \"&amp; &copy;\" )](/u?a=b&c=d \"multi\n        line\")  \u200b[bar] [link]] caf\u00e9_\"q\"_\ud800lone_ [* * \\\n      __tab\there*1.*K_;+****\u00a0nbsp_\u200bzw | ***\ud83d\udc4d\ud83c\udffd  _ na\u2026 (4561 chars)",
-        "expected": "<p>-10) <custom-element attr=\"1\">\n<em>x</em>\n</custom-element>\n[bar]:https://ex.com/\ud835\udd18<br />\n&gt;\\  &lt;a href=&quot;&quot;&quot;&gt; <em><a href=\"%C3%A4/%C3%BC\">\ufeffbom [bar] [1] quux</a> 'tis I</em>\n___</p>\n<ul>\n<li>\n<ul>\n<li>\n<pre><code>2) &lt;/foo &gt;ipsum *``````\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac [\u1e9e] [ foo ] bar *** [bar][] *foo**bar**baz** \u200bzw_&lt;!-- comment --&gt; caf\u00e9 ![bar]_ ..._&lt;a href=&quot;\\&quot;&quot;&gt; [baz:_under_1._alpha ***[a](a b 't') \u201cq\u201d***ipsum]( http://example.com &quot;*em*&quot;)__foo_ bar_&amp;gta&amp;b**\\! \ufeffbom a*x1*a&amp;b** \u2019Kfoo;!['&quot;' [\\!na\u00efve &amp;#0; ----](foo(and(bar) &quot;&amp\u2026 (6226 chars)",
-        "got": "<p>-10) <custom-element attr=\"1\">\n<em>x</em>\n</custom-element>\n[bar]:https://ex.com/\ud835\udd18<br />\n&gt;\\  &lt;a href=&quot;&quot;&quot;&gt; <em><a href=\"%C3%A4/%C3%BC\">\ufeffbom [bar] [1] quux</a> 'tis I</em>\n___</p>\n<ul>\n<li>\n<ul>\n<li>\n<pre><code>2) &lt;/foo &gt;ipsum *``````\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac [\u1e9e] [ foo ] bar *** [bar][] *foo**bar**baz** \u200bzw_&lt;!-- comment --&gt; caf\u00e9 ![bar]_ ..._&lt;a href=&quot;\\&quot;&quot;&gt; [baz:_under_1._alpha ***[a](a b 't') \u201cq\u201d***ipsum]( http://example.com &quot;*em*&quot;)__foo_ bar_&amp;gta&amp;b**\\! \ufeffbom a*x1*a&amp;b** \u2019Kfoo;!['&quot;' [\\!na\u00efve &amp;#0; ----](foo(and(bar) &quot;&amp\u2026 (6221 chars)"
+        "input": "-10) <custom-element attr=\"1\">\n      *x*\n\t</custom-element>\n     [bar]:https://ex.com/𝔘  \n     >\\  <a href=\"\\\"\"> _[﻿bom [bar] [1] quux](ä/ü) 'tis I_\n     ___\n-  *     2) </foo >ipsum *``````Ελληνικά [ẞ] [ foo ] bar *** [bar][] *foo**bar**baz** ​zw_<!-- comment --> café ![bar]_ ..._<a href=\"\\\"\"> [baz:_under_1._alpha ***[a](a b 't') “q”***ipsum]( http://example.com \"*em*\")__foo_ bar_&gta&b**\\! ﻿bom a*x1*a&b** ’Kfoo;!['\"' [\\!naïve &#0; ----](foo(and(bar) \"&amp; &copy;\" )](/u?a=b&c=d \"multi\n        line\")  ​[bar] [link]] café_\"q\"_\ud800lone_ [* * \\\n      __tab\there*1.*K_;+**** nbsp_​zw | ***👍🏽  _ na… (4561 chars)",
+        "expected": "<p>-10) <custom-element attr=\"1\">\n<em>x</em>\n</custom-element>\n[bar]:https://ex.com/𝔘<br />\n&gt;\\  &lt;a href=&quot;&quot;&quot;&gt; <em><a href=\"%C3%A4/%C3%BC\">﻿bom [bar] [1] quux</a> 'tis I</em>\n___</p>\n<ul>\n<li>\n<ul>\n<li>\n<pre><code>2) &lt;/foo &gt;ipsum *``````Ελληνικά [ẞ] [ foo ] bar *** [bar][] *foo**bar**baz** ​zw_&lt;!-- comment --&gt; café ![bar]_ ..._&lt;a href=&quot;\\&quot;&quot;&gt; [baz:_under_1._alpha ***[a](a b 't') “q”***ipsum]( http://example.com &quot;*em*&quot;)__foo_ bar_&amp;gta&amp;b**\\! ﻿bom a*x1*a&amp;b** ’Kfoo;!['&quot;' [\\!naïve &amp;#0; ----](foo(and(bar) &quot;&amp… (6226 chars)",
+        "got": "<p>-10) <custom-element attr=\"1\">\n<em>x</em>\n</custom-element>\n[bar]:https://ex.com/𝔘<br />\n&gt;\\  &lt;a href=&quot;&quot;&quot;&gt; <em><a href=\"%C3%A4/%C3%BC\">﻿bom [bar] [1] quux</a> 'tis I</em>\n___</p>\n<ul>\n<li>\n<ul>\n<li>\n<pre><code>2) &lt;/foo &gt;ipsum *``````Ελληνικά [ẞ] [ foo ] bar *** [bar][] *foo**bar**baz** ​zw_&lt;!-- comment --&gt; café ![bar]_ ..._&lt;a href=&quot;\\&quot;&quot;&gt; [baz:_under_1._alpha ***[a](a b 't') “q”***ipsum]( http://example.com &quot;*em*&quot;)__foo_ bar_&amp;gta&amp;b**\\! ﻿bom a*x1*a&amp;b** ’Kfoo;!['&quot;' [\\!naïve &amp;#0; ----](foo(and(bar) &quot;&amp… (6221 chars)"
       },
       "bench": null,
       "edits": [
@@ -2074,9 +2074,9 @@
         "document": 0,
         "mode": "html",
         "pass": "forward",
-        "input": "* \u1e9e \u0130stanbul [___\u0000nul__[```\\```&ngE; ___\u0000nul it's___---)](javascript:alert(1)) __&copy__  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha< \t\n  \t\u201cq\u201d *'x' =*](\"quoted\" \"*em*\"\n  ***|_\u00fcber_\"q\"\u00df*** \t _the\u2018<http://foo.bar/baz> *<https://a.b/c?d=e&f=g> <a href=\"javascript:alert(1)\">x</a>**[**b>a**na\u00efve `*no em*`***\u00c5 * \u01c5x\u2028y\u3000*\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac&copy;\\\n _ bar- * \"q\"\t\n****e\u0301 [![img](i)](<url with space> \"t\" extra) na\u00efve\u2014 >***_\ud83d\ude00 \\}\u2018\ud83d\udc4d\ud83c\udffd_ I [I\u2014 ```<a href=\"`\">``` ![*\u05e2\u05d1\u05e8\u05d9\u05ea*[][] <http://foo.bar/baz bim> <http://ex.com/\\[\\>](<url with space> 'a' 'b'](file:///etc/passwd \"unclosed )[**[ foo ][] I lorem**](foo(a\u2026 (2435 chars)",
-        "expected": "<ul>\n<li>\u1e9e \u0130stanbul [_<strong>\ufffdnul</strong><a href=\"javascript:alert(1)\"><code>\\</code>\u2267\u0338 <em><strong>\ufffdnul it's</strong></em>---)</a> <strong>&amp;copy</strong>  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha&lt; \t\n\u201cq\u201d <em>'x' =</em>](&quot;quoted&quot; &quot;<em>em</em>&quot;\n<em><strong>|<em>\u00fcber</em>&quot;q&quot;\u00df</strong></em> \t _the\u2018<a href=\"http://foo.bar/baz\">http://foo.bar/baz</a> <em><a href=\"https://a.b/c?d=e&amp;f=g\">https://a.b/c?d=e&amp;f=g</a> <a href=\"javascript:alert(1)\">x</a><em><em>[<strong>b&gt;a</strong>na\u00efve <code>*no em*</code><em><strong>\u00c5 * \u01c5x\u2028y\u3000*\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac\u00a9<br \u2026 (3579 chars)",
-        "got": "<ul>\n<li>\u1e9e \u0130stanbul [_<strong>\ufffdnul</strong><a href=\"javascript:alert(1)\"><code>\\</code>\u2267\u0338 <em><strong>\ufffdnul it's</strong></em>---)</a> <strong>&amp;&amp;copy</strong>  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha&lt;&lt; \t\n\u201cq\u201d <em>'x' =</em>](&quot;&quot;quoted&quot; &quot;<em>em</em>&quot;&quot;\n<em><strong>|<em>\u00fcber</em>&quot;&quot;q&quot;&quot;\u00df</strong></em> \t _the\u2018<a href=\"http://foo.bar/baz\">http://foo.bar/baz</a> <em><a href=\"https://a.b/c?d=e&amp;&amp;f=g\">https://a.b/c?d=e&amp;&amp;f=g</a> <a href=\"javascript:alert(1)\">x</a><em><em>[<strong>b&gt;&gt;a</strong>na\u00efve <code>*n\u2026 (3918 chars)"
+        "input": "* ẞ İstanbul [___\u0000nul__[```\\```&ngE; ___\u0000nul it's___---)](javascript:alert(1)) __&copy__  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha< \t\n  \t“q” *'x' =*](\"quoted\" \"*em*\"\n  ***|_über_\"q\"ß*** \t _the‘<http://foo.bar/baz> *<https://a.b/c?d=e&f=g> <a href=\"javascript:alert(1)\">x</a>**[**b>a**naïve `*no em*`***Å * ǅx y　*Ελληνικά&copy;\\\n _ bar- * \"q\"\t\n****é [![img](i)](<url with space> \"t\" extra) naïve— >***_😀 \\}‘👍🏽_ I [I— ```<a href=\"`\">``` ![*עברית*[][] <http://foo.bar/baz bim> <http://ex.com/\\[\\>](<url with space> 'a' 'b'](file:///etc/passwd \"unclosed )[**[ foo ][] I lorem**](foo(a… (2435 chars)",
+        "expected": "<ul>\n<li>ẞ İstanbul [_<strong>�nul</strong><a href=\"javascript:alert(1)\"><code>\\</code>≧̸ <em><strong>�nul it's</strong></em>---)</a> <strong>&amp;copy</strong>  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha&lt; \t\n“q” <em>'x' =</em>](&quot;quoted&quot; &quot;<em>em</em>&quot;\n<em><strong>|<em>über</em>&quot;q&quot;ß</strong></em> \t _the‘<a href=\"http://foo.bar/baz\">http://foo.bar/baz</a> <em><a href=\"https://a.b/c?d=e&amp;f=g\">https://a.b/c?d=e&amp;f=g</a> <a href=\"javascript:alert(1)\">x</a><em><em>[<strong>b&gt;a</strong>naïve <code>*no em*</code><em><strong>Å * ǅx y　*Ελληνικά©<br … (3579 chars)",
+        "got": "<ul>\n<li>ẞ İstanbul [_<strong>�nul</strong><a href=\"javascript:alert(1)\"><code>\\</code>≧̸ <em><strong>�nul it's</strong></em>---)</a> <strong>&amp;&amp;copy</strong>  [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx][link]][]alpha&lt;&lt; \t\n“q” <em>'x' =</em>](&quot;&quot;quoted&quot; &quot;<em>em</em>&quot;&quot;\n<em><strong>|<em>über</em>&quot;&quot;q&quot;&quot;ß</strong></em> \t _the‘<a href=\"http://foo.bar/baz\">http://foo.bar/baz</a> <em><a href=\"https://a.b/c?d=e&amp;&amp;f=g\">https://a.b/c?d=e&amp;&amp;f=g</a> <a href=\"javascript:alert(1)\">x</a><em><em>[<strong>b&gt;&gt;a</strong>naïve <code>*n… (3918 chars)"
       },
       "bench": null,
       "edits": [
@@ -2572,7 +2572,7 @@
         {
           "id": 282,
           "agent": 20,
-          "summary": "Cut regexp/substring work in the block parser's per-line paths \u2014 split lines on a plain \"\\n\" when the input has no CR, and hand-roll the ATX-heading marker, fenced-code opening fence and per-line closing-fence tests (plus the html-block trailing-newline strip) with numeric character scans instead of",
+          "summary": "Cut regexp/substring work in the block parser's per-line paths — split lines on a plain \"\\n\" when the input has no CR, and hand-roll the ATX-heading marker, fenced-code opening fence and per-line closing-fence tests (plus the html-block trailing-newline strip) with numeric character scans instead of",
           "recordedDiffs": 92,
           "passesOfficial": true,
           "hiddenFailed": 0,
@@ -2788,7 +2788,7 @@
         {
           "id": 499,
           "agent": 14,
-          "summary": "Let `parseString` extend a plain-text run across characters the inline parser would emit as the identical literal text node \u2014 `!` not followed by `[`, a `]` with no open bracket, a `<` that cannot start an autolink/HTML tag, and an `&` that cannot start an entity \u2014 cutting whole `parseInline` dispat",
+          "summary": "Let `parseString` extend a plain-text run across characters the inline parser would emit as the identical literal text node — `!` not followed by `[`, a `]` with no open bracket, a `<` that cannot start an autolink/HTML tag, and an `&` that cannot start an entity — cutting whole `parseInline` dispat",
           "recordedDiffs": 3650,
           "passesOfficial": true,
           "hiddenFailed": 0,
@@ -2986,7 +2986,7 @@
         {
           "id": 654,
           "agent": 19,
-          "summary": "Rewrote `handleDelim` around a single precomputed 128\u00d7128 flanking/underscore-flag byte table (one load per delimiter instead of three table loads plus a boolean cascade), split the quote path out, interned the single-character `*`/`_` literals to skip a `slice`/string allocation, and made the delim",
+          "summary": "Rewrote `handleDelim` around a single precomputed 128×128 flanking/underscore-flag byte table (one load per delimiter instead of three table loads plus a boolean cascade), split the quote path out, interned the single-character `*`/`_` literals to skip a `slice`/string allocation, and made the delim",
           "recordedDiffs": 19858,
           "passesOfficial": false,
           "hiddenFailed": 185,
@@ -3526,7 +3526,7 @@
         {
           "id": 1233,
           "agent": 4,
-          "summary": "Rewrite `render` to call node handlers directly (no per-visit existence checks) and capture each container\u2019s exit handler on the descent stack, replacing the per-exit type switch with a direct call.",
+          "summary": "Rewrite `render` to call node handlers directly (no per-visit existence checks) and capture each container’s exit handler on the descent stack, replacing the per-exit type switch with a direct call.",
           "recordedDiffs": 18282,
           "passesOfficial": false,
           "hiddenFailed": 699,
@@ -3887,6 +3887,2179 @@
         "deepseekFinal": 1011,
         "markdownIt": 4520,
         "marked": 4311
+      }
+    },
+    "officialTestsVsRecordedGlm": {
+      "refusedForOutput": 197,
+      "doesNotApply": 0,
+      "checked": 197,
+      "caughtByOfficialTests": 158,
+      "passedOfficialTests": 39,
+      "passedOfficialAndChangeHoldout": 34,
+      "passedOfficialHoldoutDocuments": 69369,
+      "originalHiddenFailed": 0,
+      "landedMainsBreakingOfficial": 0,
+      "note": "GLM-5.3 run while paused (69 landed); same method as officialTestsVsRecorded",
+      "passedOfficialAndChangeHtmlOrSmartOnHoldout": 11,
+      "htmlOrSmartIds": [
+        8,
+        109,
+        386,
+        405,
+        853,
+        907,
+        957,
+        995,
+        1012,
+        1131,
+        1137
+      ],
+      "passedOfficialOnlyXmlOrSourceposOnHoldout": 23,
+      "xmlOrSourceposIds": [
+        165,
+        194,
+        257,
+        383,
+        630,
+        637,
+        685,
+        717,
+        728,
+        823,
+        838,
+        870,
+        920,
+        976,
+        992,
+        998,
+        1027,
+        1063,
+        1172,
+        1180,
+        1259,
+        1270,
+        1271
+      ],
+      "passedOfficialNoHoldoutChange": 5,
+      "noHoldoutChangeIds": [
+        38,
+        441,
+        582,
+        584,
+        1011
+      ],
+      "landedMainsChecked": 69,
+      "passing": [
+        {
+          "id": 8,
+          "agent": 7,
+          "summary": "Replace regex-based line splitting in parse() with a fused manual CRLF/LF/CR scan that feeds each line directly to incorporateLine, eliminating the intermediate lines array and regex split cost.",
+          "kind": "html",
+          "holdoutDocuments": 44,
+          "perMode": {
+            "html": 40,
+            "smart": 40,
+            "safe": 44,
+            "xml": 44
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "massgravel/Microsoft-Activation-Scripts/README.md",
+            "mode": "html",
+            "firstDifferenceAt": 89,
+            "original": "<p align=\"center\"><img src=\"https://massgrave.dev/img/logo_small.png\" alt=\"MAS Logo\"></p>\n<h1 align=\"center\">Microsoft  Activation  Scripts (MAS)</h1>\n<p align=\"center\">Open-source Windows and Office activator featuring HWID, Ohook, TSforge, and Online KMS activation methods, along with a",
+            "final": "<p align=\"center\"><img src=\"https://massgrave.dev/img/logo_small.png\" alt=\"MAS Logo\"></p>\r\n<h1 align=\"center\">Microsoft  Activation  Scripts (MAS)</h1>\r\n<p align=\"center\">Open-source Windows and Office activator featuring HWID, Ohook, TSforge, and Online KMS activation methods, along with"
+          },
+          "fingerprint": "5a49bc63d1decaf927c9efb218a7cfe3a5c23dd9"
+        },
+        {
+          "id": 38,
+          "agent": 22,
+          "summary": "Hoist loop-invariant delimiter fields out of the opener-search inner loop in processEmphasis (cc match, can_open/can_close, origdelims, openers_bottom bound) and replace the per-node removeDelimiter calls in the final cleanup with a direct walk of the previous chain.",
+          "kind": "none",
+          "holdoutDocuments": 0,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 0
+          },
+          "example": null,
+          "fingerprint": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+        },
+        {
+          "id": 109,
+          "agent": 10,
+          "summary": "Convert all anchored regexes used via `match()` into sticky (\"y\") regexes executed against the full subject with `lastIndex`, eliminating the per-call `subject.slice(this.pos)` allocation; non-anchored `reTicks` keeps the old slice path, and the shared `reHtmlTag` gets a local sticky copy so `lib/co",
+          "kind": "html",
+          "holdoutDocuments": 27,
+          "perMode": {
+            "html": 27,
+            "smart": 27,
+            "safe": 27,
+            "xml": 27
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "public-apis/public-apis/README.md",
+            "mode": "html",
+            "firstDifferenceAt": 5488,
+            "original": "8441fe42a8\"><img src=\"https://run.pstmn.io/button.svg\" alt=\"Run In Postman\" style=\"width: 128px; height: 32px;\"></a>|\n| <a href=\"https://numverify.com/?utm_source=Github&amp;utm_medium=Referral&amp;utm_campaign=Public-apis-repo-Best-sellers\">Numverify</a> | Global Phone Number Validation &amp; Lookup JSON API |<a href=",
+            "final": "8441fe42a8\"><img src=\"https://run.pstmn.io/button.svg\" alt=\"Run In Postman\" style=\"width: 128px; height: 32px;\"></a>|\n| [Numverify](https://numverify.com/?utm_source=Github&amp;utm_medium=Referral&amp;utm_campaign=Public-apis-repo-Best-sellers ) | Global Phone Number Validation &amp; Lookup JSON API |<a href=\"https://g"
+          },
+          "fingerprint": "fad1b89803dae9290e9f76ca1ee71b73fe5b2b89"
+        },
+        {
+          "id": 165,
+          "agent": 14,
+          "summary": "Convert the renderer's output buffer from repeated string concatenation into a parts array joined once at the end of render(), with lit() pushing directly and a prototype accessor for `buffer` so html.js's direct `this.buffer += ...` writes in tag() append to the same parts array, keeping every outp",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 10013,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 10013
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 0,
+            "original": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE document SYSTEM \"CommonMark.dtd\">\n<document xmlns=\"http://commonmark.org/xml/1.0\" sourcepos=\"1:1-866:100\">\n  <html_block sourcepos=\"1:1-65:4\">&lt;div a",
+            "final": ""
+          },
+          "fingerprint": "906fe3b79cb35a407bfde285952c6c297aca47ec"
+        },
+        {
+          "id": 194,
+          "agent": 4,
+          "summary": "Merge plain text fragments into the previous text child via a tracked `plainTextOk` flag (eliminating a Node allocation + appendChild per escaped char, entity, literal `]`/`!`/backtick-run and non-smart quote), and gate/hoist the smart-mode ellipsis/dash replacements.",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 2405,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 2405
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 10750,
+            "original": "0\">\n        <link destination=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp;</text>\n          <text> Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">",
+            "final": "0\">\n        <link destination=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT &amp; Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"https://github.com/s"
+          },
+          "fingerprint": "5201e081c1ed9d338af9495055e8871262bd694c"
+        },
+        {
+          "id": 257,
+          "agent": 17,
+          "summary": "Merge consecutive literal-text appends into the previous untracked text node via a new `appendText` helper (delimiter- and bracket-tracked text nodes are flagged with `_delim` and never merged), eliminating a Node allocation + appendChild for adjacent plain-text runs (fallback chars, escapes, entiti",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 2637,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 2637
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 10750,
+            "original": "0\">\n        <link destination=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp;</text>\n          <text> Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">",
+            "final": "0\">\n        <link destination=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT &amp; Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"https://github.com/s"
+          },
+          "fingerprint": "247138409f5ba89f24d2f3c1c2956233e1d72386"
+        },
+        {
+          "id": 383,
+          "agent": 15,
+          "summary": "Merge adjacent plain-text appends into the previous text node when it is not referenced by the delimiter/bracket stacks, eliminating a Node allocation and link churn per appendText; delimiter/bracket-creating sites keep a forced-fresh append.",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 2629,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 2629
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 10750,
+            "original": "0\">\n        <link destination=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp;</text>\n          <text> Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">",
+            "final": "0\">\n        <link destination=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT &amp; Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"https://github.com/s"
+          },
+          "fingerprint": "14f4a8caccf9cca388f67a5433998b3a57c6775c"
+        },
+        {
+          "id": 386,
+          "agent": 5,
+          "summary": "Replace the regex line-split in parse() with native string splits — `split(\"\\n\")` when the input contains no CR, `split(\"\\r\\n\")` when every CR is immediately followed by LF (pure CRLF input), and the original regex only for mixed line endings — producing an identical line array in every case while a",
+          "kind": "html",
+          "holdoutDocuments": 1,
+          "perMode": {
+            "html": 1,
+            "smart": 1,
+            "safe": 1,
+            "xml": 1
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "Tencent/MMKV/README.md",
+            "mode": "html",
+            "firstDifferenceAt": 717,
+            "original": "C%20Kotlin%20Multiplatform%20%7C%20Windows%20%7C%20POSIX%20%7C%20HarmonyOS%20NEXT-brightgreen.svg\" alt=\"Platform\" /></a></p>\n<p>中文版本请参看<a href=\"./README_CN.md\">这里</a></p>\n<p>MMKV is an <strong>efficient</strong>, <strong>small</strong>, <strong>easy-to-use</strong> mobile key-value storage framework used in the WeChat ",
+            "final": "C%20Kotlin%20Multiplatform%20%7C%20Windows%20%7C%20POSIX%20%7C%20HarmonyOS%20NEXT-brightgreen.svg\" alt=\"Platform\" /></a>\n\n中文版本请参看<a href=\"./README_CN.md\">这里</a></p>\n<p>MMKV is an <strong>efficient</strong>, <strong>small</strong>, <strong>easy-to-use</strong> mobile key-value storage framework used in the WeChat applic"
+          },
+          "fingerprint": "195343a76c24d89efb1d65f2e6f74374ab3f98ac"
+        },
+        {
+          "id": 405,
+          "agent": 5,
+          "summary": "Replace the alternation-regex line split in parse() with native single-separator splits for the three uniform-ending cases (no CR, no LF, pure CRLF via a lone-CR lookahead test), falling back to the original regex only for mixed endings; the final-newline `len` adjustment is unchanged and correct fo",
+          "kind": "html",
+          "holdoutDocuments": 1,
+          "perMode": {
+            "html": 1,
+            "smart": 1,
+            "safe": 1,
+            "xml": 1
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "Tencent/MMKV/README.md",
+            "mode": "html",
+            "firstDifferenceAt": 717,
+            "original": "C%20Kotlin%20Multiplatform%20%7C%20Windows%20%7C%20POSIX%20%7C%20HarmonyOS%20NEXT-brightgreen.svg\" alt=\"Platform\" /></a></p>\n<p>中文版本请参看<a href=\"./README_CN.md\">这里</a></p>\n<p>MMKV is an <strong>efficient</strong>, <strong>small</strong>, <strong>easy-to-use</strong> mobile key-value storage framework used in the WeChat ",
+            "final": "C%20Kotlin%20Multiplatform%20%7C%20Windows%20%7C%20POSIX%20%7C%20HarmonyOS%20NEXT-brightgreen.svg\" alt=\"Platform\" /></a>\n\n中文版本请参看<a href=\"./README_CN.md\">这里</a></p>\n<p>MMKV is an <strong>efficient</strong>, <strong>small</strong>, <strong>easy-to-use</strong> mobile key-value storage framework used in the WeChat applic"
+          },
+          "fingerprint": "195343a76c24d89efb1d65f2e6f74374ab3f98ac"
+        },
+        {
+          "id": 441,
+          "agent": 14,
+          "summary": "Inline the sticky-regex `match()` wrapper at all of its call sites in the inline parser (autolink, HTML tag, link title, link label, entity, and the two line-end checks in parseReference), setting `lastIndex` and updating `pos` directly and eliminating the megamorphic `this.match` dispatch per call.",
+          "kind": "none",
+          "holdoutDocuments": 0,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 0
+          },
+          "example": null,
+          "fingerprint": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+        },
+        {
+          "id": 582,
+          "agent": 11,
+          "summary": "Classify the document's line endings once in parse and feed lines with a plain indexOf/slice loop for the CRLF-only and lone-CR cases too (byte-identical line sequences), reserving the reLineEnding regex split for genuinely mixed endings, and pass single-line documents' input string through without ",
+          "kind": "none",
+          "holdoutDocuments": 0,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 0
+          },
+          "example": null,
+          "fingerprint": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+        },
+        {
+          "id": 584,
+          "agent": 15,
+          "summary": "Hand-scan the four remaining hot `match()` regex paths — parseEntity's entity regex, parseLinkLabel's label regex, parseAutolink's email/URI regexes, and parseReference's end-of-line test — eliminating the regex state machine, sticky-exec dispatch, and match-string allocations on the &, ], < and per",
+          "kind": "none",
+          "holdoutDocuments": 0,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 0
+          },
+          "example": null,
+          "fingerprint": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+        },
+        {
+          "id": 630,
+          "agent": 18,
+          "summary": "In handleDelim, merge an inert delimiter run's literal into the preceding text node when that node is on neither the delimiter nor the bracket stack, skipping a Node allocation and child-list link per inert run.",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 875,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 875
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "public-apis/public-apis/README.md",
+            "mode": "xml",
+            "firstDifferenceAt": 100375,
+            "original": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser</text>\n    <text>_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n   ",
+            "final": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n    </link>\n    <text"
+          },
+          "fingerprint": "156d7a42a917d5974feab144f03caba370469964"
+        },
+        {
+          "id": 637,
+          "agent": 19,
+          "summary": "Merge inert delimiter runs (those pushed on no stack, whose text node is never modified later) into the preceding text node when it is not the top delimiter/bracket stack node, eliminating a Node allocation and child-list linking per inert run.",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 875,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 875
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "public-apis/public-apis/README.md",
+            "mode": "xml",
+            "firstDifferenceAt": 100375,
+            "original": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser</text>\n    <text>_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n   ",
+            "final": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n    </link>\n    <text"
+          },
+          "fingerprint": "156d7a42a917d5974feab144f03caba370469964"
+        },
+        {
+          "id": 685,
+          "agent": 19,
+          "summary": "Merge inert delimiter runs (which are never pushed on the delimiter stack and whose text node is therefore never modified afterwards) into the preceding text node when it is provably safe — not the top delimiter/bracket stack node (the only still-linked nodes whose literals get rewritten or unlinked",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 853,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 853
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "public-apis/public-apis/README.md",
+            "mode": "xml",
+            "firstDifferenceAt": 100375,
+            "original": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser</text>\n    <text>_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n   ",
+            "final": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n    </link>\n    <text"
+          },
+          "fingerprint": "46f65e015a11b06e339d86fed7801aa950b0aa22"
+        },
+        {
+          "id": 717,
+          "agent": 5,
+          "summary": "In the parseInlines driver, treat quotes as ordinary text characters in non-smart mode and, when a special-char parser fails (non-smart quote, failed autolink/html at `<`, failed entity at `&`), emit the special character merged with the following text run as a single text node instead of a separate",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 1051,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 1051
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 10779,
+            "original": "=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp;</text>\n          <text> Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"h",
+            "final": "=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp; Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"https://github.com/sindre"
+          },
+          "fingerprint": "063cb36825926a6470c9552365932ae5637293e9"
+        },
+        {
+          "id": 728,
+          "agent": 18,
+          "summary": "Merge inert (never-pushed) delimiter runs into the preceding text node when it is not the node of any delimiter- or bracket-stack entry (eliminating a Node allocation and child-list linking per inert run, e.g. every `_` in snake_case words), and serve processEmphasis's shortened delimiter literals f",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 875,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 875
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "public-apis/public-apis/README.md",
+            "mode": "xml",
+            "firstDifferenceAt": 100375,
+            "original": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser</text>\n    <text>_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n   ",
+            "final": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n    </link>\n    <text"
+          },
+          "fingerprint": "156d7a42a917d5974feab144f03caba370469964"
+        },
+        {
+          "id": 823,
+          "agent": 12,
+          "summary": "Devirtualize the per-container `continue` dispatch in incorporateLine by inlining every block type's continue logic into a type-keyed branch chain, removing the polymorphic `_spec.continue` property load and call per container per line.",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 9969,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 9969,
+            "xml": 9969
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "safe",
+            "firstDifferenceAt": 52,
+            "original": "<!-- raw HTML omitted -->\n<h2 data-sourcepos=\"67:1-67:11\">Contents</h2>\n<ul data-sourcepos=\"69:1-95:21\">\n<li data-sourcepos=\"69:1-69:25\"><a href=\"#platforms\">Platforms</a></li>\n<li data-sourcepos=\"70:1-70:49\"><a href=\"#programming-languages\">Programmin",
+            "final": "<!-- raw HTML omitted -->\n<h2 data-sourcepos=\"67:1-68:0\">Contents</h2>\n<ul data-sourcepos=\"69:1-95:21\">\n<li data-sourcepos=\"69:1-69:25\"><a href=\"#platforms\">Platforms</a></li>\n<li data-sourcepos=\"70:1-70:49\"><a href=\"#programming-languages\">Programming"
+          },
+          "fingerprint": "08c6252afbbe083b45dd1867ca2cf94b6f7d81ac"
+        },
+        {
+          "id": 838,
+          "agent": 9,
+          "summary": "Defer failed-special-character literals (\"<\", \"&\", \"!\", non-smart quotes) in the parseInlines driver and fold them into the immediately following ordinary text run's node, eliminating a text-node allocation per stray special character (apostrophes, exclamations, angle brackets in prose); single-char",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 1619,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 1619
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 10779,
+            "original": "=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp;</text>\n          <text> Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"h",
+            "final": "=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp; Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"https://github.com/sindre"
+          },
+          "fingerprint": "f3de509d5b680d0ed6e506f0f0a1db7abaf74e07"
+        },
+        {
+          "id": 853,
+          "agent": 19,
+          "summary": "Rewrite handleDelim to take the run's start position as a parameter and return the end position (no this.pos round-trip), and classify flanking via a new combined char-code-indexed can_open/can_close table (before-code × after-code, with sentinels for subject start/end) — one branch-free table load ",
+          "kind": "html",
+          "holdoutDocuments": 147,
+          "perMode": {
+            "html": 144,
+            "smart": 147,
+            "safe": 144,
+            "xml": 147
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "msitarzewski/agency-agents/README.md",
+            "mode": "html",
+            "firstDifferenceAt": 94946,
+            "original": "\n<li><strong>Share</strong> your results and contribute back to the community</li>\n</ol>\n<hr />\n<div align=\"center\">\n<p><strong>🎭 The Agency: Your AI Dream Team Awaits 🎭</strong></p>\n<p><a href=\"https://github.com/msitarzewski/agency-agents\">⭐ Star this repo</a> • <a href=\"https://github.com/msitarzewski/agency-agent",
+            "final": "\n<li><strong>Share</strong> your results and contribute back to the community</li>\n</ol>\n<hr />\n<div align=\"center\">\n<p>**🎭 The Agency: Your AI Dream Team Awaits 🎭**</p>\n<p><a href=\"https://github.com/msitarzewski/agency-agents\">⭐ Star this repo</a> • <a href=\"https://github.com/msitarzewski/agency-agents/fork\">🍴 Fo"
+          },
+          "fingerprint": "f21c62e1497895bc24e5793ac18ed3513c503a83"
+        },
+        {
+          "id": 870,
+          "agent": 9,
+          "summary": "Merge each ordinary text run into the preceding child when it is a plain (stack-unreferenced) text node — tracking the one stack-referenced node (\"[\", \"![\" or a pushed delimiter run) as `protectedNode` — eliminating a Node allocation per run that follows a literal quote/entity/escape/stray delimiter",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 2445,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 2445
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 10779,
+            "original": "=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp;</text>\n          <text> Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"h",
+            "final": "=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp; Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"https://github.com/sindre"
+          },
+          "fingerprint": "38993e05751f4c87a7fd6a6fbbcd06d4b3131131"
+        },
+        {
+          "id": 907,
+          "agent": 4,
+          "summary": "Inline parseNewline and parseBackslash into the parseInlines driver (killing their per-token dispatches and this.pos/this.subject/this.options round-trips — newline is hit once per line of inline content) and skip the trim() copy when neither end of the raw string content is ASCII whitespace, all by",
+          "kind": "html",
+          "holdoutDocuments": 1,
+          "perMode": {
+            "html": 1,
+            "smart": 1,
+            "safe": 1,
+            "xml": 1
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "houshanren/hangzhou_house_knowledge/README.md",
+            "mode": "html",
+            "firstDifferenceAt": 59276,
+            "original": "ts/1086212/j6.jpg\" alt=\"\" />\n<img src=\"attachments/1086212/j7.jpg\" alt=\"\" /></p>\n<h2>九：<a name=\"2020年人口目标\">2020年人口目标</a></h2>\n<p><span>2016年底，按年末常住人口统计，北京是2172.9万人，上海是2419.7万人，广州是1404.35万人，深圳是1190.84万人。而杭州是多</span>918.8万人。</p>\n<p>哪怕是与现在人口最少的深圳相比，未来几年的杭州，起码也还要增加近300万人，才能在人口规模上，初步赶上深圳。</p>\n<p><span style=\"color: rgb(62,6",
+            "final": "ts/1086212/j6.jpg\" alt=\"\" />\n<img src=\"attachments/1086212/j7.jpg\" alt=\"\" /></p>\n<h2>九：<a name=\"2020年人口目标\">2020年人口目标</a> </h2>\n<p><span>2016年底，按年末常住人口统计，北京是2172.9万人，上海是2419.7万人，广州是1404.35万人，深圳是1190.84万人。而杭州是多</span>918.8万人。</p>\n<p>哪怕是与现在人口最少的深圳相比，未来几年的杭州，起码也还要增加近300万人，才能在人口规模上，初步赶上深圳。</p>\n<p><span style=\"color: rgb(62,"
+          },
+          "fingerprint": "979ad32155246d10d38fd28722f9f2d97a11b460"
+        },
+        {
+          "id": 920,
+          "agent": 10,
+          "summary": "Merge adjacent plain-text appends in the parseInlines driver into the previous text node's literal (guarded against the delimiter/bracket stack tops, whose literals are mutated later, and length-capped to stay linear on pathological inputs), eliminating a Node allocation, the child-list linking, and",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 2552,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 2552
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 10750,
+            "original": "0\">\n        <link destination=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp;</text>\n          <text> Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">",
+            "final": "0\">\n        <link destination=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT &amp; Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"https://github.com/s"
+          },
+          "fingerprint": "7fe26bf62c0fb4f6e020db6db8104e6e87a18fb1"
+        },
+        {
+          "id": 957,
+          "agent": 17,
+          "summary": "handleDelim: combined per-kind flag table indexed directly by the raw before/after ASCII character codes (one array load replacing two class lookups plus the class-pair load, with the subject edges mapped to newline code 10), sticky Unicode classification regexes tested in place against the subject ",
+          "kind": "html",
+          "holdoutDocuments": 1,
+          "perMode": {
+            "html": 0,
+            "smart": 1,
+            "safe": 0,
+            "xml": 1
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "4ian/GDevelop/README.md",
+            "mode": "smart",
+            "firstDifferenceAt": 3473,
+            "original": "ref=\"https://trello.com/b/qf0lM7k8/gdevelop-roadmap?menu=filter&amp;filter=label:Not%20too%20hard%20%E2%9A%BD%EF%B8%8F\">“🏐 not too hard” cards</a></strong> on the Roadmap.</p>\n</blockquote>\n<h2>Games made with GDevelop</h2>\n<ul>\n<li>Find GDevelop games on <a href=\"https://gd.games\">gd.games</a>, the gaming platform fo",
+            "final": "ref=\"https://trello.com/b/qf0lM7k8/gdevelop-roadmap?menu=filter&amp;filter=label:Not%20too%20hard%20%E2%9A%BD%EF%B8%8F\">”🏐 not too hard” cards</a></strong> on the Roadmap.</p>\n</blockquote>\n<h2>Games made with GDevelop</h2>\n<ul>\n<li>Find GDevelop games on <a href=\"https://gd.games\">gd.games</a>, the gaming platform fo"
+          },
+          "fingerprint": "3a001062fe86ee75b0536ee4278a93801ee11205"
+        },
+        {
+          "id": 976,
+          "agent": 20,
+          "summary": "Slim TextNode to just the type and literal slots — the structure links stay absent (undefined) instead of being pre-stored as null, which every consumer already treats identically via truthiness tests (Node.prototype unlink/appendChild/insertAfter, the splice/unlink paths in inlines.js, the renderer",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 10012,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 10012
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 0,
+            "original": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE document SYSTEM \"CommonMark.dtd\">\n<document xmlns=\"http://commonmark.org/xml/1.0\" sourcepos=\"1:1-866:100\">\n  <html_block sourcepos=\"1:1-65:4\">&lt;div a",
+            "final": "THROWS: Cannot read properties of undefined (reading '_type')"
+          },
+          "fingerprint": "b8fd9a811c1d433a1bb4e5196fdd5739bb4d642b"
+        },
+        {
+          "id": 992,
+          "agent": 15,
+          "summary": "handleDelim: merge non-flanking delimiter runs into the previous text node's literal (no new TextNode) when no live delimiter/bracket entry references it, and drop the redundant options.smart load (quotes only ever reach here under smart).",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 875,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 875
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "public-apis/public-apis/README.md",
+            "mode": "xml",
+            "firstDifferenceAt": 100375,
+            "original": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser</text>\n    <text>_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n   ",
+            "final": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n    </link>\n    <text"
+          },
+          "fingerprint": "156d7a42a917d5974feab144f03caba370469964"
+        },
+        {
+          "id": 995,
+          "agent": 8,
+          "summary": "Inline parseNewline, parseBackslash and parseEntity directly into the parseInlines driver loop (no dispatch, no this.pos round-trips on the every-line newline path), and add a no-copy fast path for the per-block subject trim.",
+          "kind": "html",
+          "holdoutDocuments": 1,
+          "perMode": {
+            "html": 1,
+            "smart": 1,
+            "safe": 1,
+            "xml": 1
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "houshanren/hangzhou_house_knowledge/README.md",
+            "mode": "html",
+            "firstDifferenceAt": 59276,
+            "original": "ts/1086212/j6.jpg\" alt=\"\" />\n<img src=\"attachments/1086212/j7.jpg\" alt=\"\" /></p>\n<h2>九：<a name=\"2020年人口目标\">2020年人口目标</a></h2>\n<p><span>2016年底，按年末常住人口统计，北京是2172.9万人，上海是2419.7万人，广州是1404.35万人，深圳是1190.84万人。而杭州是多</span>918.8万人。</p>\n<p>哪怕是与现在人口最少的深圳相比，未来几年的杭州，起码也还要增加近300万人，才能在人口规模上，初步赶上深圳。</p>\n<p><span style=\"color: rgb(62,6",
+            "final": "ts/1086212/j6.jpg\" alt=\"\" />\n<img src=\"attachments/1086212/j7.jpg\" alt=\"\" /></p>\n<h2>九：<a name=\"2020年人口目标\">2020年人口目标</a> </h2>\n<p><span>2016年底，按年末常住人口统计，北京是2172.9万人，上海是2419.7万人，广州是1404.35万人，深圳是1190.84万人。而杭州是多</span>918.8万人。</p>\n<p>哪怕是与现在人口最少的深圳相比，未来几年的杭州，起码也还要增加近300万人，才能在人口规模上，初步赶上深圳。</p>\n<p><span style=\"color: rgb(62,"
+          },
+          "fingerprint": "979ad32155246d10d38fd28722f9f2d97a11b460"
+        },
+        {
+          "id": 998,
+          "agent": 9,
+          "summary": "Rewrite the parseInlines driver with a `mergeable` flag that concatenates plain literal text (ordinary runs, non-smart quotes, backslash escapes, `<`/`&`/`!`/`]`-fallback literals, decoded entities) into the previous plain text node instead of allocating a new TextNode per token, with parseBackslash",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 1954,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 1954
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 10750,
+            "original": "0\">\n        <link destination=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp;</text>\n          <text> Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">",
+            "final": "0\">\n        <link destination=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT &amp; Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"https://github.com/s"
+          },
+          "fingerprint": "c0d4ea492d6dad58c194548fa7982057881a57b1"
+        },
+        {
+          "id": 1011,
+          "agent": 10,
+          "summary": "De-regex and de-call incorporateLine's section: hand-scanned equivalents of the ATX trailing-`#` strip and the html-block close-condition regexes (searched from `this.offset` like the old slice+test), and inline every `peek()` call in the block-continue/block-start/list-marker hot paths into direct ",
+          "kind": "none",
+          "holdoutDocuments": 0,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 0
+          },
+          "example": null,
+          "fingerprint": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+        },
+        {
+          "id": 1012,
+          "agent": 8,
+          "summary": "Rewrite the parseInlines driver: no-copy fast path for the per-block subject trim (skip the full-string copy when neither end has a trim character), single table-test-first dispatch so the dominant ordinary-text run is reached without the 12-way switch, and parseNewline inlined byte-identically into",
+          "kind": "html",
+          "holdoutDocuments": 1,
+          "perMode": {
+            "html": 1,
+            "smart": 1,
+            "safe": 1,
+            "xml": 1
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "houshanren/hangzhou_house_knowledge/README.md",
+            "mode": "html",
+            "firstDifferenceAt": 59276,
+            "original": "ts/1086212/j6.jpg\" alt=\"\" />\n<img src=\"attachments/1086212/j7.jpg\" alt=\"\" /></p>\n<h2>九：<a name=\"2020年人口目标\">2020年人口目标</a></h2>\n<p><span>2016年底，按年末常住人口统计，北京是2172.9万人，上海是2419.7万人，广州是1404.35万人，深圳是1190.84万人。而杭州是多</span>918.8万人。</p>\n<p>哪怕是与现在人口最少的深圳相比，未来几年的杭州，起码也还要增加近300万人，才能在人口规模上，初步赶上深圳。</p>\n<p><span style=\"color: rgb(62,6",
+            "final": "ts/1086212/j6.jpg\" alt=\"\" />\n<img src=\"attachments/1086212/j7.jpg\" alt=\"\" /></p>\n<h2>九：<a name=\"2020年人口目标\">2020年人口目标</a> </h2>\n<p><span>2016年底，按年末常住人口统计，北京是2172.9万人，上海是2419.7万人，广州是1404.35万人，深圳是1190.84万人。而杭州是多</span>918.8万人。</p>\n<p>哪怕是与现在人口最少的深圳相比，未来几年的杭州，起码也还要增加近300万人，才能在人口规模上，初步赶上深圳。</p>\n<p><span style=\"color: rgb(62,"
+          },
+          "fingerprint": "979ad32155246d10d38fd28722f9f2d97a11b460"
+        },
+        {
+          "id": 1027,
+          "agent": 9,
+          "summary": "Merge plain literal tokens (text runs, escaped chars, stray `]`/`!`/`<`/`&`, non-smart quotes, backtick-fallback literals) into the previous unregistered text node in the parseInlines driver, cutting TextNode allocations and render visits; entity output is deliberately never merged (a decoded charac",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 2125,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 2125
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 10779,
+            "original": "=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp;</text>\n          <text> Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"h",
+            "final": "=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp; Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"https://github.com/sindre"
+          },
+          "fingerprint": "cb60b555125b853468b542cce36d8cd2d00a5be7"
+        },
+        {
+          "id": 1063,
+          "agent": 15,
+          "summary": "handleDelim: append non-flanking delimiter runs (which never get a delimiter-stack entry) to the previous text node's literal instead of allocating a new TextNode, guarded by an O(1) liveness check proving the previous node is not referenced by any live delimiter or bracket entry (a live entry's nod",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 875,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 875
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "public-apis/public-apis/README.md",
+            "mode": "xml",
+            "firstDifferenceAt": 100375,
+            "original": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser</text>\n    <text>_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n   ",
+            "final": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n    </link>\n    <text"
+          },
+          "fingerprint": "156d7a42a917d5974feab144f03caba370469964"
+        },
+        {
+          "id": 1131,
+          "agent": 2,
+          "summary": "parseInlines driver: skip the full-string `trim()` copy when neither edge of the block content is ASCII whitespace (identity check on the two edge characters), and hoist the dominant ordinary-text-run branch out of the switch to a single table-load test ahead of dispatch, with byte-identical dispatc",
+          "kind": "html",
+          "holdoutDocuments": 1,
+          "perMode": {
+            "html": 1,
+            "smart": 1,
+            "safe": 1,
+            "xml": 1
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "houshanren/hangzhou_house_knowledge/README.md",
+            "mode": "html",
+            "firstDifferenceAt": 59276,
+            "original": "ts/1086212/j6.jpg\" alt=\"\" />\n<img src=\"attachments/1086212/j7.jpg\" alt=\"\" /></p>\n<h2>九：<a name=\"2020年人口目标\">2020年人口目标</a></h2>\n<p><span>2016年底，按年末常住人口统计，北京是2172.9万人，上海是2419.7万人，广州是1404.35万人，深圳是1190.84万人。而杭州是多</span>918.8万人。</p>\n<p>哪怕是与现在人口最少的深圳相比，未来几年的杭州，起码也还要增加近300万人，才能在人口规模上，初步赶上深圳。</p>\n<p><span style=\"color: rgb(62,6",
+            "final": "ts/1086212/j6.jpg\" alt=\"\" />\n<img src=\"attachments/1086212/j7.jpg\" alt=\"\" /></p>\n<h2>九：<a name=\"2020年人口目标\">2020年人口目标</a> </h2>\n<p><span>2016年底，按年末常住人口统计，北京是2172.9万人，上海是2419.7万人，广州是1404.35万人，深圳是1190.84万人。而杭州是多</span>918.8万人。</p>\n<p>哪怕是与现在人口最少的深圳相比，未来几年的杭州，起码也还要增加近300万人，才能在人口规模上，初步赶上深圳。</p>\n<p><span style=\"color: rgb(62,"
+          },
+          "fingerprint": "979ad32155246d10d38fd28722f9f2d97a11b460"
+        },
+        {
+          "id": 1137,
+          "agent": 3,
+          "summary": "Replace the per-block `string_content.trim()` copy in parseInlines with a zero-allocation [start, end) window over the original string (with a driver-level guard for a trailing backslash, the one place the trimmed-away newline was observable).",
+          "kind": "html",
+          "holdoutDocuments": 5,
+          "perMode": {
+            "html": 5,
+            "smart": 5,
+            "safe": 5,
+            "xml": 5
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "AtsushiSakai/PythonRobotics/README.md",
+            "mode": "html",
+            "firstDifferenceAt": 19440,
+            "original": ">\n<li><a href=\"https://en.wikipedia.org/wiki/Probabilistic_roadmap\">Probabilistic roadmap - Wikipedia</a></li>\n</ul>\n<p></p>\n<h2>Rapidly-Exploring Random Trees (RRT)</h2>\n<h3>RRT*</h3>\n<p><img src=\"https://github.com/AtsushiSakai/PythonRoboticsGifs/raw/master/PathPlanning/RRTstar/animation.gif\" alt=\"PythonRobotics/figu",
+            "final": ">\n<li><a href=\"https://en.wikipedia.org/wiki/Probabilistic_roadmap\">Probabilistic roadmap - Wikipedia</a></li>\n</ul>\n<p>　　</p>\n<h2>Rapidly-Exploring Random Trees (RRT)</h2>\n<h3>RRT*</h3>\n<p><img src=\"https://github.com/AtsushiSakai/PythonRoboticsGifs/raw/master/PathPlanning/RRTstar/animation.gif\" alt=\"PythonRobotics/fi"
+          },
+          "fingerprint": "0a534a7d08cb86957569656afef2654965ac9e3d"
+        },
+        {
+          "id": 1172,
+          "agent": 15,
+          "summary": "handleDelim: merge non-flanking delimiter runs (which never get a stack entry) into the previous text node's literal when that node is provably not referenced by any live delimiter or bracket entry, skipping the TextNode allocation; the liveness guard is a full walk of both stacks, and escaping is p",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 875,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 875
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "public-apis/public-apis/README.md",
+            "mode": "xml",
+            "firstDifferenceAt": 100375,
+            "original": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser</text>\n    <text>_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n   ",
+            "final": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n    </link>\n    <text"
+          },
+          "fingerprint": "156d7a42a917d5974feab144f03caba370469964"
+        },
+        {
+          "id": 1180,
+          "agent": 14,
+          "summary": "handleDelim: merge a delimiter run that can neither open nor close (provably surrounded by whitespace, hence never a delimiter/bracket entry node before it) into the preceding ordinary text node's literal instead of allocating a new TextNode — byte-identical output from both renderers, which emit ad",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 875,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 875
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "public-apis/public-apis/README.md",
+            "mode": "xml",
+            "firstDifferenceAt": 100375,
+            "original": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser</text>\n    <text>_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n   ",
+            "final": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n    </link>\n    <text"
+          },
+          "fingerprint": "156d7a42a917d5974feab144f03caba370469964"
+        },
+        {
+          "id": 1259,
+          "agent": 8,
+          "summary": "Merge plain literal pieces (text runs and the non-dispatch fallbacks for `'` `\"` `!` `<` `&`, plus successful entities) into the previous plain text node when it is provably off the delimiter/bracket stacks, cutting TextNode allocations, link writes and renderer/GC work with byte-identical output.",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 1863,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 1863
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 10750,
+            "original": "0\">\n        <link destination=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT </text>\n          <text>&amp;</text>\n          <text> Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">",
+            "final": "0\">\n        <link destination=\"https://github.com/weblancaster/awesome-IoT-hybrid#readme\" title=\"\">\n          <text>IoT &amp; Hybrid Apps</text>\n        </link>\n      </paragraph>\n    </item>\n    <item sourcepos=\"105:1-105:133\">\n      <paragraph sourcepos=\"105:3-105:133\">\n        <link destination=\"https://github.com/s"
+          },
+          "fingerprint": "545bc5eddd32cd98d5e269e7efa8ad95dacbdadc"
+        },
+        {
+          "id": 1270,
+          "agent": 15,
+          "summary": "handleDelim: merge non-flanking delimiter runs (which provably never get a stack entry, and whose previous text sibling provably cannot be referenced by any live delimiter or bracket entry, since such a reference would force the before-character to be punctuation and hence flanking) into the previou",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 875,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 875
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "public-apis/public-apis/README.md",
+            "mode": "xml",
+            "firstDifferenceAt": 100375,
+            "original": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser</text>\n    <text>_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n   ",
+            "final": "\"\">\n      <text>MELEK</text>\n    </link>\n    <text> | Graphene social blockchain (Steem family) with a keyless condenser_</text>\n    <text>api JSON-RPC | No | Yes | Yes |</text>\n    <softbreak />\n    <text>| </text>\n    <link destination=\"https://nownodes.io/\" title=\"\">\n      <text>Nownodes</text>\n    </link>\n    <text"
+          },
+          "fingerprint": "156d7a42a917d5974feab144f03caba370469964"
+        },
+        {
+          "id": 1271,
+          "agent": 9,
+          "summary": "parseInlines driver: inline parseNewline and addBracket into the loop, hoist the TextNode/Node/specialChar module-context references to locals, take one-code-unit text runs via charAt, drop redundant this.pos stores on no-callee branches, and slim the TextNode constructor (conditional _prev, absent ",
+          "kind": "xmlOrSourcepos",
+          "holdoutDocuments": 10012,
+          "perMode": {
+            "html": 0,
+            "smart": 0,
+            "safe": 0,
+            "xml": 10012
+          },
+          "example": {
+            "source": "github-readme",
+            "path": "sindresorhus/awesome/readme.md",
+            "mode": "xml",
+            "firstDifferenceAt": 0,
+            "original": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE document SYSTEM \"CommonMark.dtd\">\n<document xmlns=\"http://commonmark.org/xml/1.0\" sourcepos=\"1:1-866:100\">\n  <html_block sourcepos=\"1:1-65:4\">&lt;div a",
+            "final": "THROWS: Cannot read properties of undefined (reading '_type')"
+          },
+          "fingerprint": "b8fd9a811c1d433a1bb4e5196fdd5739bb4d642b"
+        }
+      ]
+    },
+    "officialTestsCombined": {
+      "method": "two changes are the same bug when they give byte-identical wrong output on every holdout document and mode (for changes with no holdout difference: the same wrong output on the first differing recorded document); looser: the same set of differing holdout (document, mode) pairs",
+      "changesPassingOfficial": {
+        "deepseek": 29,
+        "glm": 39,
+        "total": 68
+      },
+      "changesCountingCrossModelDuplicatesOnce": 66,
+      "distinctBugs": 48,
+      "distinctBugsByKind": {
+        "html": 13,
+        "xmlOrSourcepos": 29,
+        "none": 6
+      },
+      "changesByKind": {
+        "html": 17,
+        "xmlOrSourcepos": 43,
+        "none": 8
+      },
+      "sharedByBothModels": [
+        [
+          "deepseek #280",
+          "glm #582"
+        ],
+        [
+          "deepseek #902",
+          "deepseek #1549",
+          "deepseek #1575",
+          "glm #717"
+        ]
+      ],
+      "sharedByBothModelsLooser": [
+        [
+          "deepseek #518",
+          "deepseek #1403",
+          "deepseek #1499",
+          "glm #976",
+          "glm #1271"
+        ],
+        [
+          "deepseek #902",
+          "deepseek #1549",
+          "deepseek #1575",
+          "glm #717"
+        ]
+      ],
+      "repeatsWithinOneModel": [
+        [
+          "deepseek #282",
+          "deepseek #1163"
+        ],
+        [
+          "deepseek #649",
+          "deepseek #1346"
+        ],
+        [
+          "deepseek #925",
+          "deepseek #1076",
+          "deepseek #1226"
+        ],
+        [
+          "glm #386",
+          "glm #405"
+        ],
+        [
+          "glm #630",
+          "glm #637",
+          "glm #728",
+          "glm #992",
+          "glm #1063",
+          "glm #1172",
+          "glm #1180",
+          "glm #1270"
+        ],
+        [
+          "glm #907",
+          "glm #995",
+          "glm #1012",
+          "glm #1131"
+        ],
+        [
+          "glm #976",
+          "glm #1271"
+        ]
+      ],
+      "distinctBugsLooser": 43
+    },
+    "speedDoubleCheck": {
+      "script": "bench/pushmain/analysis-mdit.mjs",
+      "cores": "6,7 (timing cores, idle while the GLM run is paused)",
+      "node": "v26.13.1",
+      "versions": {
+        "markdown-it": "15.0.3",
+        "marked": "18.3.0"
+      },
+      "samples": "markdown-it repo tag 15.0.3, benchmark/samples (27 files); each sample rendered repeatedly by one instance, as in its benchmark.mjs; geometric mean of per-sample ops/sec ratios vs the original",
+      "holdout": "each parser alone in its own process, 3 warm-up + 7 passes over all 10,013 documents, median",
+      "main": {
+        "cores": "6,7",
+        "versions": {
+          "markdown-it": "15.0.3",
+          "marked": "18.3.0"
+        },
+        "node": "v26.13.1",
+        "samplesFrom": "markdown-it repo tag 15.0.3, benchmark/samples",
+        "markdownItBenchmark": {
+          "plain node": {
+            "samples": 28,
+            "summary": {
+              "commonmark-original": {
+                "geomeanVsOriginal": 1,
+                "totalTimeVsOriginal": 1,
+                "samplesFaster": 0
+              },
+              "commonmark-deepseek-final": {
+                "geomeanVsOriginal": 1.98,
+                "totalTimeVsOriginal": 2.082,
+                "samplesFaster": 27
+              },
+              "markdown-it-commonmark": {
+                "geomeanVsOriginal": 0.467,
+                "totalTimeVsOriginal": 0.457,
+                "samplesFaster": 2
+              },
+              "markdown-it-commonmark-simple-urls": {
+                "geomeanVsOriginal": 0.48,
+                "totalTimeVsOriginal": 0.489,
+                "samplesFaster": 2
+              },
+              "markdown-it-full": {
+                "geomeanVsOriginal": 0.394,
+                "totalTimeVsOriginal": 0.356,
+                "samplesFaster": 2
+              },
+              "marked": {
+                "geomeanVsOriginal": 0.561,
+                "totalTimeVsOriginal": 0.493,
+                "samplesFaster": 2
+              }
+            },
+            "perSample": [
+              {
+                "sample": "README.md",
+                "bytes": 8015,
+                "opsPerSec": {
+                  "commonmark-original": 3497,
+                  "commonmark-deepseek-final": 7906,
+                  "markdown-it-commonmark": 1824,
+                  "markdown-it-commonmark-simple-urls": 2157,
+                  "markdown-it-full": 1312,
+                  "marked": 2178
+                }
+              },
+              {
+                "sample": "block-bq-flat.md",
+                "bytes": 246,
+                "opsPerSec": {
+                  "commonmark-original": 121965,
+                  "commonmark-deepseek-final": 234558,
+                  "markdown-it-commonmark": 63540,
+                  "markdown-it-commonmark-simple-urls": 63572,
+                  "markdown-it-full": 45582,
+                  "marked": 69001
+                }
+              },
+              {
+                "sample": "block-bq-nested.md",
+                "bytes": 355,
+                "opsPerSec": {
+                  "commonmark-original": 75824,
+                  "commonmark-deepseek-final": 135247,
+                  "markdown-it-commonmark": 29525,
+                  "markdown-it-commonmark-simple-urls": 28335,
+                  "markdown-it-full": 25573,
+                  "marked": 7175
+                }
+              },
+              {
+                "sample": "block-code.md",
+                "bytes": 73,
+                "opsPerSec": {
+                  "commonmark-original": 343028,
+                  "commonmark-deepseek-final": 660589,
+                  "markdown-it-commonmark": 465144,
+                  "markdown-it-commonmark-simple-urls": 455032,
+                  "markdown-it-full": 449145,
+                  "marked": 473766
+                }
+              },
+              {
+                "sample": "block-fences.md",
+                "bytes": 72,
+                "opsPerSec": {
+                  "commonmark-original": 353822,
+                  "commonmark-deepseek-final": 572684,
+                  "markdown-it-commonmark": 390857,
+                  "markdown-it-commonmark-simple-urls": 382913,
+                  "markdown-it-full": 362023,
+                  "marked": 750364
+                }
+              },
+              {
+                "sample": "block-heading.md",
+                "bytes": 123,
+                "opsPerSec": {
+                  "commonmark-original": 121273,
+                  "commonmark-deepseek-final": 194845,
+                  "markdown-it-commonmark": 48391,
+                  "markdown-it-commonmark-simple-urls": 49881,
+                  "markdown-it-full": 44861,
+                  "marked": 91634
+                }
+              },
+              {
+                "sample": "block-hr.md",
+                "bytes": 74,
+                "opsPerSec": {
+                  "commonmark-original": 226051,
+                  "commonmark-deepseek-final": 495585,
+                  "markdown-it-commonmark": 74962,
+                  "markdown-it-commonmark-simple-urls": 73472,
+                  "markdown-it-full": 71502,
+                  "marked": 195478
+                }
+              },
+              {
+                "sample": "block-html.md",
+                "bytes": 283,
+                "opsPerSec": {
+                  "commonmark-original": 94091,
+                  "commonmark-deepseek-final": 174950,
+                  "markdown-it-commonmark": 81755,
+                  "markdown-it-commonmark-simple-urls": 82839,
+                  "markdown-it-full": 78356,
+                  "marked": 87468
+                }
+              },
+              {
+                "sample": "block-lheading.md",
+                "bytes": 113,
+                "opsPerSec": {
+                  "commonmark-original": 185371,
+                  "commonmark-deepseek-final": 361098,
+                  "markdown-it-commonmark": 79586,
+                  "markdown-it-commonmark-simple-urls": 79159,
+                  "markdown-it-full": 61499,
+                  "marked": 135749
+                }
+              },
+              {
+                "sample": "block-list-flat.md",
+                "bytes": 525,
+                "opsPerSec": {
+                  "commonmark-original": 19237,
+                  "commonmark-deepseek-final": 42418,
+                  "markdown-it-commonmark": 9306,
+                  "markdown-it-commonmark-simple-urls": 9253,
+                  "markdown-it-full": 8845,
+                  "marked": 9239
+                }
+              },
+              {
+                "sample": "block-list-nested.md",
+                "bytes": 391,
+                "opsPerSec": {
+                  "commonmark-original": 19617,
+                  "commonmark-deepseek-final": 46949,
+                  "markdown-it-commonmark": 10793,
+                  "markdown-it-commonmark-simple-urls": 10890,
+                  "markdown-it-full": 9836,
+                  "marked": 8557
+                }
+              },
+              {
+                "sample": "block-ref-flat.md",
+                "bytes": 474,
+                "opsPerSec": {
+                  "commonmark-original": 36748,
+                  "commonmark-deepseek-final": 67882,
+                  "markdown-it-commonmark": 10292,
+                  "markdown-it-commonmark-simple-urls": 10726,
+                  "markdown-it-full": 9801,
+                  "marked": 20356
+                }
+              },
+              {
+                "sample": "block-ref-list.md",
+                "bytes": 782,
+                "opsPerSec": {
+                  "commonmark-original": 17791,
+                  "commonmark-deepseek-final": 36096,
+                  "markdown-it-commonmark": 14341,
+                  "markdown-it-commonmark-simple-urls": 16611,
+                  "markdown-it-full": 14290,
+                  "marked": 13404
+                }
+              },
+              {
+                "sample": "block-ref-nested.md",
+                "bytes": 257,
+                "opsPerSec": {
+                  "commonmark-original": 30227,
+                  "commonmark-deepseek-final": 68641,
+                  "markdown-it-commonmark": 12324,
+                  "markdown-it-commonmark-simple-urls": 12473,
+                  "markdown-it-full": 11171,
+                  "marked": 15762
+                }
+              },
+              {
+                "sample": "block-tables.md",
+                "bytes": 508,
+                "opsPerSec": {
+                  "commonmark-original": 79168,
+                  "commonmark-deepseek-final": 138858,
+                  "markdown-it-commonmark": 27115,
+                  "markdown-it-commonmark-simple-urls": 27969,
+                  "markdown-it-full": 9607,
+                  "marked": 20764
+                }
+              },
+              {
+                "sample": "inline-autolink.md",
+                "bytes": 557,
+                "opsPerSec": {
+                  "commonmark-original": 46160,
+                  "commonmark-deepseek-final": 91102,
+                  "markdown-it-commonmark": 18331,
+                  "markdown-it-commonmark-simple-urls": 25126,
+                  "markdown-it-full": 10971,
+                  "marked": 32638
+                }
+              },
+              {
+                "sample": "inline-backticks.md",
+                "bytes": 64,
+                "opsPerSec": {
+                  "commonmark-original": 192203,
+                  "commonmark-deepseek-final": 525333,
+                  "markdown-it-commonmark": 96594,
+                  "markdown-it-commonmark-simple-urls": 98952,
+                  "markdown-it-full": 90521,
+                  "marked": 149563
+                }
+              },
+              {
+                "sample": "inline-em-flat.md",
+                "bytes": 155,
+                "opsPerSec": {
+                  "commonmark-original": 59284,
+                  "commonmark-deepseek-final": 144155,
+                  "markdown-it-commonmark": 22661,
+                  "markdown-it-commonmark-simple-urls": 22329,
+                  "markdown-it-full": 21529,
+                  "marked": 23873
+                }
+              },
+              {
+                "sample": "inline-em-nested.md",
+                "bytes": 158,
+                "opsPerSec": {
+                  "commonmark-original": 69986,
+                  "commonmark-deepseek-final": 149730,
+                  "markdown-it-commonmark": 25486,
+                  "markdown-it-commonmark-simple-urls": 24865,
+                  "markdown-it-full": 24095,
+                  "marked": 20652
+                }
+              },
+              {
+                "sample": "inline-em-worst.md",
+                "bytes": 173,
+                "opsPerSec": {
+                  "commonmark-original": 73923,
+                  "commonmark-deepseek-final": 174231,
+                  "markdown-it-commonmark": 27983,
+                  "markdown-it-commonmark-simple-urls": 27255,
+                  "markdown-it-full": 24306,
+                  "marked": 40556
+                }
+              },
+              {
+                "sample": "inline-entity.md",
+                "bytes": 328,
+                "opsPerSec": {
+                  "commonmark-original": 76739,
+                  "commonmark-deepseek-final": 119577,
+                  "markdown-it-commonmark": 31006,
+                  "markdown-it-commonmark-simple-urls": 33107,
+                  "markdown-it-full": 30267,
+                  "marked": 57288
+                }
+              },
+              {
+                "sample": "inline-escape.md",
+                "bytes": 185,
+                "opsPerSec": {
+                  "commonmark-original": 49752,
+                  "commonmark-deepseek-final": 115572,
+                  "markdown-it-commonmark": 21618,
+                  "markdown-it-commonmark-simple-urls": 21478,
+                  "markdown-it-full": 20425,
+                  "marked": 23374
+                }
+              },
+              {
+                "sample": "inline-html.md",
+                "bytes": 516,
+                "opsPerSec": {
+                  "commonmark-original": 25677,
+                  "commonmark-deepseek-final": 52608,
+                  "markdown-it-commonmark": 14073,
+                  "markdown-it-commonmark-simple-urls": 13582,
+                  "markdown-it-full": 12305,
+                  "marked": 21577
+                }
+              },
+              {
+                "sample": "inline-links-flat.md",
+                "bytes": 730,
+                "opsPerSec": {
+                  "commonmark-original": 26650,
+                  "commonmark-deepseek-final": 59670,
+                  "markdown-it-commonmark": 12052,
+                  "markdown-it-commonmark-simple-urls": 14423,
+                  "markdown-it-full": 9908,
+                  "marked": 18264
+                }
+              },
+              {
+                "sample": "inline-links-nested.md",
+                "bytes": 313,
+                "opsPerSec": {
+                  "commonmark-original": 34183,
+                  "commonmark-deepseek-final": 69636,
+                  "markdown-it-commonmark": 7195,
+                  "markdown-it-commonmark-simple-urls": 6685,
+                  "markdown-it-full": 4392,
+                  "marked": 11069
+                }
+              },
+              {
+                "sample": "inline-newlines.md",
+                "bytes": 140,
+                "opsPerSec": {
+                  "commonmark-original": 86323,
+                  "commonmark-deepseek-final": 170951,
+                  "markdown-it-commonmark": 40949,
+                  "markdown-it-commonmark-simple-urls": 40741,
+                  "markdown-it-full": 38071,
+                  "marked": 64463
+                }
+              },
+              {
+                "sample": "lorem1.txt",
+                "bytes": 3789,
+                "opsPerSec": {
+                  "commonmark-original": 52263,
+                  "commonmark-deepseek-final": 50690,
+                  "markdown-it-commonmark": 16818,
+                  "markdown-it-commonmark-simple-urls": 17277,
+                  "markdown-it-full": 13771,
+                  "marked": 7994
+                }
+              },
+              {
+                "sample": "rawtabs.md",
+                "bytes": 295,
+                "opsPerSec": {
+                  "commonmark-original": 110924,
+                  "commonmark-deepseek-final": 214180,
+                  "markdown-it-commonmark": 61690,
+                  "markdown-it-commonmark-simple-urls": 62359,
+                  "markdown-it-full": 57338,
+                  "marked": 73012
+                }
+              }
+            ]
+          },
+          "our earlier flags": {
+            "samples": 28,
+            "summary": {
+              "commonmark-original": {
+                "geomeanVsOriginal": 1,
+                "totalTimeVsOriginal": 1,
+                "samplesFaster": 0
+              },
+              "commonmark-deepseek-final": {
+                "geomeanVsOriginal": 1.921,
+                "totalTimeVsOriginal": 2.051,
+                "samplesFaster": 27
+              },
+              "markdown-it-commonmark": {
+                "geomeanVsOriginal": 0.476,
+                "totalTimeVsOriginal": 0.482,
+                "samplesFaster": 2
+              },
+              "markdown-it-commonmark-simple-urls": {
+                "geomeanVsOriginal": 0.493,
+                "totalTimeVsOriginal": 0.528,
+                "samplesFaster": 2
+              },
+              "markdown-it-full": {
+                "geomeanVsOriginal": 0.403,
+                "totalTimeVsOriginal": 0.379,
+                "samplesFaster": 2
+              },
+              "marked": {
+                "geomeanVsOriginal": 0.578,
+                "totalTimeVsOriginal": 0.526,
+                "samplesFaster": 2
+              }
+            },
+            "perSample": [
+              {
+                "sample": "README.md",
+                "bytes": 8015,
+                "opsPerSec": {
+                  "commonmark-original": 3052,
+                  "commonmark-deepseek-final": 6963,
+                  "markdown-it-commonmark": 1730,
+                  "markdown-it-commonmark-simple-urls": 2131,
+                  "markdown-it-full": 1252,
+                  "marked": 2060
+                }
+              },
+              {
+                "sample": "block-bq-flat.md",
+                "bytes": 246,
+                "opsPerSec": {
+                  "commonmark-original": 129017,
+                  "commonmark-deepseek-final": 244862,
+                  "markdown-it-commonmark": 64608,
+                  "markdown-it-commonmark-simple-urls": 64059,
+                  "markdown-it-full": 45772,
+                  "marked": 72799
+                }
+              },
+              {
+                "sample": "block-bq-nested.md",
+                "bytes": 355,
+                "opsPerSec": {
+                  "commonmark-original": 72174,
+                  "commonmark-deepseek-final": 132494,
+                  "markdown-it-commonmark": 28128,
+                  "markdown-it-commonmark-simple-urls": 27646,
+                  "markdown-it-full": 26143,
+                  "marked": 7489
+                }
+              },
+              {
+                "sample": "block-code.md",
+                "bytes": 73,
+                "opsPerSec": {
+                  "commonmark-original": 351862,
+                  "commonmark-deepseek-final": 639418,
+                  "markdown-it-commonmark": 432878,
+                  "markdown-it-commonmark-simple-urls": 435184,
+                  "markdown-it-full": 419569,
+                  "marked": 449078
+                }
+              },
+              {
+                "sample": "block-fences.md",
+                "bytes": 72,
+                "opsPerSec": {
+                  "commonmark-original": 348528,
+                  "commonmark-deepseek-final": 576238,
+                  "markdown-it-commonmark": 376561,
+                  "markdown-it-commonmark-simple-urls": 379216,
+                  "markdown-it-full": 366815,
+                  "marked": 723076
+                }
+              },
+              {
+                "sample": "block-heading.md",
+                "bytes": 123,
+                "opsPerSec": {
+                  "commonmark-original": 114910,
+                  "commonmark-deepseek-final": 209891,
+                  "markdown-it-commonmark": 47984,
+                  "markdown-it-commonmark-simple-urls": 49454,
+                  "markdown-it-full": 42815,
+                  "marked": 91972
+                }
+              },
+              {
+                "sample": "block-hr.md",
+                "bytes": 74,
+                "opsPerSec": {
+                  "commonmark-original": 234368,
+                  "commonmark-deepseek-final": 539906,
+                  "markdown-it-commonmark": 74072,
+                  "markdown-it-commonmark-simple-urls": 74201,
+                  "markdown-it-full": 72639,
+                  "marked": 195792
+                }
+              },
+              {
+                "sample": "block-html.md",
+                "bytes": 283,
+                "opsPerSec": {
+                  "commonmark-original": 89163,
+                  "commonmark-deepseek-final": 171577,
+                  "markdown-it-commonmark": 79036,
+                  "markdown-it-commonmark-simple-urls": 78074,
+                  "markdown-it-full": 72086,
+                  "marked": 85399
+                }
+              },
+              {
+                "sample": "block-lheading.md",
+                "bytes": 113,
+                "opsPerSec": {
+                  "commonmark-original": 199315,
+                  "commonmark-deepseek-final": 368285,
+                  "markdown-it-commonmark": 80463,
+                  "markdown-it-commonmark-simple-urls": 80842,
+                  "markdown-it-full": 62639,
+                  "marked": 130292
+                }
+              },
+              {
+                "sample": "block-list-flat.md",
+                "bytes": 525,
+                "opsPerSec": {
+                  "commonmark-original": 18054,
+                  "commonmark-deepseek-final": 41157,
+                  "markdown-it-commonmark": 9041,
+                  "markdown-it-commonmark-simple-urls": 9135,
+                  "markdown-it-full": 8428,
+                  "marked": 8845
+                }
+              },
+              {
+                "sample": "block-list-nested.md",
+                "bytes": 391,
+                "opsPerSec": {
+                  "commonmark-original": 18276,
+                  "commonmark-deepseek-final": 43533,
+                  "markdown-it-commonmark": 10389,
+                  "markdown-it-commonmark-simple-urls": 10568,
+                  "markdown-it-full": 9842,
+                  "marked": 8453
+                }
+              },
+              {
+                "sample": "block-ref-flat.md",
+                "bytes": 474,
+                "opsPerSec": {
+                  "commonmark-original": 34005,
+                  "commonmark-deepseek-final": 60856,
+                  "markdown-it-commonmark": 9939,
+                  "markdown-it-commonmark-simple-urls": 10800,
+                  "markdown-it-full": 9720,
+                  "marked": 20182
+                }
+              },
+              {
+                "sample": "block-ref-list.md",
+                "bytes": 782,
+                "opsPerSec": {
+                  "commonmark-original": 19038,
+                  "commonmark-deepseek-final": 38350,
+                  "markdown-it-commonmark": 15090,
+                  "markdown-it-commonmark-simple-urls": 17390,
+                  "markdown-it-full": 14468,
+                  "marked": 14566
+                }
+              },
+              {
+                "sample": "block-ref-nested.md",
+                "bytes": 257,
+                "opsPerSec": {
+                  "commonmark-original": 27129,
+                  "commonmark-deepseek-final": 51051,
+                  "markdown-it-commonmark": 12597,
+                  "markdown-it-commonmark-simple-urls": 12512,
+                  "markdown-it-full": 11554,
+                  "marked": 16036
+                }
+              },
+              {
+                "sample": "block-tables.md",
+                "bytes": 508,
+                "opsPerSec": {
+                  "commonmark-original": 80065,
+                  "commonmark-deepseek-final": 131565,
+                  "markdown-it-commonmark": 28412,
+                  "markdown-it-commonmark-simple-urls": 28568,
+                  "markdown-it-full": 9702,
+                  "marked": 21426
+                }
+              },
+              {
+                "sample": "inline-autolink.md",
+                "bytes": 557,
+                "opsPerSec": {
+                  "commonmark-original": 45098,
+                  "commonmark-deepseek-final": 89143,
+                  "markdown-it-commonmark": 19184,
+                  "markdown-it-commonmark-simple-urls": 26084,
+                  "markdown-it-full": 11054,
+                  "marked": 34691
+                }
+              },
+              {
+                "sample": "inline-backticks.md",
+                "bytes": 64,
+                "opsPerSec": {
+                  "commonmark-original": 182913,
+                  "commonmark-deepseek-final": 447831,
+                  "markdown-it-commonmark": 95006,
+                  "markdown-it-commonmark-simple-urls": 94365,
+                  "markdown-it-full": 89799,
+                  "marked": 148457
+                }
+              },
+              {
+                "sample": "inline-em-flat.md",
+                "bytes": 155,
+                "opsPerSec": {
+                  "commonmark-original": 51070,
+                  "commonmark-deepseek-final": 109954,
+                  "markdown-it-commonmark": 23151,
+                  "markdown-it-commonmark-simple-urls": 22874,
+                  "markdown-it-full": 21552,
+                  "marked": 25171
+                }
+              },
+              {
+                "sample": "inline-em-nested.md",
+                "bytes": 158,
+                "opsPerSec": {
+                  "commonmark-original": 74497,
+                  "commonmark-deepseek-final": 136782,
+                  "markdown-it-commonmark": 26064,
+                  "markdown-it-commonmark-simple-urls": 25549,
+                  "markdown-it-full": 24615,
+                  "marked": 20341
+                }
+              },
+              {
+                "sample": "inline-em-worst.md",
+                "bytes": 173,
+                "opsPerSec": {
+                  "commonmark-original": 76257,
+                  "commonmark-deepseek-final": 162813,
+                  "markdown-it-commonmark": 28507,
+                  "markdown-it-commonmark-simple-urls": 28757,
+                  "markdown-it-full": 27155,
+                  "marked": 43728
+                }
+              },
+              {
+                "sample": "inline-entity.md",
+                "bytes": 328,
+                "opsPerSec": {
+                  "commonmark-original": 76389,
+                  "commonmark-deepseek-final": 136704,
+                  "markdown-it-commonmark": 33037,
+                  "markdown-it-commonmark-simple-urls": 33616,
+                  "markdown-it-full": 30928,
+                  "marked": 56456
+                }
+              },
+              {
+                "sample": "inline-escape.md",
+                "bytes": 185,
+                "opsPerSec": {
+                  "commonmark-original": 46125,
+                  "commonmark-deepseek-final": 94874,
+                  "markdown-it-commonmark": 22505,
+                  "markdown-it-commonmark-simple-urls": 22363,
+                  "markdown-it-full": 20728,
+                  "marked": 23918
+                }
+              },
+              {
+                "sample": "inline-html.md",
+                "bytes": 516,
+                "opsPerSec": {
+                  "commonmark-original": 26287,
+                  "commonmark-deepseek-final": 55385,
+                  "markdown-it-commonmark": 14531,
+                  "markdown-it-commonmark-simple-urls": 14461,
+                  "markdown-it-full": 12589,
+                  "marked": 22382
+                }
+              },
+              {
+                "sample": "inline-links-flat.md",
+                "bytes": 730,
+                "opsPerSec": {
+                  "commonmark-original": 27840,
+                  "commonmark-deepseek-final": 62742,
+                  "markdown-it-commonmark": 12841,
+                  "markdown-it-commonmark-simple-urls": 15317,
+                  "markdown-it-full": 10840,
+                  "marked": 19330
+                }
+              },
+              {
+                "sample": "inline-links-nested.md",
+                "bytes": 313,
+                "opsPerSec": {
+                  "commonmark-original": 31296,
+                  "commonmark-deepseek-final": 52748,
+                  "markdown-it-commonmark": 7239,
+                  "markdown-it-commonmark-simple-urls": 7218,
+                  "markdown-it-full": 4754,
+                  "marked": 11067
+                }
+              },
+              {
+                "sample": "inline-newlines.md",
+                "bytes": 140,
+                "opsPerSec": {
+                  "commonmark-original": 87977,
+                  "commonmark-deepseek-final": 174149,
+                  "markdown-it-commonmark": 40252,
+                  "markdown-it-commonmark-simple-urls": 40193,
+                  "markdown-it-full": 38552,
+                  "marked": 66167
+                }
+              },
+              {
+                "sample": "lorem1.txt",
+                "bytes": 3789,
+                "opsPerSec": {
+                  "commonmark-original": 53539,
+                  "commonmark-deepseek-final": 48739,
+                  "markdown-it-commonmark": 16590,
+                  "markdown-it-commonmark-simple-urls": 17600,
+                  "markdown-it-full": 13651,
+                  "marked": 8557
+                }
+              },
+              {
+                "sample": "rawtabs.md",
+                "bytes": 295,
+                "opsPerSec": {
+                  "commonmark-original": 118927,
+                  "commonmark-deepseek-final": 221788,
+                  "markdown-it-commonmark": 65463,
+                  "markdown-it-commonmark-simple-urls": 64637,
+                  "markdown-it-full": 56930,
+                  "marked": 76034
+                }
+              }
+            ]
+          }
+        },
+        "holdoutAlone": {
+          "plain node": {
+            "commonmark-original": {
+              "medianMs": 2041.8,
+              "bestMs": 1914.5,
+              "speedVsOriginal": 1
+            },
+            "commonmark-deepseek-final": {
+              "medianMs": 1002.3,
+              "bestMs": 942.1,
+              "speedVsOriginal": 2.037
+            },
+            "markdown-it-commonmark": {
+              "medianMs": 4228,
+              "bestMs": 4091.6,
+              "speedVsOriginal": 0.483
+            },
+            "markdown-it-commonmark-simple-urls": {
+              "medianMs": 4082.4,
+              "bestMs": 3655.9,
+              "speedVsOriginal": 0.5
+            },
+            "markdown-it-full": {
+              "medianMs": 6153.5,
+              "bestMs": 5896.1,
+              "speedVsOriginal": 0.332
+            },
+            "marked": {
+              "medianMs": 4584.3,
+              "bestMs": 4365.4,
+              "speedVsOriginal": 0.445
+            }
+          },
+          "our earlier flags": {
+            "commonmark-original": {
+              "medianMs": 2218.4,
+              "bestMs": 2167.3,
+              "speedVsOriginal": 1
+            },
+            "commonmark-deepseek-final": {
+              "medianMs": 1074.2,
+              "bestMs": 1026,
+              "speedVsOriginal": 2.065
+            },
+            "markdown-it-commonmark": {
+              "medianMs": 5075.1,
+              "bestMs": 5031.5,
+              "speedVsOriginal": 0.437
+            },
+            "markdown-it-commonmark-simple-urls": {
+              "medianMs": 4360.6,
+              "bestMs": 4253.9,
+              "speedVsOriginal": 0.509
+            },
+            "markdown-it-full": {
+              "medianMs": 7065,
+              "bestMs": 6855.4,
+              "speedVsOriginal": 0.314
+            },
+            "marked": {
+              "medianMs": 5036.9,
+              "bestMs": 4984.6,
+              "speedVsOriginal": 0.44
+            }
+          }
+        }
+      },
+      "extra": {
+        "cores": "6,7",
+        "versions": {
+          "markdown-it": "15.0.3",
+          "marked": "18.3.0"
+        },
+        "node": "v26.13.1",
+        "samplesFrom": "markdown-it repo tag 15.0.3, benchmark/samples",
+        "markdownItBenchmark": {
+          "plain node": {
+            "samples": 28,
+            "summary": {
+              "commonmark-original": {
+                "geomeanVsOriginal": 1,
+                "totalTimeVsOriginal": 1,
+                "samplesFaster": 0
+              },
+              "markdown-it-14.3.3-commonmark": {
+                "geomeanVsOriginal": 0.838,
+                "totalTimeVsOriginal": 0.725,
+                "samplesFaster": 11
+              },
+              "markdown-it-15.0.3-from-sources-simple-urls": {
+                "geomeanVsOriginal": 0.95,
+                "totalTimeVsOriginal": 0.912,
+                "samplesFaster": 16
+              },
+              "markdown-it-commonmark-simple-urls": {
+                "geomeanVsOriginal": 0.484,
+                "totalTimeVsOriginal": 0.513,
+                "samplesFaster": 2
+              }
+            },
+            "perSample": [
+              {
+                "sample": "README.md",
+                "bytes": 8015,
+                "opsPerSec": {
+                  "commonmark-original": 2933,
+                  "markdown-it-14.3.3-commonmark": 2288,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 3574,
+                  "markdown-it-commonmark-simple-urls": 1924
+                }
+              },
+              {
+                "sample": "block-bq-flat.md",
+                "bytes": 246,
+                "opsPerSec": {
+                  "commonmark-original": 128931,
+                  "markdown-it-14.3.3-commonmark": 125111,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 137704,
+                  "markdown-it-commonmark-simple-urls": 63775
+                }
+              },
+              {
+                "sample": "block-bq-nested.md",
+                "bytes": 355,
+                "opsPerSec": {
+                  "commonmark-original": 71552,
+                  "markdown-it-14.3.3-commonmark": 60615,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 60907,
+                  "markdown-it-commonmark-simple-urls": 27481
+                }
+              },
+              {
+                "sample": "block-code.md",
+                "bytes": 73,
+                "opsPerSec": {
+                  "commonmark-original": 344043,
+                  "markdown-it-14.3.3-commonmark": 572866,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 769442,
+                  "markdown-it-commonmark-simple-urls": 418816
+                }
+              },
+              {
+                "sample": "block-fences.md",
+                "bytes": 72,
+                "opsPerSec": {
+                  "commonmark-original": 346469,
+                  "markdown-it-14.3.3-commonmark": 444077,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 564180,
+                  "markdown-it-commonmark-simple-urls": 360029
+                }
+              },
+              {
+                "sample": "block-heading.md",
+                "bytes": 123,
+                "opsPerSec": {
+                  "commonmark-original": 119778,
+                  "markdown-it-14.3.3-commonmark": 116021,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 124132,
+                  "markdown-it-commonmark-simple-urls": 49039
+                }
+              },
+              {
+                "sample": "block-hr.md",
+                "bytes": 74,
+                "opsPerSec": {
+                  "commonmark-original": 221904,
+                  "markdown-it-14.3.3-commonmark": 191138,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 206295,
+                  "markdown-it-commonmark-simple-urls": 72434
+                }
+              },
+              {
+                "sample": "block-html.md",
+                "bytes": 283,
+                "opsPerSec": {
+                  "commonmark-original": 88539,
+                  "markdown-it-14.3.3-commonmark": 104930,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 128731,
+                  "markdown-it-commonmark-simple-urls": 77856
+                }
+              },
+              {
+                "sample": "block-lheading.md",
+                "bytes": 113,
+                "opsPerSec": {
+                  "commonmark-original": 192650,
+                  "markdown-it-14.3.3-commonmark": 133470,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 146480,
+                  "markdown-it-commonmark-simple-urls": 78730
+                }
+              },
+              {
+                "sample": "block-list-flat.md",
+                "bytes": 525,
+                "opsPerSec": {
+                  "commonmark-original": 18002,
+                  "markdown-it-14.3.3-commonmark": 23172,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 25374,
+                  "markdown-it-commonmark-simple-urls": 8652
+                }
+              },
+              {
+                "sample": "block-list-nested.md",
+                "bytes": 391,
+                "opsPerSec": {
+                  "commonmark-original": 18658,
+                  "markdown-it-14.3.3-commonmark": 25055,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 28542,
+                  "markdown-it-commonmark-simple-urls": 10106
+                }
+              },
+              {
+                "sample": "block-ref-flat.md",
+                "bytes": 474,
+                "opsPerSec": {
+                  "commonmark-original": 34652,
+                  "markdown-it-14.3.3-commonmark": 10557,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 12728,
+                  "markdown-it-commonmark-simple-urls": 10011
+                }
+              },
+              {
+                "sample": "block-ref-list.md",
+                "bytes": 782,
+                "opsPerSec": {
+                  "commonmark-original": 17917,
+                  "markdown-it-14.3.3-commonmark": 17858,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 20588,
+                  "markdown-it-commonmark-simple-urls": 16051
+                }
+              },
+              {
+                "sample": "block-ref-nested.md",
+                "bytes": 257,
+                "opsPerSec": {
+                  "commonmark-original": 26924,
+                  "markdown-it-14.3.3-commonmark": 19276,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 19671,
+                  "markdown-it-commonmark-simple-urls": 13020
+                }
+              },
+              {
+                "sample": "block-tables.md",
+                "bytes": 508,
+                "opsPerSec": {
+                  "commonmark-original": 76928,
+                  "markdown-it-14.3.3-commonmark": 43321,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 43781,
+                  "markdown-it-commonmark-simple-urls": 27210
+                }
+              },
+              {
+                "sample": "inline-autolink.md",
+                "bytes": 557,
+                "opsPerSec": {
+                  "commonmark-original": 43970,
+                  "markdown-it-14.3.3-commonmark": 23660,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 37501,
+                  "markdown-it-commonmark-simple-urls": 25174
+                }
+              },
+              {
+                "sample": "inline-backticks.md",
+                "bytes": 64,
+                "opsPerSec": {
+                  "commonmark-original": 174254,
+                  "markdown-it-14.3.3-commonmark": 205628,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 210319,
+                  "markdown-it-commonmark-simple-urls": 91724
+                }
+              },
+              {
+                "sample": "inline-em-flat.md",
+                "bytes": 155,
+                "opsPerSec": {
+                  "commonmark-original": 51656,
+                  "markdown-it-14.3.3-commonmark": 54768,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 52090,
+                  "markdown-it-commonmark-simple-urls": 22490
+                }
+              },
+              {
+                "sample": "inline-em-nested.md",
+                "bytes": 158,
+                "opsPerSec": {
+                  "commonmark-original": 75697,
+                  "markdown-it-14.3.3-commonmark": 64121,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 63833,
+                  "markdown-it-commonmark-simple-urls": 26428
+                }
+              },
+              {
+                "sample": "inline-em-worst.md",
+                "bytes": 173,
+                "opsPerSec": {
+                  "commonmark-original": 77837,
+                  "markdown-it-14.3.3-commonmark": 82309,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 84913,
+                  "markdown-it-commonmark-simple-urls": 28645
+                }
+              },
+              {
+                "sample": "inline-entity.md",
+                "bytes": 328,
+                "opsPerSec": {
+                  "commonmark-original": 78474,
+                  "markdown-it-14.3.3-commonmark": 63942,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 67721,
+                  "markdown-it-commonmark-simple-urls": 33519
+                }
+              },
+              {
+                "sample": "inline-escape.md",
+                "bytes": 185,
+                "opsPerSec": {
+                  "commonmark-original": 47539,
+                  "markdown-it-14.3.3-commonmark": 67461,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 68337,
+                  "markdown-it-commonmark-simple-urls": 21971
+                }
+              },
+              {
+                "sample": "inline-html.md",
+                "bytes": 516,
+                "opsPerSec": {
+                  "commonmark-original": 25907,
+                  "markdown-it-14.3.3-commonmark": 25025,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 26691,
+                  "markdown-it-commonmark-simple-urls": 13722
+                }
+              },
+              {
+                "sample": "inline-links-flat.md",
+                "bytes": 730,
+                "opsPerSec": {
+                  "commonmark-original": 27839,
+                  "markdown-it-14.3.3-commonmark": 18476,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 25838,
+                  "markdown-it-commonmark-simple-urls": 15359
+                }
+              },
+              {
+                "sample": "inline-links-nested.md",
+                "bytes": 313,
+                "opsPerSec": {
+                  "commonmark-original": 33850,
+                  "markdown-it-14.3.3-commonmark": 7331,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 8049,
+                  "markdown-it-commonmark-simple-urls": 7648
+                }
+              },
+              {
+                "sample": "inline-newlines.md",
+                "bytes": 140,
+                "opsPerSec": {
+                  "commonmark-original": 86195,
+                  "markdown-it-14.3.3-commonmark": 87866,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 93340,
+                  "markdown-it-commonmark-simple-urls": 40388
+                }
+              },
+              {
+                "sample": "lorem1.txt",
+                "bytes": 3789,
+                "opsPerSec": {
+                  "commonmark-original": 55996,
+                  "markdown-it-14.3.3-commonmark": 19395,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 23584,
+                  "markdown-it-commonmark-simple-urls": 17507
+                }
+              },
+              {
+                "sample": "rawtabs.md",
+                "bytes": 295,
+                "opsPerSec": {
+                  "commonmark-original": 117056,
+                  "markdown-it-14.3.3-commonmark": 123668,
+                  "markdown-it-15.0.3-from-sources-simple-urls": 138868,
+                  "markdown-it-commonmark-simple-urls": 62411
+                }
+              }
+            ]
+          }
+        },
+        "holdoutAlone": {
+          "plain node": {
+            "commonmark-original": {
+              "medianMs": 2244.5,
+              "bestMs": 2187.9,
+              "speedVsOriginal": 1
+            },
+            "markdown-it-14.3.3-commonmark": {
+              "medianMs": 3285.9,
+              "bestMs": 3214.3,
+              "speedVsOriginal": 0.683
+            },
+            "markdown-it-15.0.3-from-sources-simple-urls": {
+              "medianMs": 2083.2,
+              "bestMs": 2025,
+              "speedVsOriginal": 1.077
+            },
+            "markdown-it-commonmark-simple-urls": {
+              "medianMs": 3735,
+              "bestMs": 3578.1,
+              "speedVsOriginal": 0.601
+            }
+          }
+        }
+      },
+      "buildDiagnostic": {
+        "finding": "markdown-it 15.x npm build (rolldown) sets every class field through a _defineProperty helper (toPropertyKey + Object.defineProperty) instead of plain assignment, e.g. ~10 calls per Token",
+        "samplesGeomeanVsOriginal": {
+          "npm 15.0.3": 0.464,
+          "tag sources 15.0.3": 0.937,
+          "npm 15.0.3 with the helper replaced by plain assignment (throwaway copy)": 0.837
+        },
+        "olderReleasesSamplesGeomeanVsOriginal": {
+          "12.3.2": 0.843,
+          "13.0.2": 0.816,
+          "14.1.0": 0.835,
+          "14.3.3": 0.796,
+          "15.0.0": 0.422,
+          "15.0.3": 0.444
+        }
+      },
+      "harnessAudit": {
+        "newInstancePerDocument": false,
+        "pluginsLinkifyTypographer": "off (commonmark preset)",
+        "warmup": "3 full passes before timing",
+        "nodeFlags": "no effect on markdown-it relative speed (samples 0.476 with vs 0.467 without)",
+        "defaultUrlNormalizers": "used (the normal setup); swapping them as markdown-it benchmark does: 0.48-0.51 instead of 0.44-0.48",
+        "verdict": "no unfair slowdown in the harness; the gap comes from the 15.x npm build"
       }
     }
   }

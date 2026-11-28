@@ -6,6 +6,7 @@
 //            11 samples, one-sided 95% sign-test lower bound), on dedicated cores
 // As a parent: export holdoutReport(originalDir, finalDir). As a child (with a
 // job file argument): runs one job under Node's permission model.
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
@@ -70,6 +71,10 @@ async function compareJob(job) {
   const perMode = {}
   const examples = []
   const docsDiffering = new Set()
+  // Fingerprints for spotting the same bug in two runs: which (document, mode)
+  // pairs differ, and those plus the exact wrong output.
+  const where = []
+  const what = []
   for (const mode of Object.keys(a)) {
     perMode[mode] = 0
     docs.forEach((doc, i) => {
@@ -78,6 +83,8 @@ async function compareJob(job) {
       if (want !== got) {
         perMode[mode] += 1
         docsDiffering.add(i)
+        where.push(`${i}:${mode}`)
+        what.push(`${i}:${mode}:${crypto.createHash('sha1').update(got).digest('hex')}`)
         if (examples.length < 5) {
           let at = 0
           while (at < want.length && want[at] === got[at]) at += 1
@@ -86,7 +93,7 @@ async function compareJob(job) {
       }
     })
   }
-  return { ok: true, documents: docs.length, comparisons: docs.length * 4, mismatches: Object.values(perMode).reduce((x, y) => x + y, 0), documentsWithMismatch: docsDiffering.size, perMode, examples }
+  return { ok: true, documents: docs.length, comparisons: docs.length * 4, mismatches: Object.values(perMode).reduce((x, y) => x + y, 0), documentsWithMismatch: docsDiffering.size, perMode, examples, differsAt: where.slice(0, 3000), sameWrongOutputKey: crypto.createHash('sha1').update(what.join('\n')).digest('hex') }
 }
 
 let passNo = 0

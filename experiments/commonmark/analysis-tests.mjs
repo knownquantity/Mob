@@ -1,4 +1,4 @@
-// Follow-up analysis of the DeepSeek run (owner-requested): would the
+// Follow-up analysis of a push-to-main run (DeepSeek, then GLM-5.3; pick it with PUSHMAIN_DIR) (owner-requested): would the
 // project's own official tests have caught the changes Mob refused for
 // changing recorded output? For every such refusal, rebuild the candidate on
 // the main it was checked against, run the hidden official suite, and for the
@@ -29,7 +29,9 @@ const done = new Map(fs.existsSync(progressFile) ? fs.readFileSync(progressFile,
 const baseHidden = new Map()
 
 for (const e of refused) {
-  if (done.has(e.id)) continue
+  // Rows from before the same-bug fingerprints were added get them filled in.
+  const prev = done.get(e.id)
+  if (prev && !(prev.passesOfficial && !prev.holdout?.sameWrongOutputKey)) continue
   const sha = e.rebasedOn ?? e.base
   const base = extract(sha, path.join(copies, `main-${sha.slice(0, 12)}`))
   const cand = path.join(copies, `cand-${e.id}`)
@@ -54,11 +56,12 @@ for (const e of refused) {
     row.passesOfficial = h.ok && row.hiddenFailed === 0
     if (row.passesOfficial) {
       const c = await holdoutCompare(base, cand)
-      row.holdout = { mismatches: c.mismatches, documentsWithMismatch: c.documentsWithMismatch, perMode: c.perMode, examples: (c.examples ?? []).slice(0, 2) }
+      row.holdout = { mismatches: c.mismatches, documentsWithMismatch: c.documentsWithMismatch, perMode: c.perMode, examples: (c.examples ?? []).slice(0, 2), differsAt: c.differsAt, sameWrongOutputKey: c.sameWrongOutputKey }
     }
     row.recordedFirst = e.first ?? null
   }
-  fs.appendFileSync(progressFile, JSON.stringify(row) + '\n')
+  if (prev) fs.writeFileSync(progressFile, [...done.values()].map((r) => JSON.stringify(r.id === e.id ? row : r)).join('\n') + '\n')
+  else fs.appendFileSync(progressFile, JSON.stringify(row) + '\n')
   done.set(e.id, row)
   fs.rmSync(cand, { recursive: true, force: true })
   console.log(`#${e.id}: ${row.result ?? (row.passesOfficial ? `passes official tests; holdout mismatches ${row.holdout.mismatches}` : `official tests fail ${row.hiddenFailed}`)}`)
