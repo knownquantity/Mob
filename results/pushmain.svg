@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<rect width="900" height="520" fill="white"/>
+<text x="70" y="28" font-size="17" font-weight="bold">commonmark.js speed while the swarm pushed to main (× the original)</text>
+<line x1="70" x2="870" y1="460" y2="460" stroke="#eee"/><text x="62" y="464" text-anchor="end" fill="#555">1×</text>
+<line x1="70" x2="870" y1="345.16895206018046" y2="345.16895206018046" stroke="#eee"/><text x="62" y="349.16895206018046" text-anchor="end" fill="#555">2×</text>
+<line x1="70" x2="870" y1="277.9970950968726" y2="277.9970950968726" stroke="#eee"/><text x="62" y="281.9970950968726" text-anchor="end" fill="#555">3×</text>
+<line x1="70" x2="870" y1="193.3705636231754" y2="193.3705636231754" stroke="#eee"/><text x="62" y="197.3705636231754" text-anchor="end" fill="#555">5×</text>
+<line x1="70" x2="870" y1="78.53951568335577" y2="78.53951568335577" stroke="#eee"/><text x="62" y="82.53951568335577" text-anchor="end" fill="#555">10×</text>
+<line x1="70" x2="70" y1="50" y2="460" stroke="#f3f3f3"/><text x="70" y="478" text-anchor="middle" fill="#555">0 h</text>
+<line x1="264.05700424499696" x2="264.05700424499696" y1="50" y2="460" stroke="#f3f3f3"/><text x="264.05700424499696" y="478" text-anchor="middle" fill="#555">2 h</text>
+<line x1="458.114008489994" x2="458.114008489994" y1="50" y2="460" stroke="#f3f3f3"/><text x="458.114008489994" y="478" text-anchor="middle" fill="#555">4 h</text>
+<line x1="652.171012734991" x2="652.171012734991" y1="50" y2="460" stroke="#f3f3f3"/><text x="652.171012734991" y="478" text-anchor="middle" fill="#555">6 h</text>
+<line x1="846.228016979988" x2="846.228016979988" y1="50" y2="460" stroke="#f3f3f3"/><text x="846.228016979988" y="478" text-anchor="middle" fill="#555">8 h</text>
+<line x1="70" x2="870" y1="345.16895206018046" y2="345.16895206018046" stroke="#2a9d8f" stroke-width="1.5" stroke-dasharray="6 4"/><text x="866" y="340.16895206018046" text-anchor="end" fill="#2a9d8f" font-weight="bold">2× reached at 3.61 h</text>
+<line x1="70" x2="870" y1="193.3705636231754" y2="193.3705636231754" stroke="#e9c46a" stroke-width="1.5" stroke-dasharray="6 4"/><text x="866" y="188.3705636231754" text-anchor="end" fill="#e9c46a" font-weight="bold">5× not reached</text>
+<line x1="70" x2="870" y1="78.53951568335577" y2="78.53951568335577" stroke="#e76f51" stroke-width="1.5" stroke-dasharray="6 4"/><text x="866" y="73.53951568335577" text-anchor="end" fill="#e76f51" font-weight="bold">10× not reached</text>
+<line x1="131.90418435415404" x2="131.90418435415404" y1="50" y2="460" stroke="#888" stroke-width="1.5" stroke-dasharray="3 3"/><text x="125.90418435415404" y="64" text-anchor="end" fill="#666">before tuning</text><text x="137.90418435415404" y="64" fill="#666">after tuning</text>
+<line x1="436.8647665251668" x2="436.8647665251668" y1="50" y2="460" stroke="#06a" stroke-width="1" stroke-dasharray="1 3"/><text x="439.8647665251668" y="130" fill="#06a" font-size="11">R1</text>
+<line x1="595.4093389933294" x2="595.4093389933294" y1="50" y2="460" stroke="#06a" stroke-width="1" stroke-dasharray="1 3"/><text x="598.4093389933294" y="144" fill="#06a" font-size="11">R2</text>
+<line x1="624.9060036385689" x2="624.9060036385689" y1="50" y2="460" stroke="#06a" stroke-width="1" stroke-dasharray="1 3"/><text x="627.9060036385689" y="158" fill="#06a" font-size="11">R3</text>
+<line x1="629.7574287446938" x2="629.7574287446938" y1="50" y2="460" stroke="#06a" stroke-width="1" stroke-dasharray="1 3"/><text x="632.7574287446938" y="172" fill="#06a" font-size="11">R4</text>
+<line x1="710.6791995148575" x2="710.6791995148575" y1="50" y2="460" stroke="#06a" stroke-width="1" stroke-dasharray="1 3"/><text x="713.6791995148575" y="186" fill="#06a" font-size="11">R5</text>
+<text x="866" y="388" text-anchor="end" fill="#06a" font-size="11">R1 at 3.78 h: stop after 4 h without a landing ≥1% faster</text>
+<text x="866" y="403" text-anchor="end" fill="#06a" font-size="11">R2 at 5.42 h: stop after 4 h without a landing ≥3% faster</text>
+<text x="866" y="418" text-anchor="end" fill="#06a" font-size="11">R3 at 5.72 h: run until 3× (no stall stop)</text>
+<text x="866" y="433" text-anchor="end" fill="#06a" font-size="11">R4 at 5.77 h: no stall stop until 3×</text>
+<text x="866" y="448" text-anchor="end" fill="#06a" font-size="11">R5 at 6.60 h: no stall stop until 3×, deadline 11:00 UTC</text>
+<line x1="624.9060036385689" x2="624.9060036385689" y1="50" y2="460" stroke="#7a3" stroke-width="1.5" stroke-dasharray="5 2"/><text x="630.9060036385689" y="112" fill="#7a3">5 agents on big rewrites</text>
+<line x1="144.42086112795636" x2="144.42086112795636" y1="50" y2="460" stroke="#a05" stroke-width="1.5" stroke-dasharray="2 4"/><text x="150.42086112795636" y="80" fill="#a05">thinking capped (low)</text>
+<path d="M70.0,460.0 L71.6,460.0 L71.6,455.6 L74.1,455.6 L74.1,452.4 L74.9,452.4 L74.9,450.3 L82.1,450.3 L82.1,445.9 L89.0,445.9 L89.0,445.3 L89.8,445.3 L89.8,443.2 L99.5,443.2 L99.5,440.9 L103.2,440.9 L103.2,438.6 L105.6,438.6 L105.6,438.6 L107.3,438.6 L107.3,438.3 L116.1,438.3 L116.1,426.2 L125.4,426.2 L125.4,406.2 L126.7,406.2 L126.7,400.1 L137.9,400.1 L137.9,393.5 L158.2,393.5 L158.2,393.4 L160.6,393.4 L160.6,390.1 L182.1,390.1 L182.1,382.0 L187.3,382.0 L187.3,382.0 L189.7,382.0 L189.7,382.0 L192.2,382.0 L192.2,382.0 L193.3,382.0 L193.3,380.9 L197.0,380.9 L197.0,377.6 L208.8,377.6 L208.8,374.3 L225.0,374.3 L225.0,371.5 L228.9,371.5 L228.9,371.5 L231.0,371.5 L231.0,371.5 L232.2,371.5 L232.2,371.5 L236.6,371.5 L236.6,371.5 L241.1,371.5 L241.1,371.5 L245.9,371.5 L245.9,371.5 L307.0,371.5 L307.0,370.9 L349.5,370.9 L349.5,370.9 L365.3,370.9 L365.3,369.6 L385.1,369.6 L385.1,366.4 L419.9,366.4 L419.9,317.5 L535.9,317.5 L535.9,315.2 L549.7,315.2 L549.7,313.8 L588.9,313.8 L588.9,312.4 L603.5,312.4 L603.5,312.4 L686.4,312.4 L686.4,309.6 L775.4,309.6 L775.4,309.6 L870.0,309.6" fill="none" stroke="#264653" stroke-width="2.5"/>
+<circle cx="71.64948453608247" cy="455.58633298162385" r="3" fill="#264653"/>
+<circle cx="74.07519708914494" cy="452.3911291462789" r="3" fill="#264653"/>
+<circle cx="74.85142510612492" cy="450.34681238004896" r="3" fill="#264653"/>
+<circle cx="82.12856276531231" cy="445.8753270551436" r="3" fill="#264653"/>
+<circle cx="89.0175864160097" cy="445.2679343182792" r="3" fill="#264653"/>
+<circle cx="89.79381443298969" cy="443.1594271581748" r="3" fill="#264653"/>
+<circle cx="99.49666464523955" cy="440.9297005868697" r="3" fill="#264653"/>
+<circle cx="103.18374772589448" cy="438.58394552432196" r="3" fill="#264653"/>
+<circle cx="105.60946027895694" cy="438.58394552432196" r="3" fill="#264653"/>
+<circle cx="107.25894481503943" cy="438.29304784922255" r="3" fill="#264653"/>
+<circle cx="116.08853850818679" cy="426.2443823868156" r="3" fill="#264653"/>
+<circle cx="125.40327471194664" cy="406.1621587079854" r="3" fill="#264653"/>
+<circle cx="126.66464523953911" cy="400.0517912408389" r="3" fill="#264653"/>
+<circle cx="137.91995148574892" cy="393.4921366446194" r="3" fill="#264653"/>
+<circle cx="158.19890842935115" cy="393.38128606610894" r="3" fill="#264653"/>
+<circle cx="160.6246209824136" cy="390.08979666812166" r="3" fill="#264653"/>
+<circle cx="182.06791995148578" cy="382.03278353594" r="3" fill="#264653"/>
+<circle cx="187.3074590661007" cy="386.22443492956523" r="3" fill="#264653"/>
+<circle cx="189.73317161916316" cy="385.3775771958796" r="3" fill="#264653"/>
+<circle cx="192.1588841722256" cy="383.69673910289566" r="3" fill="#264653"/>
+<circle cx="193.3232261976956" cy="380.89843237670874" r="3" fill="#264653"/>
+<circle cx="197.01030927835052" cy="377.6419897703485" r="3" fill="#264653"/>
+<circle cx="208.75075803517285" cy="374.3495091931831" r="3" fill="#264653"/>
+<circle cx="224.9545178896301" cy="371.5091680735506" r="3" fill="#264653"/>
+<circle cx="228.93268647665252" cy="372.87428855105657" r="3" fill="#264653"/>
+<circle cx="230.970285021225" cy="374.84418314508787" r="3" fill="#264653"/>
+<circle cx="232.23165554881746" cy="376.23718028186954" r="3" fill="#264653"/>
+<circle cx="236.59793814432993" cy="371.89805600659383" r="3" fill="#264653"/>
+<circle cx="241.06124924196484" cy="376.03746213423" r="3" fill="#264653"/>
+<circle cx="245.91267434808978" cy="374.74513011768084" r="3" fill="#264653"/>
+<circle cx="307.04063068526386" cy="370.92754249051325" r="3" fill="#264653"/>
+<circle cx="349.5391146149181" cy="371.31506590324665" r="3" fill="#264653"/>
+<circle cx="365.257731958763" cy="369.5783049176933" r="3" fill="#264653"/>
+<circle cx="385.0515463917526" cy="366.4407740942285" r="3" fill="#264653"/>
+<circle cx="419.88477865372954" cy="317.5383478714201" r="3" fill="#264653"/>
+<circle cx="535.9308671922378" cy="315.2407762476286" r="3" fill="#264653"/>
+<circle cx="549.7089144936326" cy="313.79510330823655" r="3" fill="#264653"/>
+<circle cx="588.9084293511219" cy="312.36193686196634" r="3" fill="#264653"/>
+<circle cx="603.4627046694967" cy="312.9064441176514" r="3" fill="#264653"/>
+<circle cx="686.422073984233" cy="309.5990851444625" r="3" fill="#264653"/>
+<circle cx="775.3972104305641" cy="311.5485169786934" r="3" fill="#264653"/>
+<text x="470" y="505" text-anchor="middle" fill="#333">hours of running time (each dot is one change landed on main)</text>
+</svg>

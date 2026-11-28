@@ -1,0 +1,29 @@
+// Mob's contract for this repo. `mob init` records what the code does now on
+// these inputs; after that, a commit lands on main only if every output stays
+// byte-identical (and, for goal 'faster', it is measurably faster).
+// Commit this file before running `mob init` again. Agents cannot change it:
+// the gate refuses any commit that touches it.
+export default {
+  // The module Mob loads from each version of the code, relative to the repo root.
+  entry: 'index.js',
+
+  // 'faster': identical outputs and measurably faster than main.
+  // 'same':   identical outputs only (refactors, cleanups, removing dependencies).
+  goal: 'faster',
+
+  // The inputs to record. Must be JSON-serializable. Cover the real range of
+  // use: edge cases, large inputs, unusual characters. More is better.
+  inputs() {
+    return ['hello world', '', 'Ünïcödé text']
+  },
+
+  // Produce the output for one input. Return a string or any JSON value.
+  // Exceptions count as outputs, so they must stay the same too.
+  run(lib, input) {
+    return lib.default(input)
+  },
+
+  // Optional: more files or folders (ending in /) agents may not change, such
+  // as tests or fixtures.
+  protect: []
+}

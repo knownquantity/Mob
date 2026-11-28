@@ -1,0 +1,13 @@
+{
+  "name": "mobc",
+  "version": "0.2.0",
+  "description": "Fuck it, push to main. A merge gate that lets agent swarms push straight to main and refuses anything that breaks.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "mob": "bin/mob.mjs" },
+  "files": ["bin", "src"],
+  "engines": { "node": ">=22.13" },
+  "scripts": { "test": "node --test test/" },
+  "repository": { "type": "git", "url": "git+https://github.com/knownquantity/Mob.git" },
+  "homepage": "https://mob.computer"
+}
