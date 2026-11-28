@@ -36,4 +36,23 @@ The bugs that only the tests caught are in code the recorded inputs never reach:
 
 ## What this means
 
-Mob is only as strong as the inputs it records. Here, a hand-written input list missed paths that a mature test suite covers. The fix belongs in `mob init`: before turning the gate on, inject bugs like these, and report the ones the recorded outputs miss so the inputs can be added.
+Mob is only as strong as the inputs it records. Here, a hand-written input list missed paths that a mature test suite covers.
+
+## The fix: `mob init` now tests its own inputs
+
+`mob init` now plants 40 bugs like these in the code the inputs ran (read from V8 coverage of the recording run). It reports each one the recorded outputs miss, with its file and line, plus every function no input ran. On js-yaml it took 51 seconds and reported:
+
+- 32 of 40 planted bugs caught.
+- Missed: `lib/type/int.js:115  || → &&   if (ch === '-' || ch === '+') {`. That is the sign handling the `Number()` bug broke.
+- Never run: 15 functions, including `binary`, `octal` and `hexadecimal` in `lib/type/int.js`.
+
+Acting on it took one added input, `a: -0x1F\nb: +0b11\nc: -0o17\nd: +42\ne: -0\nf: -1_000`. After `mob init --force`, the same `Number()` commit is refused for changing an output:
+
+```
+WOULD BE REFUSED (changed-output): 1 recorded output(s) differ
+first difference: input #61 "a: -0x1F\nb: +0b11\nc: -0o17\nd: +42\ne: -0\nf: -1_000"
+  expected: ... ["a",-31],["b",3],["c",-15] ...
+  got:      ... ["a",{"$":"NaN"}],["b",{"$":"NaN"}],["c",{"$":"NaN"}] ...
+```
+
+Before the new input, the same commit passed the output check and was refused only as not faster (0.997×).

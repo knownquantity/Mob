@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // mob: let your agent swarm push straight to main.
 //   mob init            set up the gate in this repo (run twice: once to write
-//                       mob.config.mjs, once after you have filled it in)
+//                       mob.config.mjs, once after you have filled it in).
+//                       The second run also plants small bugs to test the
+//                       recorded inputs (--bugs=N, default 40; 0 skips it)
 //   mob status [--json] what has landed, what was refused, and why
 //   mob check [rev]     run the gate on a commit without landing it
 //   mob hook ...        called by git; not for direct use
@@ -10,6 +12,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { appendLog, exportTree, git, judge, mobPaths, readLog, readMeta, runJob, withLock } from '../src/gate.mjs'
+import { selfTest } from '../src/selftest.mjs'
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src')
 const SELF = fileURLToPath(import.meta.url)
@@ -82,9 +85,23 @@ Next:
 
   say(`Recording ${inputs.length} outputs from ${head.slice(0, 7)}…`)
   const tree = exportTree(p, sh('rev-parse', '--absolute-git-dir'), head, root)
-  const recorded = await runJob(p, meta, { mode: 'record', lib: tree, out: p.expected })
+  const coverage = path.join(p.dir, 'coverage')
+  fs.mkdirSync(coverage)
+  const started = Date.now()
+  const recorded = await runJob(p, meta, { mode: 'record', lib: tree, out: p.expected, coverage })
+  const recordMs = Date.now() - started
   if (!recorded.ok) fail(`recording failed: ${recorded.reason ?? ''} ${recorded.detail ?? ''}`)
   if (recorded.throws === recorded.inputs) fail('every input threw an error; check entry and run() in mob.config.mjs')
+
+  // Plant small bugs in the code the inputs ran and see which the check misses.
+  const count = Number(flag('bugs', 40))
+  let selftest = null
+  if (count > 0) {
+    say(`Self-test: planting up to ${count} small bugs, one at a time, to see if the recorded outputs notice…`)
+    selftest = await selfTest(p, meta, { tree, coverageDir: coverage, count, recordMs, log: say })
+    fs.writeFileSync(p.selftest, JSON.stringify(selftest, null, 2) + '\n')
+  }
+  fs.rmSync(coverage, { recursive: true, force: true })
 
   // The same tree against itself: shows how noisy timing is on this machine.
   let noise = null
@@ -107,10 +124,10 @@ Next:
     fs.writeFileSync(file, `#!/bin/sh\nexec "${process.execPath}" "${SELF}" hook ${hook} "${p.dir}"\n`)
     fs.chmodSync(file, 0o755)
   }
-  try { sh('remote', 'add', 'mob', p.gate) } catch { sh('remote', 'set-url', 'mob', p.gate) }
+  sh('remote', sh('remote').split('\n').includes('mob') ? 'set-url' : 'add', 'mob', p.gate)
   sh('fetch', '--quiet', 'mob')
 
-  appendLog(p, { event: 'init', sha: head, inputs: inputs.length, throws: recorded.throws, goal, noise })
+  appendLog(p, { event: 'init', sha: head, inputs: inputs.length, throws: recorded.throws, goal, noise, selftest: selftest && { planted: selftest.planted, caught: selftest.caught, neverRun: selftest.neverRun.length } })
   const agentsNote = writeAgentsSection(root, goal) ? '\n  AGENTS.md: added the Mob section; commit it so agents see it' : ''
   say(`
 Mob is on.
@@ -119,6 +136,25 @@ Mob is on.
   gate:      git push mob HEAD:main     (agents: see the Mob section in AGENTS.md)
   clone:     git clone -o mob ${p.gate} <dir>  (one copy per agent)
   progress:  mob status${agentsNote}`)
+  if (selftest) say(selftestReport(selftest))
+}
+
+function selftestReport(t) {
+  const lines = ['', `Self-test: the recorded outputs caught ${t.caught} of ${t.planted} planted bugs.`]
+  if (t.missed.length) {
+    lines.push('  Missed. No input shows a difference when this line changes, so a real bug here would land:')
+    for (const m of t.missed.slice(0, 12)) lines.push(`    ${m.file}:${m.line}  ${m.from} → ${m.to}   ${m.code}`)
+    if (t.missed.length > 12) lines.push(`    … and ${t.missed.length - 12} more`)
+    lines.push('  Some may change nothing in practice. For the rest, add inputs that use those lines.')
+  }
+  if (t.neverRun.length) {
+    lines.push(`  Never run by any input (${t.neverRun.length} function${t.neverRun.length === 1 ? '' : 's'}). Changes inside them cannot be checked:`)
+    for (const f of t.neverRun.slice(0, 12)) lines.push(`    ${f.file}:${f.line}  ${f.name}`)
+    if (t.neverRun.length > 12) lines.push(`    … and ${t.neverRun.length - 12} more`)
+  }
+  if (t.missed.length || t.neverRun.length) lines.push('  Add inputs to mob.config.mjs, commit it, and run `mob init --force` to record again.  Full list: .mob/selftest.json')
+  else lines.push('  Every planted bug was refused, and every function ran.')
+  return lines.join('\n')
 }
 
 function writeAgentsSection(root, goal) {
@@ -205,10 +241,11 @@ function status() {
   for (const e of refused) reasons[e.reason] = (reasons[e.reason] ?? 0) + 1
   const speedup = landed.reduce((x, e) => x * (e.speedup ?? 1), 1)
   const main = git(p.gate, ['rev-parse', `refs/heads/${meta.branch}`])
-  const summary = { goal: meta.goal, main, inputs: meta.inputs, landed: landed.length, refused: refused.length, reasons, speedup: meta.goal === 'faster' ? Number(speedup.toFixed(3)) : null, recent: log.filter((e) => e.event !== 'init').slice(-8) }
+  const summary = { goal: meta.goal, main, inputs: meta.inputs, landed: landed.length, refused: refused.length, reasons, speedup: meta.goal === 'faster' ? Number(speedup.toFixed(3)) : null, selftest: log.find((e) => e.event === 'init')?.selftest ?? null, recent: log.filter((e) => e.event !== 'init').slice(-8) }
   if (flag('json')) return say(JSON.stringify(summary, null, 2))
   say(`main ${main.slice(0, 7)} · goal: ${meta.goal === 'faster' ? 'identical outputs, faster' : 'identical outputs'} · ${meta.inputs} recorded inputs`)
   if (meta.goal === 'faster') say(`speed: ${speedup.toFixed(2)}× the original`)
+  if (summary.selftest) say(`self-test: recorded outputs caught ${summary.selftest.caught} of ${summary.selftest.planted} planted bugs; ${summary.selftest.neverRun} functions never run`)
   say(`landed: ${landed.length}   refused: ${refused.length}${refused.length ? '  (' + Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n} ${r}`).join(', ') + ')' : ''}`)
   if (summary.recent.length) {
     say('\nrecent:')

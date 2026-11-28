@@ -79,3 +79,32 @@ test('a real speed-up lands; a push built on old main is refused as stale', () =
   assert.equal(status.landed, 2)
   assert.ok(status.speedup > 1)
 })
+
+test('init self-test reports planted bugs the inputs miss and functions they never run', () => {
+  const dir = path.join(tmp, 'weak')
+  fs.mkdirSync(dir)
+  // Inputs 5 and 7 never reach x === 0 or below, and never call unused().
+  fs.writeFileSync(path.join(dir, 'index.js'), [
+    'export function sign(x) {',
+    "  if (x < 0) return 'neg'",
+    "  if (x === 0) return 'zero'",
+    "  return 'pos'",
+    '}',
+    'export function unused(a) {',
+    '  return a + 1',
+    '}',
+    ''
+  ].join('\n'))
+  fs.writeFileSync(path.join(dir, 'mob.config.mjs'), "export default { entry: 'index.js', goal: 'same', inputs: () => [5, 7], run: (lib, x) => lib.sign(x) }\n")
+  git(dir, 'init', '-q', '-b', 'main'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'weak')
+  const r = run(dir, process.execPath, [MOB, 'init'])
+  assert.equal(r.status, 0, r.stderr)
+  const t = JSON.parse(fs.readFileSync(path.join(dir, '.mob/selftest.json'), 'utf8'))
+  // Reached swaps: x < 0 → x <= 0 changes nothing for 5 and 7 (missed);
+  // x === 0 → x !== 0 turns 'pos' into 'zero' (caught). a + 1 never ran.
+  assert.deepEqual(t.missed.map((m) => `${m.line} ${m.from}→${m.to}`), ['2 <→<='])
+  assert.equal(t.caught, 1)
+  assert.deepEqual(t.neverRun.map((f) => `${f.line} ${f.name}`), ['6 unused'])
+  assert.match(r.stdout, /caught 1 of 2 planted bugs/)
+  assert.match(r.stdout, /index\.js:2 +< → <=/)
+})

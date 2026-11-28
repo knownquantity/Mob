@@ -61,6 +61,7 @@ git push mob HEAD:main
 1. Run `mob init`. It writes `mob.config.mjs` and a section in `AGENTS.md` telling agents how to land changes.
 2. Fill in `mob.config.mjs`: the module to load, the goal (`faster` or `same`), the inputs to record, and how to run one.
 3. Commit both files and run `mob init` again. Mob records the outputs and turns on the gate.
+   It also tests your inputs. It plants small bugs, one at a time, in the code your inputs run, and checks whether the recorded outputs notice each one. It then lists every bug that slipped through, with its file and line, and every function no input ran. Add inputs for those, commit, and run `mob init --force`. On js-yaml, this pointed at the exact line where a real bug had slipped through. One added input made Mob refuse that bug ([details](results/js-yaml-trial.md)).
 4. Point your swarm at it. `mob status` shows what landed and why the rest was refused. `mob check HEAD` tries a commit without landing it.
 
 Agents cannot change `mob.config.mjs` or `.mob/`; the gate refuses those commits.

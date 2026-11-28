@@ -21,7 +21,8 @@ export function mobPaths(mobDir) {
     gate: path.join(mobDir, 'gate.git'),
     trees: path.join(mobDir, 'trees'),
     jobs: path.join(mobDir, 'jobs'),
-    lock: path.join(mobDir, 'lock')
+    lock: path.join(mobDir, 'lock'),
+    selftest: path.join(mobDir, 'selftest.json')
   }
 }
 
@@ -65,10 +66,14 @@ export function runJob(p, meta, job, { timeoutMs = 600000 } = {}) {
   const reads = [HERE, p.config, p.inputs, p.expected, file, job.lib, job.current, fs.existsSync(modules) ? fs.realpathSync(modules) : null].filter(Boolean)
   const flags = ['--max-old-space-size=4096', '--single-threaded', '--max-semi-space-size=256', '--expose-gc', '--permission', ...reads.map((r) => `--allow-fs-read=${r}`)]
   if (job.mode === 'record') flags.push(`--allow-fs-write=${job.out}`)
+  // Coverage is only for recording main at init, which runs the repo owner's
+  // own committed code; V8 writes it through the inspector.
+  const env = { ...process.env }
+  if (job.coverage) { flags.push('--allow-inspector', `--allow-fs-write=${job.coverage}`); env.NODE_V8_COVERAGE = job.coverage }
   const node = [process.execPath, ...flags, WORKER, file]
   const [cmd, args] = meta.benchCores && job.mode === 'bench' ? ['taskset', ['-c', meta.benchCores, ...node]] : [node[0], node.slice(1)]
   return new Promise((resolve) => {
-    const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] })
+    const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], env })
     let out = ''
     let err = ''
     child.stdout.on('data', (chunk) => { out += chunk })
