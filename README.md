@@ -47,6 +47,8 @@ A second run with GLM-5.3 reached about 2.48× with 0 differences on the same ho
 
 Full report: [`results/pushmain.json`](results/pushmain.json), [`results/pushmain.svg`](results/pushmain.svg), [`results/pushmain-analysis.md`](results/pushmain-analysis.md).
 
+The code: [`mob-deepseek`](https://github.com/knownquantity/commonmark.js/tree/mob-deepseek), the original 0.31.2 plus the 41 landed changes, one commit each, as the gate let them in.
+
 ## How it works
 
 1. `mob init` runs your code on many inputs and records every output. It then runs them again, in the opposite order, to make sure the unchanged code repeats itself; code whose output depends on what ran before it is stopped here, with the input that shows it.
