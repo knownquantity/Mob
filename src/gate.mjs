@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync, spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { pythonPaths, sandboxed, sandboxEnv } from './sandbox.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const WORKER = path.join(HERE, 'worker.mjs')
@@ -73,10 +74,14 @@ export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096 } = {
   if (meta.language === 'python') flags.push('--allow-child-process')
   // Coverage is only for recording main at init, which runs the repo owner's
   // own committed code; V8 writes it through the inspector.
-  const env = { ...process.env }
-  if (job.coverage) { flags.push('--allow-inspector', `--allow-fs-write=${job.coverage}`); env.NODE_V8_COVERAGE = job.coverage }
+  if (job.coverage) flags.push('--allow-inspector', `--allow-fs-write=${job.coverage}`)
   const node = [process.execPath, ...flags, WORKER, file]
-  const [cmd, args] = meta.benchCores && job.mode === 'bench' ? ['taskset', ['-c', meta.benchCores, ...node]] : [node[0], node.slice(1)]
+  const argv = meta.benchCores && job.mode === 'bench' ? ['taskset', '-c', meta.benchCores, ...node] : node
+  // Everything runs inside the operating-system sandbox (src/sandbox.mjs),
+  // unless the repo owner turned it off in mob.config.mjs.
+  const python = meta.language === 'python' ? meta.python ?? process.env.MOB_PYTHON ?? 'python3' : null
+  const env = sandboxEnv({ ...(job.coverage && { NODE_V8_COVERAGE: job.coverage }), ...(python && { MOB_PYTHON: pythonPaths(python).exe }) })
+  const [cmd, ...args] = meta.sandbox === false ? argv : sandboxed(argv, { reads, writes: [job.out, job.coverage].filter(Boolean), python }).flat()
   return new Promise((resolve) => {
     const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], env })
     let out = ''

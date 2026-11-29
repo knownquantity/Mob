@@ -10,9 +10,9 @@
 # that can run, and each function with whether it ran.
 #
 # Candidate code is untrusted. An audit hook refuses network access, new
-# processes and writing files once the code is loaded. Python's audit hooks are
-# not a security boundary, so this stops accidents and casual workarounds, not
-# a determined attacker; run untrusted swarms in a container or VM.
+# processes and writing files once the code is loaded, so mistakes fail with a
+# clear message. Audit hooks are not a security boundary; the wall is the OS
+# sandbox the whole job runs in (src/sandbox.mjs).
 import ast
 import importlib
 import json

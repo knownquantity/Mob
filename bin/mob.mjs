@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { appendLog, exportTree, git, judge, mobPaths, readLog, readMeta, runJob, withLock } from '../src/gate.mjs'
 import { neverRun, plantAll, selfTest } from '../src/selftest.mjs'
+import { sandboxProblem } from '../src/sandbox.mjs'
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src')
 const SELF = fileURLToPath(import.meta.url)
@@ -84,12 +85,13 @@ Next:
   for (const key of ['entry', 'inputs', language === 'python' ? 'function' : 'run']) if (!config[key]) fail(`mob.config.mjs is missing "${key}"`)
   const goal = config.goal ?? 'faster'
   if (!['faster', 'same'].includes(goal)) fail(`goal must be 'faster' or 'same', not ${JSON.stringify(goal)}`)
+  if (config.sandbox !== false) { const problem = sandboxProblem(); if (problem) fail(problem) }
   const own = await config.inputs()
   if (!Array.isArray(own) || own.length === 0) fail('inputs() must return a non-empty array')
   let extra = fs.existsSync(extraFile) ? JSON.parse(fs.readFileSync(extraFile, 'utf8')) : []
   let head = sh('rev-parse', 'HEAD')
   const meta = {
-    root, branch, goal, language, python: config.python ?? null, original: head, inputs: 0, protect: config.protect ?? [], docs: config.docs ?? [],
+    root, branch, goal, language, python: config.python ?? null, sandbox: config.sandbox !== false, original: head, inputs: 0, protect: config.protect ?? [], docs: config.docs ?? [],
     samples: Number(flag('samples', 11)), minMs: Number(flag('min-ms', 100)), alpha: 0.05, minSpeedup: Number(flag('min-speedup', 1)),
     benchCores: process.env.MOB_BENCH_CORES ?? null, forward: flag('forward', null), createdAt: new Date().toISOString()
   }

@@ -1,6 +1,6 @@
 # Self-test of the commonmark.js run's inputs
 
-How good were the inputs the 20-agent swarm was checked against? This runs `mob init`'s self-test on commonmark.js 0.31.2 with the run's exact recorded inputs: the same 6,094 generated documents, each rendered in the same four configurations (HTML, smart punctuation, safe mode with source positions, XML). The config is in [`experiments/commonmark/README.md`](../experiments/commonmark/README.md)'s setup plus a `mob.config.mjs` that renders each document four ways.
+How good were the inputs the 20-agent swarm was checked against? This runs `mob init`'s self-test on commonmark.js 0.31.2 with the run's exact recorded inputs: the same 6,094 generated documents, each rendered in the same four configurations (HTML, smart punctuation, safe mode with source positions, XML). To rerun it: [`experiments/commonmark/selftest.mjs`](../experiments/commonmark/selftest.mjs), with [`mob.config.mjs`](../experiments/commonmark/mob.config.mjs) next to it, after the experiment's setup.
 
 26 minutes on 4 cores.
 

@@ -34,6 +34,7 @@ taskset -c 0-5 node experiments/commonmark/run.mjs
 - `analysis-tests.mjs`: would the official tests have caught the changes Mob refused?
 - `analysis-speed.mjs`, `analysis-mdit.mjs`: speed next to markdown-it and marked. `analysis-mdit.mjs` also needs markdown-it's repository (tag 15.0.3) in `<work dir>/mdit-repo/src` and markdown-it 14.3.3 installed in `<work dir>/mdit-old/v14.3.3`.
 - `graph.mjs`: redraws the graph from `results/pushmain.json`.
+- `selftest.mjs`: reruns `mob init`'s self-test on the run's exact inputs ([results](../../results/commonmark-selftest.md)), using `mob.config.mjs` here. After `setup.mjs` and `record.mjs`. Takes about 26 minutes on 4 cores; `--bugs=40` gives a quick sample.
 
 ## Checked
 

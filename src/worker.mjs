@@ -1,6 +1,6 @@
-// Runs one gate job in a child process under Node's permission model: it may
-// read only the files the job names, and may not write, spawn processes or use
-// the network. Candidate code is untrusted and may hang or crash, so the parent
+// Runs one gate job in a child process, inside the OS sandbox (sandbox.mjs)
+// and under Node's permission model: it may read only the files the job names,
+// and may not write, spawn processes or use the network. Candidate code is untrusted and may hang or crash, so the parent
 // enforces a timeout. Usage: node worker.mjs <job.json>; prints one JSON line.
 //   record: run every recorded input through a tree and write the outputs
 //   check:  run every input through a candidate tree and compare with the record
@@ -52,7 +52,7 @@ function pythonRunner(dir, coverage) {
     // Each process writes its own coverage file; the self-test merges them.
     const file = coverage && path.join(coverage, `python-${process.pid}-${lib.exits.length}.json`)
     const args = ['-I', '-B', RUNNER, dir, config.entry, config.function, '--memory-mb', String(job.memoryMb ?? 4096), ...(file ? ['--coverage', file] : [])]
-    const child = spawn(config.python ?? process.env.MOB_PYTHON ?? 'python3', args, { stdio: ['pipe', 'pipe', 'ignore'] })
+    const child = spawn(process.env.MOB_PYTHON ?? config.python ?? 'python3', args, { stdio: ['pipe', 'pipe', 'ignore'] })
     child.stdin.on('error', () => {})
     lib.exits.push(new Promise((resolve) => child.on('exit', resolve)))
     readline.createInterface({ input: child.stdout }).on('line', (line) => { if (lib.child !== child) return; const p = lib.pending; lib.pending = null; p?.(JSON.parse(line)) })

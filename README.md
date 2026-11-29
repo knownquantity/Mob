@@ -58,7 +58,7 @@ Mob never asks a model to judge code. It only runs the program and compares resu
 
 ## Try it
 
-Requires Node 22.13+ and git.
+Requires Node 22.13+ and git, and on Linux bubblewrap (`sudo apt install bubblewrap`). macOS needs nothing extra.
 
 ```sh
 git clone https://github.com/knownquantity/Mob ~/Mob
@@ -88,6 +88,8 @@ git push mob HEAD:main
 
 Agents cannot change `mob.config.mjs` or `.mob/`; the gate refuses those commits.
 
+Agent code runs in an operating-system sandbox: no network, no writes outside the check's own files, no view of your home folder, and none of your environment variables, so API keys in your shell never reach it. Linux uses bubblewrap; macOS uses its built-in `sandbox-exec`.
+
 Today Mob handles JavaScript, TypeScript and Python code with deterministic output. For Python, set `language: 'python'` and name the function to call (see [`examples/wordfreq-py`](examples/wordfreq-py)).
 
 ## Layout
@@ -98,7 +100,8 @@ Mob/
 │   └── mob.mjs                 # The `mob` command: init, status, check
 ├── src/
 │   ├── gate.mjs                # Decides whether one push lands
-│   ├── worker.mjs              # Runs untrusted agent code in a locked-down process
+│   ├── worker.mjs              # Runs agent code and compares or times its outputs
+│   ├── sandbox.mjs             # The OS sandbox every check runs in
 │   ├── runner.py               # Runs Python code for the gate
 │   ├── selftest.mjs            # Plants bugs to test your recorded inputs
 │   ├── config-template.mjs     # Starting mob.config.mjs written by `mob init`

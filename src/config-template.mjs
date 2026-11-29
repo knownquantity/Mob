@@ -34,6 +34,11 @@ export default {
   // as tests or fixtures.
   protect: [],
 
+  // Agent code runs in an operating-system sandbox: no network, no writes, no
+  // view of your home folder, and no API keys from your environment. It needs
+  // bubblewrap on Linux (built in on macOS). sandbox: false turns it off; do
+  // that only for code you trust.
+
   // Optional: more files or folders (ending in /) that are documentation.
   // Commits that change only documentation land without a speed test.
   // Markdown, .txt, LICENSE and CHANGELOG files always count.
