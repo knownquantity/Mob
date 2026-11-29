@@ -35,21 +35,41 @@ It is NOT for work where "correct" is a matter of taste, such as UI design or pr
 
 ### commonmark.js speed-up
 
-20 agents pushed to a private copy of [commonmark.js](https://github.com/commonmark/commonmark.js) for 8 hours. No humans reviewed the diffs. 
+Two swarms of 20 agents, one per model, each pushed to its own private copy of [commonmark.js](https://github.com/commonmark/commonmark.js). No humans reviewed the diffs. The 699 official tests and the 10,013 real documents (GitHub READMEs, the Rust book, Vue docs, tldr pages) were hidden from both swarms and used only at the end.
 
-- **2.45× faster** than the original, after careful re-timing.
-- **0 of 699 official tests broken.** The tests were hidden from the swarm and run once, at the end.
-- **0 differences on 10,013 real documents** the swarm never saw (GitHub READMEs, the Rust book, Vue docs, tldr pages): 40,052 comparisons.
-- **41 changes landed, 1,463 refused.** 122 of the refused changes would have changed the output.
-- **29 of those 122 passed every official test.** Without Mob, they would have reached main. Examples from real READMEs: `<proto` rendered as raw `<`, bullet lists rendered as plain text, quotes left unescaped.
+| | DeepSeek V4.1 Flash | GLM-5.3 |
+|---|---|---|
+| Active hours | 7.8 | 5.0 (cancelled) |
+| Agents | 20 | 20 |
+| Speed vs the original, recorded documents | **2.45×** | **2.46×** |
+| Speed vs the original, 10,013 unseen documents | 2.14× | 1.59× |
+| Reached 2× | after 3.6 hours (change 35) | after 4.3 hours (change 55) |
+| Official tests broken (of 699) | **0** | **0** |
+| Differences on unseen documents (of 40,052 comparisons) | **0** | **0** |
+| Changes landed | 41 | 69 |
+| Changes refused | 1,463 | 1,240 |
+| · not faster | 1,155 | 831 |
+| · changed the output | 120 | 197 |
+| · clashed with a newer main | 36 | 83 |
+| · malformed | 100 | 8 |
+| · edit could not be applied | 12 | 55 |
+| · crashed | 6 | 23 |
+| · speed-up not reproducible | 26 | 41 |
+| · timed out | 1 | 2 |
+| · touched forbidden files | 7 | 0 |
+| Wrong-output changes that passed every official test | 29 | 39 |
+| Model calls | 3,144 | 1,395 |
+| Failed calls | 0 | 51 |
+| Empty replies | 1,635 | 35 |
+| Tokens | 100.9M | 24.6M |
+| · input | 38.4M | 15.9M |
+| · output (thinking) | 62.5M (60.8M) | 8.7M (7.1M) |
 
-A second run with GLM-5.3 reached about 2.48× with 0 differences on the same holdout. It is paused until its model allowance resets.
+Without Mob, the wrong-output changes that passed every official test would have reached main. Examples from real READMEs: `<proto` rendered as raw `<`, bullet lists rendered as plain text, quotes left unescaped.
 
-![commonmark.js speed while the swarm pushed to main](results/pushmain.svg)
+Full reports: DeepSeek [`results/pushmain.json`](results/pushmain.json), GLM-5.3 [`results/pushmain-glm-5.3.json`](results/pushmain-glm-5.3.json), analysis [`results/pushmain-analysis.md`](results/pushmain-analysis.md).
 
-Full report: [`results/pushmain.json`](results/pushmain.json), [`results/pushmain.svg`](results/pushmain.svg), [`results/pushmain-analysis.md`](results/pushmain-analysis.md).
-
-The code: [`mob-speedup`](https://github.com/knownquantity/commonmark.js/tree/mob-speedup), the original 0.31.2 plus the 41 landed changes, one commit each, as the gate let them in.
+The DeepSeek code: [`mob-speedup`](https://github.com/knownquantity/commonmark.js/tree/mob-speedup), the original 0.31.2 plus the 41 landed changes, one commit each, as the gate let them in.
 
 ## How it works
 
