@@ -33,7 +33,9 @@ It is NOT for work where "correct" is a matter of taste, such as UI design or pr
 
 ## Results
 
-20 agents running a cheap model (DeepSeek V4.1 Flash) pushed to a private copy of [commonmark.js](https://github.com/commonmark/commonmark.js) for 8 hours. Nobody read the code.
+### commonmark.js speed-up
+
+20 agents pushed to a private copy of [commonmark.js](https://github.com/commonmark/commonmark.js) for 8 hours. No humans reviewed the diffs. 
 
 - **2.45× faster** than the original, after careful re-timing.
 - **0 of 699 official tests broken.** The tests were hidden from the swarm and run once, at the end.
