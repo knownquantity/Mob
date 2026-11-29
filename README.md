@@ -129,8 +129,6 @@ Mob/
     └── font/                   # Geist Mono
 ```
 
-The earlier language-based version of Mob lives at [knownquantity/Mob-Lang](https://github.com/knownquantity/Mob-Lang).
-
 ## License
 
 Mob is MIT-licensed.
