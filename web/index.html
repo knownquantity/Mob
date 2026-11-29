@@ -52,7 +52,8 @@
         font-size: 30px;
       }
       /* The quote types itself out once; the text still to come keeps its
-         space, so nothing shifts. The cursor takes no width. */
+         space, so nothing shifts. The cursor takes no width and goes away
+         when the typing ends. */
       .quote .rest { visibility: hidden; }
       .cursor {
         display: inline-block;
@@ -61,16 +62,10 @@
         margin-right: -.55em;
         vertical-align: -.12em;
         background: currentColor;
-        animation: blink 1.06s steps(1) infinite;
       }
-      .cursor.typing { animation: none; }
       .measuring .cursor { display: none; }
-      @keyframes blink { 50% { opacity: 0; } }
       /* Now and then the M flickers, like a push landing. */
       .mark.flicker { opacity: 0; }
-      @media (prefers-reduced-motion: reduce) {
-        .cursor { animation: none; }
-      }
       .credit {
         margin: 12px 0 0;
         text-align: right;
@@ -139,7 +134,7 @@
       // Without JavaScript the quote is plain text; with it, it types out.
       const text = quote.textContent;
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      quote.innerHTML = '<span class="shown"></span><span class="cursor typing"></span><span class="rest"></span>';
+      quote.innerHTML = '<span class="shown"></span><span class="cursor"></span><span class="rest"></span>';
       const [shown, cursor, rest] = quote.children;
       function show(n) { shown.textContent = text.slice(0, n); rest.textContent = text.slice(n); }
       show(still ? text.length : 0);
@@ -156,10 +151,10 @@
       window.addEventListener('resize', layout);
       function type(n) {
         show(n);
-        if (n < text.length) setTimeout(() => type(n + 1), 35 + Math.random() * 40);
-        else cursor.classList.remove('typing');
+        if (n < text.length) setTimeout(() => type(n + 1), 60 + Math.random() * 50);
+        else cursor.remove();
       }
-      if (still) cursor.classList.remove('typing');
+      if (still) cursor.remove();
       else document.fonts.ready.then(() => setTimeout(() => type(1), 350));
       // Every 40-80 seconds, the M goes out twice for a split second.
       const mark = document.querySelector('.mark');
