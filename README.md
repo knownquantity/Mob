@@ -12,7 +12,7 @@
 
 Mob is a merge gate for agent swarms, built around a checker that runs your code. Point a swarm at one repo and let it push straight to main: no pull requests, code review or CI queue. Mob checks every push against a recording of what your code does today, and lands it only if the recorded behavior stays exactly the same (and, if you choose, only if it gets faster). It removes the friction for swarms without giving up correctness, and without a human checking every diff. Bring your own model keys and agents. Mob is not an orchestrator, planner or harness.
 
-## Why this exists
+## Why
 
 Pull requests, code review and CI queues were built for a few humans making a few careful changes a day. Agents now write code faster than developers can review it. Review is now the bottleneck.
 
