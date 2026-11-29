@@ -49,7 +49,7 @@ Full report: [`results/pushmain.json`](results/pushmain.json), [`results/pushmai
 
 ## How it works
 
-1. `mob init` runs your code on many inputs and records every output.
+1. `mob init` runs your code on many inputs and records every output. It then runs them again, in the opposite order, to make sure the unchanged code repeats itself; code whose output depends on what ran before it is stopped here, with the input that shows it.
 2. Agents push with `git push mob HEAD:main`.
 3. For each push, Mob checks that nothing protected changed, that every recorded output is byte-identical, and, for goal `faster`, that the change is faster than main in two independent paired timing runs (95% lower bound ≥ 1.0).
 4. The change lands, or the push is refused with the reason and the first differing input.
