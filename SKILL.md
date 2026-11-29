@@ -25,6 +25,8 @@ git clone https://github.com/knownquantity/Mob ~/Mob && npm install -g ~/Mob
 mob --help
 ```
 
+`npm install -g <folder>` links to the clone instead of copying it, so keep `~/Mob` in place; `git -C ~/Mob pull` updates Mob. On Linux, install bubblewrap before `mob init`; init stops with the install command if it is missing.
+
 If `mob` is not found, npm installed it in a folder that is not on PATH. Run `ln -s "$(npm prefix -g)/bin/mob" ~/.local/bin/mob` if `~/.local/bin` is on PATH, or use `node ~/Mob/bin/mob.mjs` in place of `mob`.
 
 ## 3. Write the contract
@@ -63,9 +65,11 @@ Report the numbers to the user in one line ("the inputs caught 84% of planted bu
 
 ## 5. Turn it on for agents
 
-`mob init` adds a Mob section to `AGENTS.md`. Commit it and land it through the gate: `git push mob HEAD:main`. From now on, main changes only through the gate.
+`mob init` adds a Mob section to `AGENTS.md` and leaves it uncommitted. Commit it and land it through the gate: `git push mob HEAD:main`. Changes that touch only documentation land without a speed test, so this is quick. From now on, main changes only through the gate.
 
-To mirror every landed change to the usual remote, run init with `--forward=origin`. To pull landed changes into the repo by hand, run `git pull mob main`.
+The gate lives in `.mob/`, which `mob init` hides from git through `.git/info/exclude` (it is never committed).
+
+Landed changes live in the gate, not in the repo's own `main`. Run `git pull mob main` in the repo to bring them in. To push every landed change on to the usual remote automatically, run init with `--forward=origin`.
 
 ## 6. Brief the swarm
 
