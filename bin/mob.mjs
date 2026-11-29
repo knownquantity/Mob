@@ -164,7 +164,9 @@ Next:
     fs.cpSync(tree, twin, { recursive: true, verbatimSymlinks: true })
     const aa = await runJob(p, meta, { mode: 'bench', lib: twin, current: tree, samples: meta.samples, minMs: meta.minMs, alpha: meta.alpha })
     fs.rmSync(twin, { recursive: true, force: true })
-    if (aa.ok) noise = { speedup: aa.speedup, lower: aa.lower, msPerPass: aa.currentMs }
+    // Without timing, every push for goal 'faster' would be refused.
+    if (!aa.ok) fail(`timing the code failed, so the gate could not judge speed: ${aa.reason} ${aa.detail ?? ''}`)
+    noise = { speedup: aa.speedup, lower: aa.lower, msPerPass: aa.currentMs }
   }
 
   // The gate repository: a bare copy of main whose hooks run the gate.

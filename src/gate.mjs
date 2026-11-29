@@ -61,6 +61,8 @@ export function exportTree(p, gitDir, sha, repoRoot) {
 export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096 } = {}) {
   fs.mkdirSync(p.jobs, { recursive: true })
   const file = path.join(p.jobs, `job-${process.pid}-${Math.random().toString(36).slice(2, 10)}.json`)
+  // Real paths (no links), so the worker sees and hides the same folder names.
+  for (const key of ['lib', 'current']) if (job[key]) job = { ...job, [key]: fs.realpathSync(job[key]) }
   const full = { ...job, memoryMb, config: p.config, inputs: p.inputs, expected: p.expected }
   fs.writeFileSync(file, JSON.stringify(full))
   const modules = path.join(meta.root, 'node_modules')

@@ -37,7 +37,7 @@ const dirs = new Map()
 async function load(dir, { coverage } = {}) {
   if (PYTHON) return pythonRunner(dir, coverage)
   const lib = await import(pathToFileURL(path.join(dir, config.entry)).href)
-  dirs.set(lib, [fs.realpathSync(dir), dir, pathToFileURL(fs.realpathSync(dir)).href, pathToFileURL(dir).href])
+  dirs.set(lib, [dir, pathToFileURL(dir).href])
   return lib
 }
 
