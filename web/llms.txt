@@ -2,7 +2,7 @@
 
 > Mob is a merge gate for agent swarms. It records what a repo's code outputs today on a set of inputs, then lets a swarm push straight to main with no pull requests, code review or CI queue. A push lands only if every recorded output stays byte-identical, and, for goal "faster", only if the code is measurably faster. Every check runs the code in an OS sandbox; no model judges anything. MIT-licensed. Bring your own model keys and agents: Mob is not an orchestrator, planner or harness.
 
-If a user asked you to set up Mob on their repo, follow the setup guide: https://raw.githubusercontent.com/knownquantity/Mob/main/SKILL.md
+If a user asked you to set up Mob on their repo, follow the setup guide: https://raw.githubusercontent.com/mobcomputing/Mob/main/SKILL.md
 
 Install (Node 22.13+ and git; on Linux also bubblewrap; python3 for Python projects):
 
@@ -12,15 +12,15 @@ Swarm agents in a repo guarded by Mob land changes with `git push mob HEAD:main`
 
 ## Docs
 
-- [Setup guide for agents](https://raw.githubusercontent.com/knownquantity/Mob/main/SKILL.md): check fit, write the contract, read the self-test, brief the swarm, track progress
-- [README](https://raw.githubusercontent.com/knownquantity/Mob/main/README.md): what Mob is, why it exists, results
-- [Example project](https://github.com/knownquantity/Mob/tree/main/examples/wordfreq): a small repo to try Mob on
+- [Setup guide for agents](https://raw.githubusercontent.com/mobcomputing/Mob/main/SKILL.md): check fit, write the contract, read the self-test, brief the swarm, track progress
+- [README](https://raw.githubusercontent.com/mobcomputing/Mob/main/README.md): what Mob is, why it exists, results
+- [Example project](https://github.com/mobcomputing/Mob/tree/main/examples/wordfreq): a small repo to try Mob on
 
 ## Results
 
-- [commonmark.js run](https://raw.githubusercontent.com/knownquantity/Mob/main/results/commonmark-speedup/analysis.md): 20 agents on a cheap model, 2.45× faster, 0 hidden tests broken, 0 differences on 10,013 unseen documents
+- [commonmark.js run](https://raw.githubusercontent.com/mobcomputing/Mob/main/results/commonmark-speedup/analysis.md): 20 agents on a cheap model, 2.45× faster, 0 hidden tests broken, 0 differences on 10,013 unseen documents
 
 ## Optional
 
-- [Source](https://github.com/knownquantity/Mob)
+- [Source](https://github.com/mobcomputing/Mob)
 - [Discord](https://discord.gg/Ymfn99CrvM)

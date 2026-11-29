@@ -94,7 +94,7 @@ git pull mob main   # landed changes live in the gate; this brings them into the
 
 ## Use it on your own project
 
-**Using a coding agent?** Tell it to set up Mob and give it your goal. It follows [`SKILL.md`](SKILL.md), the step-by-step guide written for agents, which matches the steps below. In Amp, `amp skill add knownquantity/Mob` installs that guide as a skill. Any other agent can read `SKILL.md` or [mob.computer/llms.txt](https://mob.computer/llms.txt).
+**Using a coding agent?** Tell it to set up Mob and give it your goal. It follows [`SKILL.md`](SKILL.md), the step-by-step guide written for agents, which matches the steps below. In Amp, `amp skill add mobcomputing/Mob` installs that guide as a skill. Any other agent can read `SKILL.md` or [mob.computer/llms.txt](https://mob.computer/llms.txt).
 
 **Doing it yourself?** Mob works on JavaScript, TypeScript and Python code whose output is the same every time for the same input. Same requirements as above. In your repo, on `main`, with your work committed:
 

@@ -24,7 +24,7 @@ import { DOWNLOAD, EXPERIMENT, HIDDEN, HOLDOUT, ORIGINAL, PINS, TARGET, VENDOR, 
 
 const run = (cmd, args, opts = {}) => (execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8', maxBuffer: 1 << 28, ...opts }) ?? '').trim()
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex')
-const UA = { 'user-agent': 'MobChardetSetup/1.0 (https://github.com/knownquantity/Mob)' }
+const UA = { 'user-agent': 'MobChardetSetup/1.0 (https://github.com/mobcomputing/Mob)' }
 async function get(url, expected) {
   const res = await fetch(url, { headers: UA })
   if (!res.ok) throw new Error(`download failed: ${res.status} ${url}`)

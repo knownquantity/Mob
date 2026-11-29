@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 // chardet's language codes, and the Wikipedia that writes each.
 const LANGS = ['ar', 'be', 'bg', 'br', 'cs', 'cy', 'da', 'de', 'el', 'en', 'eo', 'es', 'et', 'fa', 'fi', 'fr', 'ga', 'gd', 'he', 'hr', 'hu', 'id', 'is', 'it', 'ja', 'kk', 'ko', 'lt', 'lv', 'mk', 'ms', 'mt', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl', 'sr', 'sv', 'tg', 'th', 'tr', 'uk', 'ur', 'vi', 'zh']
-const UA = { 'user-agent': 'MobChardetSetup/1.0 (https://github.com/knownquantity/Mob)' }
+const UA = { 'user-agent': 'MobChardetSetup/1.0 (https://github.com/mobcomputing/Mob)' }
 const PER = 3
 const api = async (lang, params) => (await (await fetch(`https://${lang}.wikipedia.org/w/api.php?format=json&formatversion=2&${new URLSearchParams(params)}`, { headers: UA })).json())
 

@@ -1,6 +1,6 @@
 {
   "name": "@mobcomputing/mob",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Fuck it, push to main. A merge gate that lets agent swarms push straight to main and refuses anything that breaks.",
   "license": "MIT",
   "type": "module",
@@ -20,14 +20,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/knownquantity/Mob.git"
+    "url": "git+https://github.com/mobcomputing/Mob.git"
   },
   "homepage": "https://mob.computer",
   "publishConfig": {
     "access": "public"
   },
   "bugs": {
-    "url": "https://github.com/knownquantity/Mob/issues"
+    "url": "https://github.com/mobcomputing/Mob/issues"
   },
   "keywords": [
     "agents",
