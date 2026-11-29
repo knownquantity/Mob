@@ -88,14 +88,15 @@
       /* The M as shapes, in units of its height (the logo is 954x630): the
          grey cut and the notch keep the M's proportions at the left, and the
          lime to their right stretches to fill the row. As tall as the visible
-         letters of the links, which start 5.5px below their box. */
+         letters of the links, from the top of the A (about 3.5px below their box)
+         to the bottom of "Discord". */
       .mark {
-        --h: 68.5px;
+        --h: 70.5px;
         --u: calc(var(--h) / 630);
         position: relative;
         flex: 1;
         height: var(--h);
-        margin-top: 5.5px;
+        margin-top: 3.5px;
         background: #CCFF00;
       }
       .mark i { position: absolute; display: block; }
