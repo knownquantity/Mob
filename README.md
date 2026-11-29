@@ -148,7 +148,7 @@ Two swarms of 20 agents, one per model, each pushed to its own private copy of [
 
 | | DeepSeek V4.1 Flash | GLM-5.3 |
 |---|---|---|
-| Active hours | 7.8 | 5.0 (cancelled) |
+| Active hours | 7.8 | 5.0 |
 | Agents | 20 | 20 |
 | Speed vs the original, recorded documents | **2.45×** | **2.46×** |
 | Speed vs the original, 10,013 unseen documents | 2.14× | 1.59× |
