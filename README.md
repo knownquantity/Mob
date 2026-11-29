@@ -31,6 +31,55 @@ Mob is intended for large, ambitious projects where many agents attack one codeb
 
 It is NOT for work where "correct" is a matter of taste, such as UI design or product copy. It also doesn't fit code whose output changes from run to run.
 
+## How it works
+
+1. `mob init` runs your code on many inputs and records every output. It then runs them again, in the opposite order, to make sure the unchanged code repeats itself; code whose output depends on what ran before it is stopped here, with the input that shows it.
+2. Agents push with `git push mob HEAD:main`.
+3. For each push, Mob checks that nothing protected changed, that every recorded output is byte-identical, and, for goal `faster`, that the change is faster than main in two independent paired timing runs (95% lower bound ≥ 1.0).
+4. The change lands, or the push is refused with the reason and the first differing input.
+
+Mob never asks a model to judge code. It only runs the program and compares results. Bring your own agents and your own keys.
+
+## Try it
+
+Requires Node 22.13+ and git, and on Linux bubblewrap (`sudo apt install bubblewrap`). macOS needs nothing extra.
+
+```sh
+git clone https://github.com/knownquantity/Mob ~/Mob
+npm install -g ~/Mob          # installs the `mob` command
+cp -r ~/Mob/examples/wordfreq /tmp/wordfreq && cd /tmp/wordfreq
+git init -q -b main && git add -A && git commit -qm wordfreq
+mob init
+```
+
+`npm install -g ~/Mob` links to the clone, so keep `~/Mob` in place (`git -C ~/Mob pull` updates it). Without `npm install -g`, run `node ~/Mob/bin/mob.mjs` wherever these steps say `mob`. If `mob` is not found after installing, npm put it in a folder that is not on your PATH: `ln -s "$(npm prefix -g)/bin/mob" ~/.local/bin/mob` fixes that when `~/.local/bin` is on your PATH.
+
+Then, as an agent would:
+
+```sh
+git clone -q -o mob .mob/gate.git ../agent && cd ../agent
+# make topWords faster, commit, then:
+git push mob HEAD:main
+```
+
+Landed changes live in the gate. In the original repo, `mob status` shows progress and `git pull mob main` brings them in.
+
+## Use it on your own project
+
+Using a coding agent? Have it read [`SKILL.md`](SKILL.md), the setup guide written for agents, and tell it your goal. In Amp: `amp skill add knownquantity/Mob`.
+
+1. Run `mob init`. It writes `mob.config.mjs` and a section in `AGENTS.md` telling agents how to land changes.
+2. Fill in `mob.config.mjs`: the module to load, the goal (`faster` or `same`), the inputs to record, and how to run one.
+3. Commit both files and run `mob init` again. Mob records the outputs and turns on the gate.
+   It also tests your inputs. It plants a small bug at every place in your code where one fits, one at a time, and checks whether the recorded outputs notice. For each bug they miss, it searches for an input that shows it. `mob init --fix` adds those inputs and records again. On js-yaml, starting from hand-written inputs that had let a real bug through, it found 175 missing inputs on its own, and the same bug is now refused ([details](results/js-yaml-trial.md)).
+4. Point your swarm at it. `mob status` shows what landed and why the rest was refused. `mob check HEAD` tries a commit without landing it.
+
+Agents cannot change `mob.config.mjs` or `.mob/`; the gate refuses those commits.
+
+Agent code runs in an operating-system sandbox: no network, no writes outside the check's own files, no view of your home folder, and none of your environment variables, so API keys in your shell never reach it. Linux uses bubblewrap; macOS uses its built-in `sandbox-exec`.
+
+Today Mob handles JavaScript, TypeScript and Python code with deterministic output. For Python, set `language: 'python'` and name the function to call (see [`examples/wordfreq-py`](examples/wordfreq-py)). Code that must be compiled first, such as a Rust extension module, names a `build` command in `mob.config.mjs`: Mob runs it in the sandbox for each push before checking outputs, and refuses a push that does not build ([`experiments/chardet`](experiments/chardet) uses it).
+
 ## Results
 
 ### commonmark.js speed-up
@@ -70,55 +119,6 @@ Without Mob, the wrong-output changes that passed every official test would have
 Full reports, with each run's speed-over-time chart, are in [`results/commonmark-speedup/`](results/commonmark-speedup/): DeepSeek ([data](results/commonmark-speedup/deepseek-v4.1-flash.json), [chart](results/commonmark-speedup/deepseek-v4.1-flash.svg)), GLM-5.3 ([data](results/commonmark-speedup/glm-5.3.json), [chart](results/commonmark-speedup/glm-5.3.svg)), and the [analysis](results/commonmark-speedup/analysis.md).
 
 The DeepSeek code: [`mob-speedup`](https://github.com/knownquantity/commonmark.js/tree/mob-speedup), the original 0.31.2 plus the 41 landed changes, one commit each, as the gate let them in.
-
-## How it works
-
-1. `mob init` runs your code on many inputs and records every output. It then runs them again, in the opposite order, to make sure the unchanged code repeats itself; code whose output depends on what ran before it is stopped here, with the input that shows it.
-2. Agents push with `git push mob HEAD:main`.
-3. For each push, Mob checks that nothing protected changed, that every recorded output is byte-identical, and, for goal `faster`, that the change is faster than main in two independent paired timing runs (95% lower bound ≥ 1.0).
-4. The change lands, or the push is refused with the reason and the first differing input.
-
-Mob never asks a model to judge code. It only runs the program and compares results. Bring your own agents and your own keys.
-
-## Try it
-
-Requires Node 22.13+ and git, and on Linux bubblewrap (`sudo apt install bubblewrap`). macOS needs nothing extra.
-
-```sh
-git clone https://github.com/knownquantity/Mob ~/Mob
-npm install -g ~/Mob          # installs the `mob` command
-cp -r ~/Mob/examples/wordfreq /tmp/wordfreq && cd /tmp/wordfreq
-git init -q -b main && git add -A && git commit -qm wordfreq
-mob init
-```
-
-`npm install -g ~/Mob` links to the clone, so keep `~/Mob` in place (`git -C ~/Mob pull` updates it). Without `npm install -g`, run `node ~/Mob/bin/mob.mjs` wherever these steps say `mob`. If `mob` is not found after installing, npm put it in a folder that is not on your PATH: `ln -s "$(npm prefix -g)/bin/mob" ~/.local/bin/mob` fixes that when `~/.local/bin` is on your PATH.
-
-Then, as an agent would:
-
-```sh
-git clone -q -o mob .mob/gate.git ../agent && cd ../agent
-# make topWords faster, commit, then:
-git push mob HEAD:main
-```
-
-Landed changes live in the gate. In the original repo, `mob status` shows progress and `git pull mob main` brings them in.
-
-## Using it on your project
-
-Using a coding agent? Have it read [`SKILL.md`](SKILL.md), the setup guide written for agents, and tell it your goal. In Amp: `amp skill add knownquantity/Mob`.
-
-1. Run `mob init`. It writes `mob.config.mjs` and a section in `AGENTS.md` telling agents how to land changes.
-2. Fill in `mob.config.mjs`: the module to load, the goal (`faster` or `same`), the inputs to record, and how to run one.
-3. Commit both files and run `mob init` again. Mob records the outputs and turns on the gate.
-   It also tests your inputs. It plants a small bug at every place in your code where one fits, one at a time, and checks whether the recorded outputs notice. For each bug they miss, it searches for an input that shows it. `mob init --fix` adds those inputs and records again. On js-yaml, starting from hand-written inputs that had let a real bug through, it found 175 missing inputs on its own, and the same bug is now refused ([details](results/js-yaml-trial.md)).
-4. Point your swarm at it. `mob status` shows what landed and why the rest was refused. `mob check HEAD` tries a commit without landing it.
-
-Agents cannot change `mob.config.mjs` or `.mob/`; the gate refuses those commits.
-
-Agent code runs in an operating-system sandbox: no network, no writes outside the check's own files, no view of your home folder, and none of your environment variables, so API keys in your shell never reach it. Linux uses bubblewrap; macOS uses its built-in `sandbox-exec`.
-
-Today Mob handles JavaScript, TypeScript and Python code with deterministic output. For Python, set `language: 'python'` and name the function to call (see [`examples/wordfreq-py`](examples/wordfreq-py)). Code that must be compiled first, such as a Rust extension module, names a `build` command in `mob.config.mjs`: Mob runs it in the sandbox for each push before checking outputs, and refuses a push that does not build ([`experiments/chardet`](experiments/chardet) uses it).
 
 ## Layout
 
