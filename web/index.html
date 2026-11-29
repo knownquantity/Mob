@@ -59,11 +59,19 @@
         line-height: 1.4;
         white-space: nowrap;
       }
-      .links {
+      /* Links top left; the M right of them, its right side running on as a
+         lime bar to the corner. */
+      .top {
         position: fixed;
         top: 24px;
         left: 28px;
+        right: 28px;
         z-index: 1;
+        display: flex;
+        align-items: flex-start;
+        gap: 28px;
+      }
+      .links {
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -77,29 +85,48 @@
       .links a:focus-visible { outline: 2px solid #0000EE; outline-offset: 4px; }
       .credit a { color: inherit; text-decoration: none; }
       .credit a:hover { text-decoration: underline; }
-      /* As tall as the visible letters of the three links (top of "Agents" to
-         the bottom of "Discord"), which start 5.5px below the links' box. */
+      /* The M as shapes, in units of its height (the logo is 954x630): the
+         grey cut and the notch keep the M's proportions at the left, and the
+         lime to their right stretches to fill the row. As tall as the visible
+         letters of the links, which start 5.5px below their box. */
       .mark {
-        position: fixed;
-        top: 29.5px;
-        right: 28px;
-        height: 68.5px;
-        width: auto;
+        --h: 68.5px;
+        --u: calc(var(--h) / 630);
+        position: relative;
+        flex: 1;
+        height: var(--h);
+        margin-top: 5.5px;
+        background: #CCFF00;
       }
+      .mark i { position: absolute; display: block; }
+      .mark .cut { left: calc(174 * var(--u)); top: calc(132 * var(--u)); width: calc(468 * var(--u)); bottom: 0; background: #D4D7DC; }
+      .mark .notch { left: calc(330 * var(--u)); top: calc(132 * var(--u)); width: calc(156 * var(--u)); height: calc(156 * var(--u)); background: #CCFF00; }
+      /* Phones: the M fills the top; the links sit centered at the bottom. */
       @media (max-width: 600px) {
         .page { padding: 24px; }
-        .links { top: 18px; left: 22px; }
-        .mark { top: 23.5px; right: 22px; }
+        .top { top: 22px; left: 22px; right: 22px; }
+        .mark { --h: 96px; margin-top: 0; }
+        .links {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 28px;
+          flex-direction: row;
+          justify-content: center;
+          gap: 28px;
+        }
       }
     </style>
   </head>
   <body>
+    <header class="top">
     <nav class="links">
       <a href="/llms.txt">Agents</a>
       <a href="https://github.com/knownquantity/Mob" target="_blank" rel="noopener">GitHub</a>
       <a href="https://discord.gg/Ymfn99CrvM" target="_blank" rel="noopener">Discord</a>
     </nav>
-    <img class="mark" src="./assets/m-logo.png" alt="Mob" width="954" height="630" decoding="sync">
+    <div class="mark" role="img" aria-label="Mob"><i class="cut"></i><i class="notch"></i></div>
+    </header>
     <main class="page">
       <div class="measure">
         <p class="quote">"Fuck it, push to main"</p>
