@@ -51,6 +51,26 @@
         line-height: 1;
         font-size: 30px;
       }
+      /* The quote types itself out once; the text still to come keeps its
+         space, so nothing shifts. The cursor takes no width. */
+      .quote .rest { visibility: hidden; }
+      .cursor {
+        display: inline-block;
+        width: .55em;
+        height: .95em;
+        margin-right: -.55em;
+        vertical-align: -.12em;
+        background: currentColor;
+        animation: blink 1.06s steps(1) infinite;
+      }
+      .cursor.typing { animation: none; }
+      .measuring .cursor { display: none; }
+      @keyframes blink { 50% { opacity: 0; } }
+      /* Now and then the M flickers, like a push landing. */
+      .mark.flicker { opacity: 0; }
+      @media (prefers-reduced-motion: reduce) {
+        .cursor { animation: none; }
+      }
       .credit {
         margin: 12px 0 0;
         text-align: right;
@@ -110,10 +130,19 @@
       const measure = document.querySelector('.measure');
       const quote = document.querySelector('.quote');
       function fitToWidth(element, target) {
+        element.classList.add('measuring');
         element.style.fontSize = '100px';
         const width = element.scrollWidth;
         if (width) element.style.fontSize = `${(100 * target) / width}px`;
+        element.classList.remove('measuring');
       }
+      // Without JavaScript the quote is plain text; with it, it types out.
+      const text = quote.textContent;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      quote.innerHTML = '<span class="shown"></span><span class="cursor typing"></span><span class="rest"></span>';
+      const [shown, cursor, rest] = quote.children;
+      function show(n) { shown.textContent = text.slice(0, n); rest.textContent = text.slice(n); }
+      show(still ? text.length : 0);
       // The credit keeps its size unless it would overflow, as on phones.
       const credit = document.querySelector('.credit');
       function layout() {
@@ -125,6 +154,21 @@
       layout();
       document.fonts.ready.then(layout);
       window.addEventListener('resize', layout);
+      function type(n) {
+        show(n);
+        if (n < text.length) setTimeout(() => type(n + 1), 35 + Math.random() * 40);
+        else cursor.classList.remove('typing');
+      }
+      if (still) cursor.classList.remove('typing');
+      else document.fonts.ready.then(() => setTimeout(() => type(1), 350));
+      // Every 40-80 seconds, the M goes out twice for a split second.
+      const mark = document.querySelector('.mark');
+      function flicker() {
+        const blip = (at, ms) => setTimeout(() => { mark.classList.add('flicker'); setTimeout(() => mark.classList.remove('flicker'), ms) }, at);
+        blip(0, 90); blip(160, 60);
+        setTimeout(flicker, 40000 + Math.random() * 40000);
+      }
+      if (!still) setTimeout(flicker, 40000 + Math.random() * 40000);
     </script>
   </body>
 </html>
