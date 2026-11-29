@@ -26,15 +26,17 @@
     <meta name="twitter:image:alt" content="A grid of lime Mob logos on grey, with one blue M">
     <style>
       @font-face { font-family: "Geist Mono"; src: url("./font/geist-mono.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+      /* One fixed viewport: nothing scrolls or bounces, so the quote stays put
+         like the corner links. */
+      html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
       html { background: #D4D7DC; }
-      body { margin: 0; min-height: 100vh; min-height: 100svh; }
       .page {
+        position: fixed;
+        inset: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        min-height: 100vh;
-        min-height: 100svh;
         padding: 32px;
         box-sizing: border-box;
         color: #0000EE;
