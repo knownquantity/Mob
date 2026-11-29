@@ -29,10 +29,19 @@ const PYTHON = config.language === 'python'
 const RUNNER = path.join(path.dirname(fileURLToPath(import.meta.url)), 'runner.py')
 const runners = []
 
+// Each version of the code runs from its own folder. Outputs that mention it,
+// such as error messages with file paths, show <tree> instead, so the folder
+// name is never a difference.
+const dirs = new Map()
+
 async function load(dir, { coverage } = {}) {
   if (PYTHON) return pythonRunner(dir, coverage)
-  return import(pathToFileURL(path.join(dir, config.entry)).href)
+  const lib = await import(pathToFileURL(path.join(dir, config.entry)).href)
+  dirs.set(lib, [fs.realpathSync(dir), dir, pathToFileURL(fs.realpathSync(dir)).href, pathToFileURL(dir).href])
+  return lib
 }
+
+const hideTree = (text, lib) => (dirs.get(lib) ?? []).reduce((s, d) => s.replaceAll(d, '<tree>'), text)
 
 // A Python process for one tree. Calls go one at a time; if the process dies
 // (a planted bug can kill it), that call's output says so and the next call
@@ -69,9 +78,9 @@ async function outputOf(lib, input) {
   if (lib.python) return (await lib.call(input)).out
   try {
     const value = await config.run(lib, input)
-    return typeof value === 'string' ? value : JSON.stringify(value) ?? 'undefined'
+    return hideTree(typeof value === 'string' ? value : JSON.stringify(value) ?? 'undefined', lib)
   } catch (error) {
-    return `THROWS: ${String(error?.message ?? error).slice(0, 200)}`
+    return `THROWS: ${hideTree(String(error?.message ?? error), lib).slice(0, 200)}`
   }
 }
 

@@ -32,6 +32,14 @@ if memory_mb:  # a planted bug can take memory without limit; it gets MemoryErro
     except (ImportError, ValueError, OSError):
         pass
 sys.dont_write_bytecode = True
+
+
+# Each version of the code runs from its own folder. Outputs that mention it,
+# such as error messages with file paths, show <tree> instead.
+def hide_tree(text):
+    return text.replace(tree, "<tree>").replace(sys.argv[1], "<tree>")
+
+
 sys.setrecursionlimit(10000)
 out = sys.stdout
 sys.stdout = open(os.devnull, "w")  # the project's own prints must not break the protocol
@@ -99,16 +107,16 @@ sys.addaudithook(guard)
 try:
     loaded = getattr(importlib.import_module(module_name), function)
 except BaseException as error:  # a version that does not load gives that as every output
-    load_error = f"THROWS: does not load: {type(error).__name__}: {error}"[:200]
+    load_error = hide_tree(f"THROWS: does not load: {type(error).__name__}: {error}")[:200]
 
 
 def output(value):
     if isinstance(value, str):
-        return value
+        return hide_tree(value)
     try:
-        return json.dumps(value, ensure_ascii=False, allow_nan=True)
+        return hide_tree(json.dumps(value, ensure_ascii=False, allow_nan=True))
     except (TypeError, ValueError):
-        return repr(value)
+        return hide_tree(repr(value))
 
 
 for line in sys.stdin:
@@ -127,7 +135,7 @@ for line in sys.stdin:
         text = "THROWS: RecursionError"
     except BaseException as error:  # SystemExit too: a call must not end the runner
         ns = time.perf_counter_ns() - start
-        text = f"THROWS: {type(error).__name__}: {error}"[:200]
+        text = hide_tree(f"THROWS: {type(error).__name__}: {error}")[:200]
     out.write(json.dumps({"out": text, "ns": ns}, ensure_ascii=False) + "\n")
     out.flush()
 
