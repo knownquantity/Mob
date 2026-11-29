@@ -117,7 +117,9 @@ Mob/
 │   ├── pushmain.json           # Full commonmark.js report
 │   ├── pushmain.svg            # Speed over time graph
 │   ├── pushmain-analysis.md    # What the official tests would have missed
-│   └── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
+│   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
+│   ├── pdfminer-trial.md       # Mob on pdfminer.six, the first Python library
+│   └── commonmark-selftest.md  # How good the commonmark.js run's inputs were
 └── web/
     ├── index.html              # mob.computer
     ├── assets/                 # Logo, favicons, social cards
