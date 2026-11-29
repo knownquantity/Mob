@@ -5,6 +5,7 @@
 <h1 align="center">
   Mob
   <a href="https://discord.gg/Ymfn99CrvM"><img src="https://img.shields.io/badge/Discord-join%20the%20Mob-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://x.com/mobcomputing"><img src="https://img.shields.io/badge/X-@mobcomputing-000000?logo=x&logoColor=white" alt="X: @mobcomputing"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
 </h1>
 
