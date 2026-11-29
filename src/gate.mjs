@@ -50,7 +50,8 @@ export function exportTree(p, gitDir, sha, repoRoot) {
   const tar = execFileSync('git', ['--git-dir', gitDir, 'archive', '--format=tar', sha], { maxBuffer: 1 << 30, env })
   execFileSync('tar', ['-x', '-C', dest], { input: tar })
   const modules = path.join(repoRoot, 'node_modules')
-  if (fs.existsSync(modules) && !fs.existsSync(path.join(dest, 'node_modules'))) fs.symlinkSync(modules, path.join(dest, 'node_modules'))
+  // Linked to the real folder: node_modules is often itself a link (pnpm, monorepos).
+  if (fs.existsSync(modules) && !fs.existsSync(path.join(dest, 'node_modules'))) fs.symlinkSync(fs.realpathSync(modules), path.join(dest, 'node_modules'))
   fs.writeFileSync(path.join(dest, '.mob-complete'), '')
   return dest
 }

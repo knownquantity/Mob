@@ -52,6 +52,17 @@ Next:
   try { sh('rev-parse', '--verify', '--quiet', 'HEAD') } catch { fail('this repository has no commits yet; commit your code and mob.config.mjs first') }
   if (sh('rev-parse', '--abbrev-ref', 'HEAD') !== branch) fail(`check out ${branch} first (or pass --branch=<name>)`)
   if (sh('status', '--porcelain', '--', 'mob.config.mjs', 'mob.inputs.json')) fail('commit mob.config.mjs (and mob.inputs.json) first; the gate records from the committed version')
+  // One mob init per repo at a time: a second one with --force would delete
+  // the first one's work while it runs.
+  const initLock = path.join(sh('rev-parse', '--absolute-git-dir'), 'mob-init.lock')
+  try { fs.writeFileSync(initLock, String(process.pid), { flag: 'wx' }) } catch {
+    const holder = Number(fs.readFileSync(initLock, 'utf8'))
+    let alive = false
+    try { process.kill(holder, 0); alive = true } catch {}
+    if (alive) fail(`another mob init (process ${holder}) is running in this repository; wait for it or stop it`)
+    fs.writeFileSync(initLock, String(process.pid))
+  }
+  process.on('exit', () => { try { if (fs.readFileSync(initLock, 'utf8') === String(process.pid)) fs.rmSync(initLock) } catch {} })
   if (fs.existsSync(p.dir)) {
     if (!flag('force')) fail('.mob/ already exists; pass --force to start over (this clears the gate and its history)')
     fs.rmSync(p.dir, { recursive: true, force: true })
