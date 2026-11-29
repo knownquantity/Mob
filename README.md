@@ -130,6 +130,17 @@ git pull mob main   # landed changes live in the gate; this brings them into the
 
 `mob init --force` clears the gate and its history, so don't run it while a swarm is pushing.
 
+## Swarm riding
+
+Mob doesn't run your agents, so how you run the swarm is up to you. These habits worked well in our runs.
+
+- **Keep reasoning modest.** Each push is one small, checkable change, so agents rarely need deep thinking. High reasoning settings slow each attempt and can use up a reply before any code is written.
+- **Give agents roles.** Profile the code and split agents across its slowest or most important parts, so they don't all chase the same idea and clash. Once small wins dry up, move a few agents to bigger structural rewrites.
+- **Keep the brief short and strict.** One small change per push, read the refusal and try again, never work around the gate. The gate already says what "correct" means, so the brief only needs the goal.
+- **Set stop rules for long runs.** Decide ahead of time when the run ends, such as a few hours with no meaningful gain (our runs: 4 hours without a landing at least 3% faster) or a total time limit. Pauses, such as a hit usage limit, shouldn't count toward either. `mob status` shows what you need to decide.
+- **Don't touch the run.** Changing code by hand mid-run muddies the result. Change the swarm, not the code.
+- **Start from a working example.** [`experiments/commonmark/`](experiments/commonmark/) is the runner behind our results: roles, briefs, stop rules, and the final checks on hidden tests and unseen inputs.
+
 ## Results
 
 ### commonmark.js speed-up

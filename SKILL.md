@@ -89,7 +89,18 @@ Keep pushing small improvements until you run out of ideas.
 
 Mob does not start or manage agents. Use whatever runs them (Amp threads, Claude Code sessions, a script). Parallel pushes are safe: the gate judges them one at a time, against the current main.
 
-## 7. Track progress
+## 7. Ride the swarm
+
+Mob does not start or manage agents, but whoever runs the swarm (often you) should follow these practices:
+
+- **Reasoning:** keep it modest. Each push is one small change; high reasoning slows every attempt and can use up a reply before it contains code. If agents return empty replies, lower it.
+- **Roles:** profile the code and spread agents across its slowest or most important parts instead of giving everyone the same task. When small wins dry up, move a few agents to larger structural rewrites.
+- **Brief:** keep the brief from step 6 short. Add the agent's role and, for goal `faster`, a fresh profile of current main. Do not restate rules the gate enforces.
+- **Stop rules (long runs):** agree them with the user before starting: for example, stop after a few hours with no landing that gains a meaningful amount (such as 4 hours without one at least 3% faster), or at a total time limit. Do not count paused time, such as a usage limit, toward either.
+- **Hands off:** do not edit the code yourself mid-run. Adjust the swarm (roles, brief, reasoning) instead, and note each adjustment for the final report.
+- **Reference:** `experiments/commonmark/` in the Mob repo is a working runner with roles, briefs, stop rules, and final checks on hidden tests and unseen inputs.
+
+## 8. Track progress
 
 - `mob status`: speed against the original, landed and refused counts, refusal reasons, and recent pushes. Add `--json` for a machine-readable version.
 - `mob check <rev>`: runs the gate on a commit without landing it.
