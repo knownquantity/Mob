@@ -14,11 +14,11 @@ Mob is a merge gate for agent swarms, built around a checker that runs your code
 
 ## Why this exists
 
-Agents now write code faster than people can read it. One agent is manageable: you review its pull request. A swarm is not. Twenty agents working all night produce thousands of attempts, and most of them are wrong. Nobody can review that many, so in practice people either throttle the swarm down to what they can read, or merge without reading and hope.
+Pull requests, code review and CI queues were built for a few humans making a few careful changes a day. Agents now write code faster than developers can review it. Review is now the bottleneck.
 
-Pull requests, review and CI were built for a few humans making a few careful changes a day. A swarm needs the opposite: thousands of cheap attempts, with an automatic referee that a wrong attempt cannot get past. Then the swarm can work in parallel, and humans spend their time choosing the goal instead of reading diffs.
+We think the answer isn't better review, but no review. Write down once what "correct" means, in a form a machine can check in seconds, and let that check decide. Every push is judged by running the code, never by a model's opinion or a human reviewing the diff. Wrong changes can't land, so agents can work in parallel, push straight to main, and fail cheaply.
 
-Mob is that referee. You write down once what "correct" means: these inputs must keep producing exactly these outputs. Optionally, you can also require "and get faster." After that, every push is judged by running the code, never by a model's opinion. A change that breaks something is refused even if it passes the project's own tests. In our first run, 29 of the bad changes passed every official test, and Mob refused all 29.
+In the swarm era, progress should be a function of tokens, ambition and the quality of the check. Mob is the check, and it lets developers set their swarms free. Its answer key is a recording of what your code does today, and Mob tests that answer key before trusting it: it plants bugs and makes sure the recording notices. Humans stop reading diffs and do the one job left: choosing the goal.
 
 ## What it's for
 
