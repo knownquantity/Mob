@@ -55,6 +55,7 @@
         font-size: 15px;
         letter-spacing: .14em;
         line-height: 1.4;
+        white-space: nowrap;
       }
       .links {
         position: fixed;
@@ -72,17 +73,21 @@
       .links a { color: #0000EE; text-decoration: none; }
       .links a:hover { text-decoration: underline; }
       .links a:focus-visible { outline: 2px solid #0000EE; outline-offset: 4px; }
+      .credit a { color: inherit; text-decoration: none; }
+      .credit a:hover { text-decoration: underline; }
+      /* As tall as the visible letters of the three links (top of "Agents" to
+         the bottom of "Discord"), which start 5.5px below the links' box. */
       .mark {
         position: fixed;
-        top: 24px;
+        top: 29.5px;
         right: 28px;
-        width: 72px;
-        height: auto;
+        height: 68.5px;
+        width: auto;
       }
       @media (max-width: 600px) {
         .page { padding: 24px; }
         .links { top: 18px; left: 22px; }
-        .mark { top: 18px; right: 22px; width: 56px; }
+        .mark { top: 23.5px; right: 22px; }
       }
     </style>
   </head>
@@ -91,13 +96,12 @@
       <a href="/llms.txt">Agents</a>
       <a href="https://github.com/knownquantity/Mob" target="_blank" rel="noopener">GitHub</a>
       <a href="https://discord.gg/Ymfn99CrvM" target="_blank" rel="noopener">Discord</a>
-      <a href="https://x.com/mobcomputing" target="_blank" rel="noopener">X</a>
     </nav>
     <img class="mark" src="./assets/m-logo.png" alt="Mob" width="954" height="630" decoding="sync">
     <main class="page">
       <div class="measure">
         <p class="quote">"Fuck it, push to main"</p>
-        <p class="credit">&mdash; Mob, November 2026</p>
+        <p class="credit">&mdash; <a href="https://x.com/mobcomputing" target="_blank" rel="noopener">@mobcomputing</a>, November 2026</p>
       </div>
     </main>
     <script>
@@ -108,8 +112,13 @@
         const width = element.scrollWidth;
         if (width) element.style.fontSize = `${(100 * target) / width}px`;
       }
+      // The credit keeps its size unless it would overflow, as on phones.
+      const credit = document.querySelector('.credit');
       function layout() {
-        fitToWidth(quote, measure.getBoundingClientRect().width);
+        const width = measure.getBoundingClientRect().width;
+        fitToWidth(quote, width);
+        credit.style.fontSize = '';
+        if (credit.scrollWidth > width) credit.style.fontSize = `${(15 * width) / credit.scrollWidth}px`;
       }
       layout();
       document.fonts.ready.then(layout);
