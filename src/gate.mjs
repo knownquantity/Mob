@@ -73,9 +73,13 @@ export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096 } = {
   // Python code runs in runner.py processes the worker starts.
   if (meta.language === 'python') flags.push('--allow-child-process')
   // Coverage is only for recording main at init, which runs the repo owner's
-  // own committed code; V8 writes it through the inspector.
-  if (job.coverage) flags.push('--allow-inspector', `--allow-fs-write=${job.coverage}`)
-  const node = [process.execPath, ...flags, WORKER, file]
+  // own committed code; V8 writes it through the inspector. Node 24+ allows
+  // that with --allow-inspector. Node 22 has no such flag and writes no
+  // coverage under --permission, so there this one job runs without Node's
+  // permission model (still inside the OS sandbox).
+  const inspector = process.allowedNodeEnvironmentFlags.has('--allow-inspector')
+  if (job.coverage) flags.push(...(inspector ? ['--allow-inspector'] : []), `--allow-fs-write=${job.coverage}`)
+  const node = [process.execPath, ...(job.coverage && !inspector ? flags.filter((f) => !/^--(permission|allow-)/.test(f)) : flags), WORKER, file]
   const argv = meta.benchCores && job.mode === 'bench' ? ['taskset', '-c', meta.benchCores, ...node] : node
   // Everything runs inside the operating-system sandbox (src/sandbox.mjs),
   // unless the repo owner turned it off in mob.config.mjs.

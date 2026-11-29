@@ -68,7 +68,7 @@ git init -q -b main && git add -A && git commit -qm wordfreq
 mob init
 ```
 
-Without `npm install -g`, run `node ~/Mob/bin/mob.mjs` wherever these steps say `mob`.
+Without `npm install -g`, run `node ~/Mob/bin/mob.mjs` wherever these steps say `mob`. If `mob` is not found after installing, npm put it in a folder that is not on your PATH: `ln -s "$(npm prefix -g)/bin/mob" ~/.local/bin/mob` fixes that when `~/.local/bin` is on your PATH.
 
 Then, as an agent would:
 
