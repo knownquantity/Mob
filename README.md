@@ -10,7 +10,7 @@
 
 ## Fuck it, push to main
 
-Mob is a merge gate for agent swarms. Point 5, 50 or 500 agents at one repo and let them all push straight to main. There are no pull requests, no code review and no CI queue. Mob checks every push against a recording of what your code does today. It lands a push only if nothing your users depend on changed, and refuses the rest with the reason.
+Mob is a merge gate for agent swarms. Point 5, 50 or 500 agents at one repo and let them all push straight to main. No pull requests, code review or CI queue. Those are unnecessary pre-agentic coding frictions. Mob checks every push against a recording of what your code does today. It lands a push only if nothing your users depend on changed, and refuses the rest with the reason.
 
 ## Why this exists
 
