@@ -29,7 +29,7 @@ Large, ambitious projects where many agents attack one codebase at once, and whe
 - **Refactors and cleanups at scale.** Remove a dependency, split a module or modernize a codebase, with `goal: 'same'` guaranteeing behavior doesn't move.
 - **Anything with a clear answer key.** Parsers, formatters, compilers, engines, converters, data pipelines: code where the same input should always give the same output.
 
-It is not for work where "correct" is a matter of taste, such as UI design or product copy. It also doesn't fit code whose output changes from run to run.
+It is NOT for work where "correct" is a matter of taste, such as UI design or product copy. It also doesn't fit code whose output changes from run to run.
 
 ## The first result
 
