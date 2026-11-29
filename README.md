@@ -38,8 +38,6 @@ It is NOT for work where "correct" is a matter of taste, such as UI design or pr
 3. For each push, Mob checks that nothing protected changed, that every recorded output is byte-identical, and, for goal `faster`, that the change is faster than main in two independent paired timing runs (95% lower bound ≥ 1.0).
 4. The change lands, or the push is refused with the reason and the first differing input.
 
-Mob never asks a model to judge code. It only runs the program and compares results. Bring your own agents and your own keys.
-
 ## Try it
 
 Requires Node 22.13+ and git, and on Linux bubblewrap (`sudo apt install bubblewrap`). macOS needs nothing extra.
