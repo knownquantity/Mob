@@ -18,7 +18,7 @@ Pull requests, code review and CI queues were built for a few humans making a fe
 
 We think the answer isn't better review, but no review. Write down once what "correct" means, in a form a machine can check in seconds, and let that check decide. Every push is judged by running the code, never by a model's opinion or a human reviewing the diff. Wrong changes can't land unnoticed on anything you recorded, so agents can work in parallel, push straight to main, and fail cheaply.
 
-In the swarm era, progress should be a function of tokens, ambition and the quality of the check. Mob is the check, and it lets developers set their swarms free. Its answer key is a recording of what your code does today, and Mob tests that answer key before trusting it: it plants bugs in your code and reports which ones your recording would miss, so you know how much it covers. Humans stop reading diffs and do the one job left: choosing the goal.
+In the swarm era, progress should be a function of tokens, ambition and the quality of the check. Mob is the check, and it lets developers set their swarms free. Its answer key is a recording of what your code does today, and Mob tests that answer key before trusting it. It plants bugs in your code and reports which ones your recording would miss, so you know how much it covers. Humans stop reading diffs and do the one job left: choosing the goal.
 
 ## Use cases
 
