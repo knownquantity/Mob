@@ -18,6 +18,12 @@ import { sandboxProblem } from '../src/sandbox.mjs'
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src')
 const SELF = fileURLToPath(import.meta.url)
 const say = (...xs) => console.log(...xs)
+// The Mob mark, for people at a terminal only: agents and pipes get plain text.
+const showMark = process.stdout.isTTY && !process.env.NO_COLOR && process.env.TERM !== 'dumb'
+const mark = (beside = '') => {
+  const m = (t) => `\x1b[38;5;190m${t}\x1b[0m`
+  return [m('██▀▀██▀▀████'), m('██  ▀▀  ████') + (beside && `  \x1b[1m${m(beside)}`), m('██      ████')].join('\n')
+}
 const fail = (message) => { console.error(`mob: ${message}`); process.exit(1) }
 const flag = (name, fallback) => {
   const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`))
@@ -193,7 +199,7 @@ Next:
   appendLog(p, { event: 'init', sha: head, inputs: meta.inputs, throws: recorded.throws, goal, noise, selftest: selftest && { planted: selftest.planted, caught: selftest.caught, exposed: selftest.exposed.length, unresolved: selftest.unresolved.length, fixed: selftest.fixed ?? null, neverRun: selftest.neverRun.length } })
   const agentsNote = writeAgentsSection(root, goal) ? '\n  AGENTS.md: added the Mob section; commit it and land it through the gate (git push mob HEAD:main) so agents see it' : ''
   say(`
-Mob is on.
+${showMark ? mark("Let's Mob.") : "Let's Mob."}
   recorded:  ${meta.inputs} inputs (${recorded.throws} of them throw, which is recorded too)
   goal:      ${goal === 'faster' ? 'identical outputs, measurably faster' : 'identical outputs'}${noise ? `\n  timing:    one pass ${noise.msPerPass.toFixed(0)} ms; main vs itself ${noise.speedup.toFixed(3)}× (should be close to 1)` : ''}
   gate:      git push mob HEAD:main     (agents: see the Mob section in AGENTS.md)
@@ -338,4 +344,4 @@ else if (command === 'status') status()
 else if (command === 'check') await check()
 else if (command === 'hook' && rest[0] === 'pre-receive') await preReceive(rest[1])
 else if (command === 'hook' && rest[0] === 'post-receive') postReceive(rest[1])
-else { say(HELP); if (command && !['help', '--help', '-h'].includes(command)) process.exitCode = 1 }
+else { say((showMark ? mark() + '\n' : '') + HELP); if (command && !['help', '--help', '-h'].includes(command)) process.exitCode = 1 }
