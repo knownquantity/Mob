@@ -57,14 +57,14 @@ export function exportTree(p, gitDir, sha, repoRoot) {
 
 // Runs one worker job: read access only to the trees it names, the recording,
 // the config snapshot and the project's dependencies.
-export function runJob(p, meta, job, { timeoutMs = 600000 } = {}) {
+export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096 } = {}) {
   fs.mkdirSync(p.jobs, { recursive: true })
   const file = path.join(p.jobs, `job-${process.pid}-${Math.random().toString(36).slice(2, 10)}.json`)
-  const full = { ...job, config: p.config, inputs: p.inputs, expected: p.expected }
+  const full = { ...job, memoryMb, config: p.config, inputs: p.inputs, expected: p.expected }
   fs.writeFileSync(file, JSON.stringify(full))
   const modules = path.join(meta.root, 'node_modules')
   const reads = [HERE, p.config, p.inputs, p.expected, file, job.lib, job.current, fs.existsSync(modules) ? fs.realpathSync(modules) : null].filter(Boolean)
-  const flags = ['--max-old-space-size=4096', '--single-threaded', '--max-semi-space-size=256', '--expose-gc', '--permission', ...reads.map((r) => `--allow-fs-read=${r}`)]
+  const flags = [`--max-old-space-size=${memoryMb}`, '--single-threaded', '--max-semi-space-size=256', '--expose-gc', '--permission', ...reads.map((r) => `--allow-fs-read=${r}`)]
   if (job.mode === 'record') flags.push(`--allow-fs-write=${job.out}`)
   // Python code runs in runner.py processes the worker starts.
   if (meta.language === 'python') flags.push('--allow-child-process')

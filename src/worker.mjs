@@ -37,8 +37,8 @@ async function load(dir, { coverage } = {}) {
 function pythonRunner(dir, coverage) {
   const lib = { python: true, child: null, pending: null }
   const start = () => {
-    const args = ['-I', '-B', RUNNER, dir, config.entry, config.function, ...(coverage ? ['--coverage', coverage] : [])]
-    const child = spawn(process.env.MOB_PYTHON ?? 'python3', args, { stdio: ['pipe', 'pipe', 'ignore'] })
+    const args = ['-I', '-B', RUNNER, dir, config.entry, config.function, '--memory-mb', String(job.memoryMb ?? 4096), ...(coverage ? ['--coverage', coverage] : [])]
+    const child = spawn(config.python ?? process.env.MOB_PYTHON ?? 'python3', args, { stdio: ['pipe', 'pipe', 'ignore'] })
     child.stdin.on('error', () => {})
     readline.createInterface({ input: child.stdout }).on('line', (line) => { const p = lib.pending; lib.pending = null; p?.(JSON.parse(line)) })
     child.on('exit', () => { if (lib.child === child) lib.child = null; const p = lib.pending; lib.pending = null; p?.({ out: 'THROWS: the Python process exited', ns: 0 }) })

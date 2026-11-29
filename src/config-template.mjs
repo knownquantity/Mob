@@ -9,8 +9,8 @@ export default {
 
   // For a Python project: language: 'python', entry: 'package/module.py',
   // function: 'name' (the function each input is passed to; a list input is
-  // passed as its arguments), and no run(). Mob runs python3, or MOB_PYTHON
-  // (for example a virtualenv's python) if set.
+  // passed as its arguments), and no run(). Mob runs python3, or the python
+  // named by `python`, an absolute path (for example a virtualenv's).
 
   // 'faster': identical outputs and measurably faster than main.
   // 'same':   identical outputs only (refactors, cleanups, removing dependencies).

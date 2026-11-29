@@ -118,9 +118,9 @@ for s in sites:
         ok.append(False)
 print(json.dumps(ok))`
 
-function parsesInPython(tree, sites) {
+function parsesInPython(tree, sites, python) {
   if (!sites.length) return sites
-  const r = spawnSync(process.env.MOB_PYTHON ?? 'python3', ['-I', '-c', PY_PARSES, tree], { input: JSON.stringify(sites), encoding: 'utf8', maxBuffer: 1 << 28 })
+  const r = spawnSync(python ?? process.env.MOB_PYTHON ?? 'python3', ['-I', '-c', PY_PARSES, tree], { input: JSON.stringify(sites), encoding: 'utf8', maxBuffer: 1 << 28 })
   if (r.status !== 0) throw new Error(`python3 could not check the planted bugs: ${r.stderr.slice(-300)}`)
   const ok = JSON.parse(r.stdout)
   return sites.filter((_, i) => ok[i])
@@ -188,6 +188,10 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
   const clean = await runJob(p, meta, { mode: 'check', lib: tree })
   if (!clean.ok) throw new Error(`main does not pass its own check: ${clean.reason} ${clean.detail ?? ''}`)
   const timeoutMs = Math.max(3000, 4 * (Date.now() - started))
+  // Checks run side by side. A planted bug can make the code take memory
+  // without limit, so each gets an equal share of 60% of the machine's memory.
+  const slots = Math.min(os.availableParallelism(), sites.length) || 1
+  const memoryMb = Math.max(512, Math.min(4096, Math.floor((os.totalmem() / 2 ** 20) * 0.6 / slots)))
   const words = new Map()
   const results = new Array(sites.length)
   const every = Math.max(10, Math.ceil(sites.length / 10))
@@ -210,7 +214,7 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
       // Code no input ran cannot change a recorded output; skip to the search.
       const check = site.reached || !hunt
       const order = [...hits].sort((a, b) => b[1] - a[1]).slice(0, 64).map(([n]) => n)
-      const h = await runJob(p, meta, { mode: 'probe', lib: dir, current: tree, check, order, hunt, pool: pool.slice(-200), budgetMs: huntMs, seed: i + 1, words: words.get(site.file) }, { timeoutMs: timeoutMs + 2 * huntMs })
+      const h = await runJob(p, meta, { mode: 'probe', lib: dir, current: tree, check, order, hunt, pool: pool.slice(-200), budgetMs: huntMs, seed: i + 1, words: words.get(site.file) }, { timeoutMs: timeoutMs + 2 * huntMs, memoryMb })
       let result
       if (!h.ok) {
         // A bug that hangs on the recorded inputs is refused by the gate for
@@ -229,8 +233,7 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
       if (++done % every === 0 || done === sites.length) log(`  ${done} of ${sites.length} checked`)
     }
   }
-  const slots = os.availableParallelism()
-  await Promise.all(Array.from({ length: Math.min(slots, sites.length) }, (_, k) => slot(k)))
+  await Promise.all(Array.from({ length: slots }, (_, k) => slot(k)))
   fs.rmSync(work, { recursive: true, force: true })
   return results
 }
@@ -239,7 +242,7 @@ const brief = ({ file, line, col, from, to, code }) => ({ file, line, col, from,
 
 export async function selfTest(p, meta, { tree, coverageDir, count, huntMs, log = () => {} }) {
   const found = findSites(tree, readCoverage(coverageDir, tree))
-  const sites = meta.language === 'python' ? parsesInPython(tree, found) : found
+  const sites = meta.language === 'python' ? parsesInPython(tree, found, meta.python) : found
   const planted = sample(sites, count)
   const results = await plantAll(p, meta, tree, planted, { hunt: true, huntMs, log })
   const exposed = results.filter((r) => !r.caught && 'input' in r).map((r) => ({ ...brief(r), input: r.input, expected: r.expected, got: r.got }))

@@ -64,3 +64,20 @@ first difference: input #1714 "-0x4"
 Operator swaps alone were not enough: an earlier version planted only those, found 102 inputs, and the `Number()` commit still passed (the sign line's bug was shown by the input `-0`, which never touches hex). Deleting `ch = value[0];` is a bug that only a signed hex, octal or binary number shows, and the search found one.
 
 What stays: the 665 "probably change nothing" bugs, about half of them in code no input ran, are listed in `.mob/selftest.json` for a person to look over. Planting bugs tests the inputs against bugs of these kinds; a real bug of a different kind can still get through.
+
+## Faster self-test (second version)
+
+Each planted bug is now checked in one job: the recorded inputs that caught earlier bugs go first, and inputs found for earlier bugs are tried before a new search. Checks run on every core, each with an equal share of 60% of memory, because one planted bug in js-yaml takes memory without limit and took the machine down when four checks could each use 4 GB.
+
+Same start (the hand-written inputs), same 2,213 planted bugs, 4 cores:
+
+| | First version | Second version |
+|---|---|---|
+| Time | 20 min 48 s | 13 min 10 s |
+| Refused by the original inputs | 1,351 | 1,363 |
+| Shown by an input Mob found | 197 (175 inputs added) | 219 (102 inputs added) |
+| Refused after recording again | 1,548 | 1,582 |
+| Probably change nothing | 665 | 631 |
+
+The `Number()` commit is refused again, by the found input `-0x4`.
+

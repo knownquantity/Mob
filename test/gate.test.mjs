@@ -130,7 +130,7 @@ test('a Python project: the self-test plants bugs, a changed output is refused, 
   assert.equal(r.status, 0, r.stderr + r.stdout)
   assert.match(r.stdout, /recorded: +305 inputs \(0 of them throw/)
   const t = JSON.parse(fs.readFileSync(path.join(dir, '.mob/selftest.json'), 'utf8'))
-  assert.ok(t.planted >= 10 && t.caught >= t.planted / 2, JSON.stringify(t))
+  assert.ok(t.planted >= 5 && t.caught >= t.planted - 1, JSON.stringify(t))
   assert.deepEqual(t.neverRun, [])
   const a = path.join(tmp, 'py-a')
   git(tmp, 'clone', '-q', '-o', 'mob', path.join(dir, '.mob/gate.git'), a)

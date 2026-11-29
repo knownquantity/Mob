@@ -2,7 +2,7 @@
 # one runner per version of the code and sends it inputs, one JSON line each;
 # the runner answers each with {"out": <output string>, "ns": <time of the
 # call in nanoseconds>}. It exits when its input ends.
-#   python3 -I -B runner.py <tree> <entry.py> <function> [--coverage <file>]
+#   python3 -I -B runner.py <tree> <entry.py> <function> [--memory-mb N] [--coverage <file>]
 # The function is called with the input's items as arguments if the input is a
 # list, else with the input itself. A string result is the output as it is;
 # anything else is stored as JSON. An exception is an output too.
@@ -23,6 +23,14 @@ import time
 
 tree, entry, function = os.path.realpath(sys.argv[1]), sys.argv[2], sys.argv[3]
 coverage_file = sys.argv[sys.argv.index("--coverage") + 1] if "--coverage" in sys.argv else None
+memory_mb = int(sys.argv[sys.argv.index("--memory-mb") + 1]) if "--memory-mb" in sys.argv else 0
+if memory_mb:  # a planted bug can take memory without limit; it gets MemoryError instead
+    try:
+        import resource
+
+        resource.setrlimit(resource.RLIMIT_DATA, (memory_mb << 20, memory_mb << 20))
+    except (ImportError, ValueError, OSError):
+        pass
 sys.dont_write_bytecode = True
 sys.setrecursionlimit(10000)
 out = sys.stdout
