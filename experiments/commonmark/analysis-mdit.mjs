@@ -17,13 +17,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const SELF = fileURLToPath(import.meta.url)
 const ROOT = path.resolve(path.dirname(SELF), '../..')
-const WORK = path.join(ROOT, '.amp/in/orb-backup/pushmain')
+const WORK = process.env.PUSHMAIN_DIR ?? path.join(ROOT, 'experiments/.work/commonmark')
 const OTHERS = path.join(WORK, 'others')
 // Extra: markdown-it 14.3.3 (the last 14.x, npm) and 15.0.3 run from the tag's
 // TypeScript sources, as markdown-it's own benchmark runs it (simple URLs, like
 // its "current-commonmark"). Pick a subset with --only=a,b (the original is always timed).
-const OLD = path.join(ROOT, '.amp/in/orb-backup/mdit-old/v14.3.3')
-const SRC = path.join(ROOT, '.amp/in/orb-backup/mdit-repo/src')
+const OLD = path.join(WORK, 'mdit-old/v14.3.3')
+const SRC = path.join(WORK, 'mdit-repo/src')
 const ALL = ['commonmark-original', 'commonmark-deepseek-final', 'markdown-it-commonmark', 'markdown-it-commonmark-simple-urls', 'markdown-it-full', 'marked', 'markdown-it-14.3.3-commonmark', 'markdown-it-15.0.3-from-sources-simple-urls']
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',')
 const IMPLS = only ? ['commonmark-original', ...only] : ALL.slice(0, 6)

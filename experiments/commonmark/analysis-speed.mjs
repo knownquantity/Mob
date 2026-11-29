@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const SELF = fileURLToPath(import.meta.url)
 const ROOT = path.resolve(path.dirname(SELF), '../..')
-const WORK = path.join(ROOT, '.amp/in/orb-backup/pushmain')
+const WORK = process.env.PUSHMAIN_DIR ?? path.join(ROOT, 'experiments/.work/commonmark')
 const OTHERS = path.join(WORK, 'others')
 
 if (process.argv[2] !== '--child') {

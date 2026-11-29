@@ -80,7 +80,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=')[1] ?? d
   const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
   const name = arg('name', 'pushmain')
-  const dir = arg('dir', path.join(ROOT, '.amp/in/orb-backup/pushmain'))
+  const dir = arg('dir', process.env.PUSHMAIN_DIR ?? path.join(ROOT, 'experiments/.work/commonmark'))
   const result = JSON.parse(fs.readFileSync(path.join(ROOT, `results/${name}.json`), 'utf8'))
   // Without the run's work directory, rebuild the needed state from the results.
   const stateFile = path.join(dir, 'data/state.json')

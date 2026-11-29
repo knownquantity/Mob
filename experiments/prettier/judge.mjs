@@ -10,6 +10,7 @@ import { spawn } from 'node:child_process'
 import { DATA, HIDDEN, WORK } from './paths.mjs'
 
 export function judge(prettierDir, { workers = 8 } = {}) {
+  fs.mkdirSync(DATA, { recursive: true })
   const out = path.join(DATA, `judge-${path.basename(prettierDir)}-${Date.now()}.json`)
   const env = { ...process.env, JUDGE_PRETTIER_DIR: path.resolve(prettierDir) }
   delete env.NODE_ENV

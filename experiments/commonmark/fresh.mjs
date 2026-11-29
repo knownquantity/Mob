@@ -10,8 +10,8 @@ import { ROOT } from './paths.mjs'
 
 const model = process.argv.find((a) => a.startsWith('--model='))?.split('=')[1]
 if (!model || !/^[\w.-]+$/.test(model)) throw new Error('usage: node experiments/commonmark/fresh.mjs --model=<model id>')
-const FROM = path.join(ROOT, '.amp/in/orb-backup/pushmain')
-const DIR = process.argv.find((a) => a.startsWith('--dir='))?.split('=')[1] ?? path.join(ROOT, `.amp/in/orb-backup/pushmain-${model}`)
+const FROM = process.env.PUSHMAIN_FROM ?? path.join(ROOT, 'experiments/.work/commonmark')
+const DIR = process.argv.find((a) => a.startsWith('--dir='))?.split('=')[1] ?? path.join(ROOT, `experiments/.work/commonmark-${model}`)
 if (fs.existsSync(path.join(DIR, 'data/state.json'))) throw new Error(`${DIR} already has a run; delete it or pass --dir=`)
 fs.mkdirSync(path.join(DIR, 'data'), { recursive: true })
 const copy = (rel, to = rel) => fs.cpSync(path.join(FROM, rel), path.join(DIR, to), { recursive: true })

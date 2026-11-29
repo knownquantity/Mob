@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const ROOT = path.resolve(HERE, '../..')
-export const WORK = process.env.PUSHMAIN_DIR ?? path.join(ROOT, '.amp/in/orb-backup/pushmain')
+export const WORK = process.env.PUSHMAIN_DIR ?? path.join(ROOT, 'experiments/.work/commonmark')
 export const TARGET = path.join(WORK, 'target')
 export const ORIGINAL = path.join(WORK, 'original')
 export const HIDDEN = path.join(WORK, 'hidden/test')
@@ -22,10 +22,10 @@ export const STATE = path.join(DATA, 'state.json')
 export const EVENTS = path.join(DATA, 'events.jsonl')
 const WORKER = path.join(HERE, 'worker.mjs')
 
-// Cores: 8 on this orb. Timing gets 6-7 to itself; output checks and profiles
+// Cores: written for 8 (override with PUSHMAIN_BENCH_CORES / PUSHMAIN_CHECK_CORES). Timing gets 6-7 to itself; output checks and profiles
 // share 0-4; the orchestrator runs on 5.
-export const BENCH_CORES = '6,7'
-export const CHECK_CORES = '0-4'
+export const BENCH_CORES = process.env.PUSHMAIN_BENCH_CORES ?? '6,7'
+export const CHECK_CORES = process.env.PUSHMAIN_CHECK_CORES ?? '0-4'
 
 // Every job runs under Node's permission model: it may read only the libs it
 // was given, the corpus and recording, the dependencies, and this harness. The

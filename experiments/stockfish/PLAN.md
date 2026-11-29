@@ -10,7 +10,7 @@ Estimate: about **5–8 nights** for a 20-agent swarm. That is about 600–1,000
 
 ## 1. Size
 
-I built the source in its own new directory (`/tmp/sf-src-3594/sf`) from a shallow clone of the release tag, using `make -j4 build ARCH=x86-64-avx2`. `make` downloads the network from `tests.stockfishchess.org`. A second copy in its own directory was built with `ARCH=general-64` (scalar, no SIMD). Line counts come from [`.amp/in/orb-backup/sf_loc.sh`](../.amp/in/orb-backup/sf_loc.sh). "code" means lines that are not blank and not only comments.
+I built the source in its own new directory from a shallow clone of the release tag, using `make -j4 build ARCH=x86-64-avx2`. `make` downloads the network from `tests.stockfishchess.org`. A second copy in its own directory was built with `ARCH=general-64` (scalar, no SIMD). Line counts come from a small counting script from the planning session. "code" means lines that are not blank and not only comments.
 
 | Area | Files | Physical lines | Code lines | Port? |
 |---|---|---:|---:|---|
@@ -125,7 +125,7 @@ Shown to the owner as one percentage: "62% of checkpoints match the original".
 
 **NNUE in TypeScript.** Port the *scalar* code paths, not the SIMD ones. The measured AVX2 = scalar match shows they give the same integers, because the network was quantized so that int16 sums never saturate. Use `Int16Array` for the accumulators and `Int8Array`/`Int32Array` for the layers. Use `Math.imul` and `| 0` for 32-bit products and sums, and write C++ integer division as `Math.trunc` (toward zero, not floor). The only 64-bit maths in evaluation are `fwdOut * 9600 / 16384` and the material/optimism blend. Those values stay below 2^53, so plain JS numbers are exact. Loading the network means a LEB128 decoder and the same permutation the C++ applies after reading, which needs care. The checkpoint is Stage B, which gives exact integers to compare, so one mistake shows up right away. Optional later: WebAssembly SIMD *is not* the port. Keep the port hand-written TS.
 
-**64-bit bitboards.** I measured a typical inner loop (and/or/shift, pop lowest bit) 2 million times on Node 26 ([`.amp/in/orb-backup/bitboard-bench.mjs`](../.amp/in/orb-backup/bitboard-bench.mjs)). Both versions give the same checksum:
+**64-bit bitboards.** I measured a typical inner loop (and/or/shift, pop lowest bit) 2 million times on Node 26 (a scratch script from the planning session, not in this repo). Both versions give the same checksum:
 
 | Version | Time |
 |---|---:|
@@ -190,6 +190,6 @@ As far as these searches can tell, **no hand-written TS/JS port of modern NNUE S
 
 ## Evidence files
 
-- Build directories (untrusted source, outside the repo): `/tmp/sf-src-3594/sf` (AVX2) and `/tmp/sf-src-3594/sf-scalar` (general-64).
-- Judge prototype: [`experiments/stockfish/judge.mjs`](judge.mjs). Bench FEN list (GPL data, not committed): `.amp/in/orb-backup/bench-fens.txt`.
-- Line counter: `.amp/in/orb-backup/sf_loc.sh`. Bitboard benchmark: `.amp/in/orb-backup/bitboard-bench.mjs`.
+- Build directories (untrusted source, outside the repo, from the planning session): an AVX2 build and a general-64 build of the release tag.
+- Judge prototype: [`experiments/stockfish/judge.mjs`](judge.mjs). The bench FEN list is GPL data from Stockfish's `benchmark.cpp` and is not committed; extract it from the source when setting up the run.
+- The line counter and bitboard benchmark were scratch scripts from the planning session and are not in this repo.
