@@ -6,7 +6,7 @@ If a user asked you to set up Mob on their repo, follow the setup guide: https:/
 
 Install (Node 22.13+ and git; on Linux also bubblewrap; python3 for Python projects):
 
-    git clone https://github.com/knownquantity/Mob ~/Mob && npm install -g ~/Mob
+    npm install -g @mobcomputing/mob
 
 Swarm agents in a repo guarded by Mob land changes with `git push mob HEAD:main`; the Mob section of that repo's AGENTS.md has the rules.
 

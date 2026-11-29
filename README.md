@@ -48,17 +48,16 @@ Five minutes on a tiny example project, with you playing the swarm.
 **1. Install Mob.**
 
 ```sh
-git clone https://github.com/knownquantity/Mob ~/Mob
-npm install -g ~/Mob
+npm install -g @mobcomputing/mob
 mob --help
 ```
 
-`npm install -g` links to the clone instead of copying it, so keep `~/Mob` in place (`git -C ~/Mob pull` updates Mob). If `mob` is not found, npm put it in a folder that is not on your PATH: run `ln -s "$(npm prefix -g)/bin/mob" ~/.local/bin/mob` (if `~/.local/bin` is on your PATH), or use `node ~/Mob/bin/mob.mjs` wherever these steps say `mob`.
+Run the same command again to update Mob. If `mob` is not found, npm put it in a folder that is not on your PATH: run `ln -s "$(npm prefix -g)/bin/mob" ~/.local/bin/mob` (if `~/.local/bin` is on your PATH), or use `npx @mobcomputing/mob` wherever these steps say `mob`.
 
 **2. Turn on the gate for the example.**
 
 ```sh
-cp -r ~/Mob/examples/wordfreq /tmp/wordfreq && cd /tmp/wordfreq
+cp -r "$(npm root -g)/@mobcomputing/mob/examples/wordfreq" /tmp/wordfreq && cd /tmp/wordfreq
 git init -q -b main && git add -A && git commit -qm wordfreq
 mob init
 ```

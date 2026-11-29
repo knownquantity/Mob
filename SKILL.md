@@ -21,13 +21,13 @@ Today Mob runs JavaScript, TypeScript (through its JavaScript output) and Python
 Needs Node 22.13+ and git. On Linux it also needs bubblewrap (`sudo apt install bubblewrap`); macOS needs nothing extra. Python projects need `python3`.
 
 ```sh
-git clone https://github.com/knownquantity/Mob ~/Mob && npm install -g ~/Mob
+npm install -g @mobcomputing/mob
 mob --help
 ```
 
-`npm install -g <folder>` links to the clone instead of copying it, so keep `~/Mob` in place; `git -C ~/Mob pull` updates Mob. On Linux, install bubblewrap before `mob init`; init stops with the install command if it is missing.
+Run the same command again to update Mob. On Linux, install bubblewrap before `mob init`; init stops with the install command if it is missing.
 
-If `mob` is not found, npm installed it in a folder that is not on PATH. Run `ln -s "$(npm prefix -g)/bin/mob" ~/.local/bin/mob` if `~/.local/bin` is on PATH, or use `node ~/Mob/bin/mob.mjs` in place of `mob`.
+If `mob` is not found, npm installed it in a folder that is not on PATH. Run `ln -s "$(npm prefix -g)/bin/mob" ~/.local/bin/mob` if `~/.local/bin` is on PATH, or use `npx @mobcomputing/mob` in place of `mob`.
 
 ## 3. Write the contract
 

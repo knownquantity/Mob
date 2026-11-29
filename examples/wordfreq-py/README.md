@@ -3,7 +3,7 @@
 The `wordfreq` example in Python: `top_words` is deliberately slow, so a swarm has something to speed up.
 
 ```sh
-cp -r ~/Mob/examples/wordfreq-py /tmp/wordfreq-py && cd /tmp/wordfreq-py
+cp -r "$(npm root -g)/@mobcomputing/mob/examples/wordfreq-py" /tmp/wordfreq-py && cd /tmp/wordfreq-py
 git init -q -b main && git add -A && git commit -qm wordfreq-py
 mob init
 ```
