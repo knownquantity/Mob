@@ -10,7 +10,7 @@
 
 ## Fuck it, push to main
 
-Mob is a merge gate for agent swarms. Point 5, 50 or 500 agents at one repo and let them all push straight to main. No pull requests, code review or CI queue. Those are unnecessary pre-agentic coding frictions. Mob checks every push against a recording of what your code does today. It lands a push only if nothing your users depend on changed, and refuses the rest with the reason.
+Mob is a merge gate for agent swarms, built around an executable checker. Point a swarm at one repo, and let it push straight to main. No pull requests, code review or CI queue. Mob checks every push against a recording of what your code does today, and lands a push only if the recorded behavior stays unchanged. Mob removes friction for swarms without giving up correctness, and without a human checking every diff. BYOK/BYOA by design - Mob is not an orchestrator, planner or harness.
 
 ## Why this exists
 
