@@ -33,7 +33,7 @@ If `mob` is not found, npm installed it in a folder that is not on PATH. Run `ln
 
 In the repo, on `main`, with a clean worktree:
 
-1. Run `mob init`. The first run writes `mob.config.mjs` (a commented template) and stops.
+1. Run `mob init`. The first run writes two files and stops: `mob.config.mjs` (a commented template) and a Mob section in `AGENTS.md`.
 2. Fill it in:
    - `entry`: the module Mob loads from each version of the code, relative to the repo root.
    - `goal`: `'faster'` for speed-ups; `'same'` for refactors, cleanups, rewrites and dependency removal.
@@ -41,7 +41,7 @@ In the repo, on `main`, with a clean worktree:
    - `run(lib, input)`: returns the output for one input. `lib` is the loaded entry module. A thrown error is recorded as an output too.
    - Python: `language: 'python'`, `entry: 'pkg/module.py'`, `function: 'name'` and no `run()`. A list input is passed as the function's arguments. Set `python` to an absolute path for a virtualenv. Set `isolate: true` if the code keeps state between calls.
    - Optional: `protect` (more files agents may not change, such as tests and fixtures) and `docs` (more files that count as documentation).
-3. Commit `mob.config.mjs`, then run `mob init` again. It records the outputs, checks that the code repeats them, times one pass, and runs the self-test.
+3. Commit both files (`git add mob.config.mjs AGENTS.md && git commit -m "Mob contract"`), then run `mob init` again. It records the outputs, checks that the code repeats them, times one pass, turns on the gate, and runs the self-test.
 
 The inputs are the whole guarantee: a change that alters behavior only on inputs you did not record will land. Make them:
 
@@ -65,7 +65,7 @@ Report the numbers to the user in one line ("the inputs caught 84% of planted bu
 
 ## 5. Turn it on for agents
 
-`mob init` adds a Mob section to `AGENTS.md` and leaves it uncommitted. Commit it and land it through the gate: `git push mob HEAD:main`. Changes that touch only documentation land without a speed test, so this is quick. From now on, main changes only through the gate.
+If the second `mob init` says it added or changed the Mob section in `AGENTS.md` (it does when the repo already had a `mob.config.mjs` before the first run, or the goal is `'same'`), commit it and land it through the gate: `git add AGENTS.md && git commit -m "Add Mob section to AGENTS.md" && git push mob HEAD:main`. Changes that touch only documentation land without a speed test, so this is quick. From now on, main changes only through the gate.
 
 The gate lives in `.mob/`, which `mob init` hides from git through `.git/info/exclude` (it is never committed).
 

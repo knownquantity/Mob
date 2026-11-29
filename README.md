@@ -40,43 +40,94 @@ It is NOT for work where "correct" is a matter of taste, such as UI design or pr
 
 ## Try it
 
-Requires Node 22.13+ and git, and on Linux bubblewrap (`sudo apt install bubblewrap`). macOS needs nothing extra.
+Five minutes on a tiny example project, with you playing the swarm.
+
+**Requirements:** Node 22.13+ and git. On Linux, also bubblewrap (`sudo apt install bubblewrap`); macOS needs nothing extra. Python projects also need `python3`.
+
+**1. Install Mob.**
 
 ```sh
 git clone https://github.com/knownquantity/Mob ~/Mob
-npm install -g ~/Mob          # installs the `mob` command
+npm install -g ~/Mob
+mob --help
+```
+
+`npm install -g` links to the clone instead of copying it, so keep `~/Mob` in place (`git -C ~/Mob pull` updates Mob). If `mob` is not found, npm put it in a folder that is not on your PATH: run `ln -s "$(npm prefix -g)/bin/mob" ~/.local/bin/mob` (if `~/.local/bin` is on your PATH), or use `node ~/Mob/bin/mob.mjs` wherever these steps say `mob`.
+
+**2. Turn on the gate for the example.**
+
+```sh
 cp -r ~/Mob/examples/wordfreq /tmp/wordfreq && cd /tmp/wordfreq
 git init -q -b main && git add -A && git commit -qm wordfreq
 mob init
 ```
 
-`npm install -g ~/Mob` links to the clone, so keep `~/Mob` in place (`git -C ~/Mob pull` updates it). Without `npm install -g`, run `node ~/Mob/bin/mob.mjs` wherever these steps say `mob`. If `mob` is not found after installing, npm put it in a folder that is not on your PATH: `ln -s "$(npm prefix -g)/bin/mob" ~/.local/bin/mob` fixes that when `~/.local/bin` is on your PATH.
-
-Then, as an agent would:
+The example already has its contract (`mob.config.mjs`), so `mob init` records 305 outputs, runs the self-test, and turns on the gate. It also writes a Mob section into `AGENTS.md` for agents to read, and leaves it uncommitted. Land it through the gate, the same way every change will land from now on:
 
 ```sh
-git clone -q -o mob .mob/gate.git ../agent && cd ../agent
-# make topWords faster, commit, then:
+git add AGENTS.md && git commit -qm "Add Mob section to AGENTS.md"
 git push mob HEAD:main
 ```
 
-Landed changes live in the gate. In the original repo, `mob status` shows progress and `git pull mob main` brings them in.
+**3. Be an agent.** Each agent works in its own clone of the gate:
+
+```sh
+git clone -q -o mob /tmp/wordfreq/.mob/gate.git /tmp/agent && cd /tmp/agent
+```
+
+Make `topWords` in `index.js` faster (for example, count words with a `Map` instead of `indexOf`), then:
+
+```sh
+git commit -qam "topWords: count with a Map"
+git push mob HEAD:main
+```
+
+The push prints `LANDED` with the speed-up, or `REFUSED` with the reason and the first input whose output changed. Try changing what `topWords` returns to see a refusal.
+
+**4. Check progress.**
+
+```sh
+cd /tmp/wordfreq
+mob status          # speed vs the original, what landed, what was refused and why
+git pull mob main   # landed changes live in the gate; this brings them into the repo
+```
 
 ## Use it on your own project
 
-Using a coding agent? Have it read [`SKILL.md`](SKILL.md), the setup guide written for agents, and tell it your goal. In Amp: `amp skill add knownquantity/Mob`.
+**Using a coding agent?** Tell it to set up Mob and give it your goal. It follows [`SKILL.md`](SKILL.md), the step-by-step guide written for agents, which matches the steps below. In Amp, `amp skill add knownquantity/Mob` installs that guide as a skill. Any other agent can read `SKILL.md` or [mob.computer/llms.txt](https://mob.computer/llms.txt).
 
-1. Run `mob init`. It writes `mob.config.mjs` and a section in `AGENTS.md` telling agents how to land changes.
-2. Fill in `mob.config.mjs`: the module to load, the goal (`faster` or `same`), the inputs to record, and how to run one.
-3. Commit both files and run `mob init` again. Mob records the outputs and turns on the gate.
-   It also tests your inputs. It plants a small bug at every place in your code where one fits, one at a time, and checks whether the recorded outputs notice. For each bug they miss, it searches for an input that shows it. `mob init --fix` adds those inputs and records again. On js-yaml, starting from hand-written inputs that had let a real bug through, it found 175 missing inputs on its own, and the same bug is now refused ([details](results/js-yaml-trial.md)).
-4. Point your swarm at it. `mob status` shows what landed and why the rest was refused. `mob check HEAD` tries a commit without landing it.
+**Doing it yourself?** Mob works on JavaScript, TypeScript and Python code whose output is the same every time for the same input. Same requirements as above. In your repo, on `main`, with your work committed:
 
-Agents cannot change `mob.config.mjs` or `.mob/`; the gate refuses those commits.
+1. **Run `mob init`.** The first run writes two files and stops: `mob.config.mjs`, the contract, and a Mob section in `AGENTS.md`.
+2. **Fill in `mob.config.mjs`.** The file explains each field:
+   - `entry`: the module Mob loads.
+   - `goal`: `'faster'` for speed-ups, or `'same'` for rewrites, refactors and cleanups.
+   - `inputs()`: the inputs to record. These are the whole guarantee: a change that breaks only inputs you didn't record will land. Cover every option, edge cases, errors and large inputs; several thousand is normal.
+   - `run(lib, input)`: how to get the output for one input.
+   - Python: `language: 'python'`, `entry: 'pkg/module.py'`, `function: 'name'` and no `run()` (see [`examples/wordfreq-py`](examples/wordfreq-py)).
+   - Code that must be compiled first, such as a Rust extension: a `build` command (see [`experiments/chardet`](experiments/chardet)).
+3. **Commit both files:** `git add mob.config.mjs AGENTS.md && git commit -m "Mob contract"`.
+4. **Run `mob init` again.** It records every output, checks that the code repeats them, and turns on the gate.
+5. **Read the self-test.** `mob init` then plants small bugs in your code, one at a time, and reports how many the recorded outputs caught. This tells you how far to trust the gate.
+   - **Good result:** most planted bugs refused, and no line saying Mob found inputs that show a bug.
+   - **If Mob found inputs that show a bug,** run `mob init --force --fix`. It adds those inputs, commits them, and records again. On js-yaml this found 175 missing inputs, and a real bug that had slipped through is now refused ([details](results/js-yaml-trial.md)).
+   - **"Never run" functions** are ones no input reaches, so the swarm could break them unnoticed. Add inputs that reach them, commit, and run `mob init --force`.
+6. **If `mob init` says it changed `AGENTS.md`,** commit it and land it: `git push mob HEAD:main`. From now on, main changes only through the gate.
+7. **Start your swarm.** Mob doesn't run agents; use whatever you already use. Give each agent its own clone, `git clone -o mob <your repo>/.mob/gate.git <folder>`, and the same brief:
 
-Agent code runs in an operating-system sandbox: no network, no writes outside the check's own files, no view of your home folder, and none of your environment variables, so API keys in your shell never reach it. Linux uses bubblewrap; macOS uses its built-in `sandbox-exec`.
+   ```text
+   Goal: <make X faster | rewrite X in Y | remove dependency Z>, without changing any output.
+   Work in <folder>. Land each improvement with `git push mob HEAD:main`; read the Mob section of AGENTS.md first.
+   A refused push prints why. Fix it or try another idea; never work around the gate.
+   If refused as stale, run `git pull --rebase mob main` and push again.
+   Keep pushing small improvements until you run out of ideas.
+   ```
 
-Today Mob handles JavaScript, TypeScript and Python code with deterministic output. For Python, set `language: 'python'` and name the function to call (see [`examples/wordfreq-py`](examples/wordfreq-py)). Code that must be compiled first, such as a Rust extension module, names a `build` command in `mob.config.mjs`: Mob runs it in the sandbox for each push before checking outputs, and refuses a push that does not build ([`experiments/chardet`](experiments/chardet) uses it).
+8. **Watch it.** In your repo, `mob status` shows the speed, what landed and why the rest was refused. `git pull mob main` brings landed changes into your repo, or run init with `--forward=origin` to push each landed change on to your usual remote automatically.
+
+**Rules agents can't break:** they cannot change `mob.config.mjs` or `.mob/` (the gate refuses those commits), and their code runs in an operating-system sandbox with no network, no writes outside the check's own files, no view of your home folder, and none of your environment variables, so API keys in your shell never reach it. Linux uses bubblewrap; macOS uses its built-in `sandbox-exec`.
+
+`mob init --force` clears the gate and its history, so don't run it while a swarm is pushing.
 
 ## Results
 

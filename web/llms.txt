@@ -4,7 +4,7 @@
 
 If a user asked you to set up Mob on their repo, follow the setup guide: https://raw.githubusercontent.com/knownquantity/Mob/main/SKILL.md
 
-Install (Node 22.13+ and git; on Linux also bubblewrap):
+Install (Node 22.13+ and git; on Linux also bubblewrap; python3 for Python projects):
 
     git clone https://github.com/knownquantity/Mob ~/Mob && npm install -g ~/Mob
 
