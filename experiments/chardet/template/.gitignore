@@ -1,0 +1,5 @@
+rust/target/
+.cargo-home/
+chardet/_rs.abi3.so
+__pycache__/
+.mob-built

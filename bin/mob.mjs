@@ -11,7 +11,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { appendLog, exportTree, git, judge, mobPaths, readLog, readMeta, runJob, withLock } from '../src/gate.mjs'
+import { appendLog, buildTree, exportTree, git, judge, mobPaths, readLog, readMeta, runJob, withLock } from '../src/gate.mjs'
 import { neverRun, plantAll, selfTest } from '../src/selftest.mjs'
 import { sandboxProblem } from '../src/sandbox.mjs'
 
@@ -86,12 +86,13 @@ Next:
   const goal = config.goal ?? 'faster'
   if (!['faster', 'same'].includes(goal)) fail(`goal must be 'faster' or 'same', not ${JSON.stringify(goal)}`)
   if (config.sandbox !== false) { const problem = sandboxProblem(); if (problem) fail(problem) }
+  if (config.build && !config.build.command) fail('build needs a command, such as build: { command: [\'sh\', \'build.sh\'] }')
   const own = await config.inputs()
   if (!Array.isArray(own) || own.length === 0) fail('inputs() must return a non-empty array')
   let extra = fs.existsSync(extraFile) ? JSON.parse(fs.readFileSync(extraFile, 'utf8')) : []
   let head = sh('rev-parse', 'HEAD')
   const meta = {
-    root, branch, goal, language, python: config.python ?? null, sandbox: config.sandbox !== false, original: head, inputs: 0, protect: config.protect ?? [], docs: config.docs ?? [],
+    root, branch, goal, language, python: config.python ?? null, sandbox: config.sandbox !== false, original: head, inputs: 0, protect: config.protect ?? [], docs: config.docs ?? [], build: config.build ?? null,
     samples: Number(flag('samples', 11)), minMs: Number(flag('min-ms', 100)), alpha: 0.05, minSpeedup: Number(flag('min-speedup', 1)),
     benchCores: process.env.MOB_BENCH_CORES ?? null, forward: flag('forward', null), createdAt: new Date().toISOString()
   }
@@ -107,6 +108,11 @@ Next:
     fs.writeFileSync(p.meta, JSON.stringify(meta, null, 2) + '\n')
     say(`Recording ${inputs.length} outputs from ${head.slice(0, 7)}…`)
     const tree = exportTree(p, sh('rev-parse', '--absolute-git-dir'), head, root)
+    if (meta.build) {
+      say('Building…')
+      const built = await buildTree(meta, tree)
+      if (!built.ok) fail(`the unchanged code does not build, so there is nothing to record: ${built.detail}`)
+    }
     fs.rmSync(coverage, { recursive: true, force: true })
     fs.mkdirSync(coverage)
     const recorded = await runJob(p, meta, { mode: 'record', lib: tree, out: p.expected, coverage })

@@ -157,6 +157,35 @@ test('a Python project: the self-test plants bugs, a changed output is refused, 
   assert.match(landed.out, /LANDED: [\d.]+× faster/)
 })
 
+test('a project with a build step: each push is built first, and one that does not build is refused', () => {
+  const dir = path.join(tmp, 'built')
+  fs.cpSync(path.join(ROOT, 'examples/wordfreq-py'), dir, { recursive: true })
+  // The "compiler": wordfreq.py is made from wordfreq_src.py, refusing a syntax error.
+  fs.renameSync(path.join(dir, 'wordfreq.py'), path.join(dir, 'wordfreq_src.py'))
+  fs.writeFileSync(path.join(dir, 'build.sh'), `"$MOB_PYTHON" -I -c "import ast; s = open('wordfreq_src.py').read(); ast.parse(s); open('wordfreq.py', 'w').write(s)"\n`)
+  fs.writeFileSync(path.join(dir, '.gitignore'), 'wordfreq.py\n')
+  edit(path.join(dir, 'mob.config.mjs'), "goal: 'faster',", "goal: 'same',\n  build: { command: ['sh', 'build.sh'] },\n  protect: ['build.sh'],")
+  git(dir, 'init', '-q', '-b', 'main'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'wordfreq-py, built')
+  const r = run(dir, process.execPath, [MOB, 'init', '--bugs=0'])
+  assert.equal(r.status, 0, r.stderr + r.stdout)
+  assert.match(r.stdout, /recorded: +305 inputs \(0 of them throw/)
+  const a = path.join(tmp, 'built-a')
+  git(tmp, 'clone', '-q', '-o', 'mob', path.join(dir, '.mob/gate.git'), a)
+  edit(path.join(a, 'wordfreq_src.py'), 'pairs = list(zip(seen, counts))', 'pairs = list(zip(seen, counts)')
+  // A committed marker must not skip the build.
+  fs.writeFileSync(path.join(a, '.mob-built'), '')
+  git(a, 'add', '.mob-built')
+  git(a, 'commit', '-qam', 'typo')
+  const broken = push(a)
+  assert.match(broken.out, /REFUSED \(build-failed\)/)
+  assert.match(broken.out, /SyntaxError/)
+  edit(path.join(a, 'wordfreq_src.py'), 'pairs = list(zip(seen, counts)', 'pairs = [*zip(seen, counts)]')
+  git(a, 'commit', '-qam', 'fix the typo')
+  const landed = push(a)
+  assert.equal(landed.ok, true, landed.out)
+  assert.match(landed.out, /LANDED: all 305 recorded outputs identical/)
+})
+
 test('outputs that mention the code\'s own folder do not count as a difference', () => {
   const dir = path.join(tmp, 'paths')
   fs.mkdirSync(dir)

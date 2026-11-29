@@ -1,0 +1,20 @@
+[package]
+name = "chardet-rs"
+version = "0.1.0"
+edition = "2024"
+description = "chardet 7.7.0, ported to Rust, with a Python module that replaces the original package"
+publish = false
+
+[lib]
+# The Python extension module chardet/_rs.abi3.so (build.sh copies it there).
+name = "_rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+# The only dependency, vendored: the gate builds offline.
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py310"] }
+
+[profile.release]
+opt-level = 3
+debug = false
+incremental = true

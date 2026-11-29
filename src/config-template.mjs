@@ -34,6 +34,14 @@ export default {
   // as tests or fixtures.
   protect: [],
 
+  // Optional, for code that must be compiled first (for example a Rust
+  // extension module): a command run in each version's folder, inside the
+  // sandbox, before its outputs are read. A version that does not build is
+  // refused with the build's last lines. `reads` are the toolchain folders
+  // it may read, `env` its environment, `cache` folders copied from main's
+  // built folder first so builds are incremental.
+  // build: { command: ['sh', 'build.sh'], reads: [], env: {}, cache: [], timeoutMs: 900000 },
+
   // Agent code runs in an operating-system sandbox: no network, no writes, no
   // view of your home folder, and no API keys from your environment. It needs
   // bubblewrap on Linux (built in on macOS). sandbox: false turns it off; do

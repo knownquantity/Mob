@@ -94,7 +94,7 @@ Agents cannot change `mob.config.mjs` or `.mob/`; the gate refuses those commits
 
 Agent code runs in an operating-system sandbox: no network, no writes outside the check's own files, no view of your home folder, and none of your environment variables, so API keys in your shell never reach it. Linux uses bubblewrap; macOS uses its built-in `sandbox-exec`.
 
-Today Mob handles JavaScript, TypeScript and Python code with deterministic output. For Python, set `language: 'python'` and name the function to call (see [`examples/wordfreq-py`](examples/wordfreq-py)).
+Today Mob handles JavaScript, TypeScript and Python code with deterministic output. For Python, set `language: 'python'` and name the function to call (see [`examples/wordfreq-py`](examples/wordfreq-py)). Code that must be compiled first, such as a Rust extension module, names a `build` command in `mob.config.mjs`: Mob runs it in the sandbox for each push before checking outputs, and refuses a push that does not build ([`experiments/chardet`](experiments/chardet) uses it).
 
 ## Layout
 
@@ -119,6 +119,7 @@ Mob/
 │   ├── commonmark/             # The 20-agent commonmark.js run
 │   ├── prettier/               # Prettier speed-up harness (next run)
 │   ├── stockfish/              # Plan for a Stockfish-to-TypeScript port
+│   ├── chardet/                # chardet (Python) to Rust port: setup and judge
 │   └── provider.mjs            # Calls the model API for experiment swarms
 ├── results/
 │   ├── pushmain.json           # Full commonmark.js report
@@ -126,6 +127,7 @@ Mob/
 │   ├── pushmain-analysis.md    # What the official tests would have missed
 │   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
 │   ├── pdfminer-trial.md       # Mob on pdfminer.six, the first Python library
+│   ├── chardet-selftest.md     # How good the chardet port's inputs are
 │   └── commonmark-selftest.md  # How good the commonmark.js run's inputs were
 ├── SKILL.md                    # Setup guide for coding agents
 └── web/

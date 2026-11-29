@@ -50,11 +50,52 @@ export function exportTree(p, gitDir, sha, repoRoot) {
   delete env.GIT_DIR
   const tar = execFileSync('git', ['--git-dir', gitDir, 'archive', '--format=tar', sha], { maxBuffer: 1 << 30, env })
   execFileSync('tar', ['-x', '-C', dest], { input: tar })
+  // Only buildTree may say a tree is built; a committed marker would skip the build.
+  fs.rmSync(path.join(dest, '.mob-built'), { force: true })
   const modules = path.join(repoRoot, 'node_modules')
   // Linked to the real folder: node_modules is often itself a link (pnpm, monorepos).
   if (fs.existsSync(modules) && !fs.existsSync(path.join(dest, 'node_modules'))) fs.symlinkSync(fs.realpathSync(modules), path.join(dest, 'node_modules'))
   fs.writeFileSync(path.join(dest, '.mob-complete'), '')
   return dest
+}
+
+// Compiles one tree with the config's `build` command, once, before any of its
+// outputs are read. It runs in the tree's folder inside the OS sandbox: no
+// network, writes only inside the tree (and an empty /tmp), reads only the
+// tree, the paths in build.reads and the Python Mob runs. Folders named in
+// build.cache are copied from `from` (main's built tree) first, so a build
+// can reuse main's compiled dependencies. A command that fails or runs past
+// build.timeoutMs gives { ok: false, reason: 'build-failed' }.
+export function buildTree(meta, tree, from = null) {
+  const b = meta.build
+  const marker = path.join(tree, '.mob-built')
+  if (!b || fs.existsSync(marker)) return Promise.resolve({ ok: true })
+  if (from) {
+    for (const rel of b.cache ?? []) {
+      const src = path.join(from, rel)
+      const dest = path.join(tree, rel)
+      if (fs.existsSync(src) && !fs.existsSync(dest)) fs.cpSync(src, dest, { recursive: true, verbatimSymlinks: true, preserveTimestamps: true })
+    }
+  }
+  const python = meta.language === 'python' ? meta.python ?? process.env.MOB_PYTHON ?? 'python3' : null
+  const env = sandboxEnv({ ...(python && { MOB_PYTHON: pythonPaths(python).exe }), ...b.env })
+  const argv = Array.isArray(b.command) ? b.command : ['sh', '-c', b.command]
+  const [cmd, args] = meta.sandbox === false ? [argv[0], argv.slice(1)] : sandboxed(argv, { reads: [tree, ...(b.reads ?? [])], writes: [tree], python })
+  const timeoutMs = b.timeoutMs ?? 900000
+  return new Promise((resolve) => {
+    const child = spawn(cmd, args, { cwd: tree, stdio: ['ignore', 'pipe', 'pipe'], env })
+    let out = ''
+    const keep = (chunk) => { out = (out + chunk).slice(-20000) }
+    child.stdout.on('data', keep)
+    child.stderr.on('data', keep)
+    const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs)
+    child.on('close', (code, signal) => {
+      clearTimeout(timer)
+      if (code === 0) { fs.writeFileSync(marker, ''); return resolve({ ok: true }) }
+      const tail = out.trim().split('\n').slice(-15).join('\n').replaceAll(tree, '<tree>')
+      resolve({ ok: false, reason: 'build-failed', detail: signal === 'SIGKILL' ? `the build ran past ${timeoutMs / 1000}s` : `the build exited ${code}:\n${tail}` })
+    })
+  })
 }
 
 // Runs one worker job: read access only to the trees it names, the recording,
@@ -122,6 +163,11 @@ export async function judge(p, { gitDir, baseSha, newSha, log = () => {} }) {
 
   const base = exportTree(p, gitDir, baseSha, meta.root)
   const cand = exportTree(p, gitDir, newSha, meta.root)
+  if (meta.build) {
+    log('building…')
+    const built = (await buildTree(meta, base)).ok ? await buildTree(meta, cand, base) : { ok: false, reason: 'build-failed', detail: 'main itself no longer builds on this machine' }
+    if (!built.ok) return { landed: false, reason: built.reason, detail: built.detail }
+  }
   log('checking recorded outputs…')
   const checked = await runJob(p, meta, { mode: 'check', lib: cand })
   if (!checked.ok) return { landed: false, reason: checked.reason, detail: checked.detail, first: checked.first }
