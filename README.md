@@ -128,4 +128,4 @@ The earlier language-based version of Mob lives at [knownquantity/Mob-Lang](http
 
 ## License
 
-MIT
+Mob is MIT-licensed.
