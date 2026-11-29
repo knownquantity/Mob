@@ -7,6 +7,11 @@ export default {
   // The module Mob loads from each version of the code, relative to the repo root.
   entry: 'index.js',
 
+  // For a Python project: language: 'python', entry: 'package/module.py',
+  // function: 'name' (the function each input is passed to; a list input is
+  // passed as its arguments), and no run(). Mob runs python3, or MOB_PYTHON
+  // (for example a virtualenv's python) if set.
+
   // 'faster': identical outputs and measurably faster than main.
   // 'same':   identical outputs only (refactors, cleanups, removing dependencies).
   goal: 'faster',

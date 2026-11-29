@@ -68,7 +68,9 @@ Next:
   // inputs the self-test found (`mob init --fix`).
   fs.copyFileSync(configFile, p.config)
   const config = (await import(pathToFileURL(configFile).href)).default
-  for (const key of ['entry', 'inputs', 'run']) if (!config[key]) fail(`mob.config.mjs is missing "${key}"`)
+  const language = config.language ?? 'javascript'
+  if (!['javascript', 'python'].includes(language)) fail(`language must be 'javascript' or 'python', not ${JSON.stringify(language)}`)
+  for (const key of ['entry', 'inputs', language === 'python' ? 'function' : 'run']) if (!config[key]) fail(`mob.config.mjs is missing "${key}"`)
   const goal = config.goal ?? 'faster'
   if (!['faster', 'same'].includes(goal)) fail(`goal must be 'faster' or 'same', not ${JSON.stringify(goal)}`)
   const own = await config.inputs()
@@ -76,7 +78,7 @@ Next:
   let extra = fs.existsSync(extraFile) ? JSON.parse(fs.readFileSync(extraFile, 'utf8')) : []
   let head = sh('rev-parse', 'HEAD')
   const meta = {
-    root, branch, goal, original: head, inputs: 0, protect: config.protect ?? [], docs: config.docs ?? [],
+    root, branch, goal, language, original: head, inputs: 0, protect: config.protect ?? [], docs: config.docs ?? [],
     samples: Number(flag('samples', 11)), minMs: Number(flag('min-ms', 100)), alpha: 0.05, minSpeedup: Number(flag('min-speedup', 1)),
     benchCores: process.env.MOB_BENCH_CORES ?? null, forward: flag('forward', null), createdAt: new Date().toISOString()
   }

@@ -2,3 +2,4 @@ node_modules/
 .mob/
 .amp/
 experiments/.work/
+__pycache__/

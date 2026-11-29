@@ -89,7 +89,7 @@ git push mob HEAD:main
 
 Agents cannot change `mob.config.mjs` or `.mob/`; the gate refuses those commits.
 
-Today Mob handles JavaScript and TypeScript modules with deterministic output.
+Today Mob handles JavaScript, TypeScript and Python code with deterministic output. For Python, set `language: 'python'` and name the function to call (see [`examples/wordfreq-py`](examples/wordfreq-py)).
 
 ## Layout
 
@@ -100,13 +100,15 @@ Mob/
 ├── src/
 │   ├── gate.mjs                # Decides whether one push lands
 │   ├── worker.mjs              # Runs untrusted agent code in a locked-down process
+│   ├── runner.py               # Runs Python code for the gate
 │   ├── selftest.mjs            # Plants bugs to test your recorded inputs
 │   ├── config-template.mjs     # Starting mob.config.mjs written by `mob init`
 │   └── agents-section.md       # Instructions `mob init` adds to AGENTS.md
 ├── test/
 │   └── gate.test.mjs           # End-to-end tests of init and the gate
 ├── examples/
-│   └── wordfreq/               # A small project to try Mob on
+│   ├── wordfreq/               # A small project to try Mob on
+│   └── wordfreq-py/            # The same, in Python
 ├── experiments/
 │   ├── commonmark/             # The 20-agent commonmark.js run
 │   ├── prettier/               # Prettier speed-up harness (next run)

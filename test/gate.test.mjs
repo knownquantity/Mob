@@ -121,3 +121,38 @@ test('init self-test finds the input a weak contract misses, and --fix adds it',
   git(w, 'commit', '-qam', 'off by one')
   assert.match(push(w).out, /REFUSED \(changed-output\)/)
 })
+
+test('a Python project: the self-test plants bugs, a changed output is refused, a real speed-up lands', () => {
+  const dir = path.join(tmp, 'py')
+  fs.cpSync(path.join(ROOT, 'examples/wordfreq-py'), dir, { recursive: true })
+  git(dir, 'init', '-q', '-b', 'main'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'wordfreq-py')
+  const r = run(dir, process.execPath, [MOB, 'init', '--hunt-ms=300'])
+  assert.equal(r.status, 0, r.stderr + r.stdout)
+  assert.match(r.stdout, /recorded: +305 inputs \(0 of them throw/)
+  const t = JSON.parse(fs.readFileSync(path.join(dir, '.mob/selftest.json'), 'utf8'))
+  assert.ok(t.planted >= 10 && t.caught >= t.planted / 2, JSON.stringify(t))
+  assert.deepEqual(t.neverRun, [])
+  const a = path.join(tmp, 'py-a')
+  git(tmp, 'clone', '-q', '-o', 'mob', path.join(dir, '.mob/gate.git'), a)
+  edit(path.join(a, 'wordfreq.py'), 'key=lambda p: (-p[1], p[0])', 'key=lambda p: -p[1]')
+  git(a, 'commit', '-qam', 'drop tie-break')
+  assert.match(push(a).out, /REFUSED \(changed-output\)/)
+  const b = path.join(tmp, 'py-b')
+  git(tmp, 'clone', '-q', '-o', 'mob', path.join(dir, '.mob/gate.git'), b)
+  edit(path.join(b, 'wordfreq.py'), `    seen = []
+    counts = []
+    for word in words:
+        if word in seen:
+            counts[seen.index(word)] += 1
+        else:
+            seen.append(word)
+            counts.append(1)
+    pairs = list(zip(seen, counts))`, `    counts = {}
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+    pairs = list(counts.items())`)
+  git(b, 'commit', '-qam', 'count with a dict')
+  const landed = push(b)
+  assert.equal(landed.ok, true, landed.out)
+  assert.match(landed.out, /LANDED: [\d.]+× faster/)
+})

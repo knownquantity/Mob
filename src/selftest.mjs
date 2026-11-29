@@ -7,23 +7,30 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { runJob } from './gate.mjs'
 
 const SWAPS = [[' === ', ' !== '], [' !== ', ' === '], [' == ', ' != '], [' != ', ' == '], [' < ', ' <= '], [' > ', ' >= '], [' <= ', ' < '], [' >= ', ' > '],
   [' && ', ' || '], [' || ', ' && '], [' + ', ' - '], [' - ', ' + '], ['true', 'false'], ['false', 'true']]
 
-// Coverage files from the recording run, reduced to the tree's own source
-// files: for each, the V8 ranges and their counts.
+const PY_SWAPS = [[' == ', ' != '], [' != ', ' == '], [' < ', ' <= '], [' > ', ' >= '], [' <= ', ' < '], [' >= ', ' > '],
+  [' and ', ' or '], [' or ', ' and '], [' + ', ' - '], [' - ', ' + '], [' is not ', ' is '], [' not in ', ' in '], ['True', 'False'], ['False', 'True']]
+const PY_KEYWORDS = /^(return|raise|def|class|import|from|if|elif|else|for|while|with|try|except|finally|pass|break|continue|global|nonlocal|yield|async|await|match|case|lambda)\b|^@/
+
+// Coverage from the recording run, reduced to the tree's own source files.
+// JavaScript: V8 ranges and their counts. Python: the lines that ran (from
+// runner.py) and each function with whether it ran.
 function readCoverage(dir, tree) {
   const files = new Map()
   for (const name of fs.readdirSync(dir)) {
-    for (const script of JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')).result) {
+    const data = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'))
+    for (const [rel, f] of Object.entries(data.files ?? {})) files.set(rel, { python: true, lines: new Set(f.lines), code: new Set(f.code), functions: f.functions })
+    for (const script of data.result ?? []) {
       if (!script.url.startsWith('file://')) continue
-      const file = fileURLToPath(script.url)
-      const rel = path.relative(tree, file)
+      const rel = path.relative(tree, fileURLToPath(script.url))
       if (rel.startsWith('..') || rel.split(path.sep).includes('node_modules') || !/\.[cm]?js$/.test(rel)) continue
-      files.set(rel, script.functions)
+      files.set(rel, { functions: script.functions })
     }
   }
   return files
@@ -38,6 +45,8 @@ function countAt(functions, offset) {
   return best ? best.count : 0
 }
 
+const ranAt = (cov, offset, line) => (cov.python ? cov.lines.has(line) : countAt(cov.functions, offset) > 0)
+
 const lineOf = (source, offset) => source.slice(0, offset).split('\n').length
 
 function insideString(line, col) {
@@ -49,24 +58,41 @@ function insideString(line, col) {
   return quote !== null
 }
 
+// Where a Python line's comment starts (a # outside quotes), or its length.
+function commentAt(line) {
+  for (let col = line.indexOf('#'); col !== -1; col = line.indexOf('#', col + 1)) if (!insideString(line, col)) return col
+  return line.length
+}
+
+const balanced = (text) => { let depth = 0; for (const ch of text) { depth += '([{'.includes(ch) ? 1 : ')]}'.includes(ch) ? -1 : 0; if (depth < 0) return false } return depth === 0 }
+
 // Every place a swap could go, each marked with whether the inputs ran it.
 function findSites(tree, coverage) {
   const sites = []
-  for (const [file, functions] of coverage) {
+  for (const [file, cov] of coverage) {
     const source = fs.readFileSync(path.join(tree, file), 'utf8')
     let offset = 0
     source.split('\n').forEach((text, i) => {
-      if (!/^\s*(\/\/|\*|\/\*)/.test(text)) {
-        // Delete one simple statement: a whole line ending in ';' with no braces.
+      const line = i + 1
+      const end = cov.python ? commentAt(text) : text.length
+      const code = text.slice(0, end)
+      const add = (col, from, to) => sites.push({ file, line, col, from, to, code: text.trim().slice(0, 100), reached: ranAt(cov, offset + col, line) })
+      // Python: only lines that hold code (not text inside a multi-line string).
+      if (cov.python ? code.trim() !== '' && cov.code.has(line) : !/^\s*(\/\/|\*|\/\*)/.test(text)) {
         const col = text.search(/\S/)
-        if (col !== -1 && /;\s*$/.test(text) && !/[{}]/.test(text) && !/^\s*(var|let|const|return|throw|break|continue)\b/.test(text)) {
-          sites.push({ file, line: i + 1, col, from: text.slice(col), to: '', code: text.trim().slice(0, 100), reached: countAt(functions, offset + col) > 0 })
+        const body = code.trim()
+        if (cov.python) {
+          // Replace one simple statement with `pass`.
+          if (!PY_KEYWORDS.test(body) && !/[:,\\([{]$/.test(body) && balanced(body) && !/^["']/.test(body)) add(col, code.slice(col).trimEnd(), 'pass')
+        } else if (/;\s*$/.test(text) && !/[{}]/.test(text) && !/^\s*(var|let|const|return|throw|break|continue)\b/.test(text)) {
+          // Delete one simple statement: a whole line ending in ';' with no braces.
+          add(col, text.slice(col), '')
         }
-        for (const [from, to] of SWAPS) {
-          for (let col = text.indexOf(from); col !== -1; col = text.indexOf(from, col + 1)) {
-            if (insideString(text, col)) continue
-            if (/^\w/.test(from) && (/\w/.test(text[col - 1] ?? '') || /\w/.test(text[col + from.length] ?? ''))) continue
-            sites.push({ file, line: i + 1, col, from, to, code: text.trim().slice(0, 100), reached: countAt(functions, offset + col) > 0 })
+        for (const [from, to] of cov.python ? PY_SWAPS : SWAPS) {
+          for (let c = code.indexOf(from); c !== -1; c = code.indexOf(from, c + 1)) {
+            if (insideString(text, c)) continue
+            if (/^\w/.test(from) && (/\w/.test(text[c - 1] ?? '') || /\w/.test(text[c + from.length] ?? ''))) continue
+            add(c, from, to)
           }
         }
       }
@@ -76,12 +102,41 @@ function findSites(tree, coverage) {
   return sites
 }
 
+// Python sites whose bug still parses: a syntax error would only show that
+// the file no longer loads. The tree's files are read as text, never run.
+const PY_PARSES = `import ast, json, sys
+tree, sites, cache, ok = sys.argv[1], json.load(sys.stdin), {}, []
+for s in sites:
+    if s['file'] not in cache:
+        cache[s['file']] = open(tree + '/' + s['file'], encoding='utf-8').read().split('\\n')
+    lines = list(cache[s['file']])
+    t = lines[s['line'] - 1]
+    lines[s['line'] - 1] = t[:s['col']] + s['to'] + t[s['col'] + len(s['from']):]
+    try:
+        ast.parse('\\n'.join(lines)); ok.append(True)
+    except SyntaxError:
+        ok.append(False)
+print(json.dumps(ok))`
+
+function parsesInPython(tree, sites) {
+  if (!sites.length) return sites
+  const r = spawnSync(process.env.MOB_PYTHON ?? 'python3', ['-I', '-c', PY_PARSES, tree], { input: JSON.stringify(sites), encoding: 'utf8', maxBuffer: 1 << 28 })
+  if (r.status !== 0) throw new Error(`python3 could not check the planted bugs: ${r.stderr.slice(-300)}`)
+  const ok = JSON.parse(r.stdout)
+  return sites.filter((_, i) => ok[i])
+}
+
 // Named functions the inputs never called, outermost only.
 export function neverRun(tree, coverageDir) {
   const out = []
-  for (const [file, functions] of readCoverage(coverageDir, tree)) {
+  for (const [file, cov] of readCoverage(coverageDir, tree)) {
+    if (cov.python) {
+      const zero = cov.functions.filter((f) => !f.run)
+      for (const f of zero) if (!zero.some((o) => o !== f && o.line <= f.line && f.end <= o.end)) out.push({ file, line: f.line, name: f.name })
+      continue
+    }
     const source = fs.readFileSync(path.join(tree, file), 'utf8')
-    const zero = functions.filter((fn) => fn.ranges[0].count === 0).map((fn) => ({ name: fn.functionName, start: fn.ranges[0].startOffset, end: fn.ranges[0].endOffset }))
+    const zero = cov.functions.filter((fn) => fn.ranges[0].count === 0).map((fn) => ({ name: fn.functionName, start: fn.ranges[0].startOffset, end: fn.ranges[0].endOffset }))
     for (const fn of zero) {
       if (!fn.name || zero.some((o) => o !== fn && o.start <= fn.start && fn.end <= o.end)) continue
       out.push({ file, line: lineOf(source, fn.start), name: fn.name })
@@ -136,6 +191,10 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
   const words = new Map()
   const results = new Array(sites.length)
   const every = Math.max(10, Math.ceil(sites.length / 10))
+  // Shared across slots: how often each recorded input caught a bug (tried
+  // first next time), and the inputs found so far (tried before a new search).
+  const hits = new Map()
+  const pool = []
   let next = 0
   let done = 0
   const slot = async (k) => {
@@ -148,22 +207,29 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
       const source = fs.readFileSync(file, 'utf8')
       if (!words.has(site.file)) words.set(site.file, literals(source))
       fs.writeFileSync(file, plant(source, site))
-      let result = null
-      // Code no input ran cannot change a recorded output; go straight to the search.
-      if (site.reached || !hunt) {
-        const checked = await runJob(p, meta, { mode: 'check', lib: dir, stopAtFirst: true }, { timeoutMs })
-        if (!checked.ok) result = { caught: true }
-      }
-      if (!result && hunt) {
-        const h = await runJob(p, meta, { mode: 'hunt', lib: dir, current: tree, budgetMs: huntMs, seed: i + 1, words: words.get(site.file) }, { timeoutMs: 2 * huntMs + timeoutMs })
-        result = h.ok && h.found ? { caught: false, input: h.input, expected: h.expected, got: h.got } : { caught: false, hung: !h.ok }
-      }
-      results[i] = { ...site, ...(result ?? { caught: false }) }
+      // Code no input ran cannot change a recorded output; skip to the search.
+      const check = site.reached || !hunt
+      const order = [...hits].sort((a, b) => b[1] - a[1]).slice(0, 64).map(([n]) => n)
+      const h = await runJob(p, meta, { mode: 'probe', lib: dir, current: tree, check, order, hunt, pool: pool.slice(-200), budgetMs: huntMs, seed: i + 1, words: words.get(site.file) }, { timeoutMs: timeoutMs + 2 * huntMs })
+      let result
+      if (!h.ok) {
+        // A bug that hangs on the recorded inputs is refused by the gate for
+        // running out of time; one that hangs only in the search is reported.
+        const inSearch = (h.partial ?? '').includes('"phase":"hunt"')
+        result = inSearch ? { caught: false, hung: true } : { caught: true }
+      } else if (h.caught) {
+        result = { caught: true }
+        if (h.input !== undefined) hits.set(h.input, (hits.get(h.input) ?? 0) + 1)
+      } else if (h.found) {
+        result = { caught: false, input: h.input, expected: h.expected, got: h.got, tries: h.tries, ms: h.ms }
+        if (!h.pool) pool.push(h.input)
+      } else result = { caught: false }
+      results[i] = { ...site, ...result }
       fs.writeFileSync(file, source)
       if (++done % every === 0 || done === sites.length) log(`  ${done} of ${sites.length} checked`)
     }
   }
-  const slots = Math.max(1, os.availableParallelism() - 1)
+  const slots = os.availableParallelism()
   await Promise.all(Array.from({ length: Math.min(slots, sites.length) }, (_, k) => slot(k)))
   fs.rmSync(work, { recursive: true, force: true })
   return results
@@ -172,7 +238,8 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
 const brief = ({ file, line, col, from, to, code }) => ({ file, line, col, from, to, code })
 
 export async function selfTest(p, meta, { tree, coverageDir, count, huntMs, log = () => {} }) {
-  const sites = findSites(tree, readCoverage(coverageDir, tree))
+  const found = findSites(tree, readCoverage(coverageDir, tree))
+  const sites = meta.language === 'python' ? parsesInPython(tree, found) : found
   const planted = sample(sites, count)
   const results = await plantAll(p, meta, tree, planted, { hunt: true, huntMs, log })
   const exposed = results.filter((r) => !r.caught && 'input' in r).map((r) => ({ ...brief(r), input: r.input, expected: r.expected, got: r.got }))

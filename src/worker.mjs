@@ -5,10 +5,15 @@
 //   record: run every recorded input through a tree and write the outputs
 //   check:  run every input through a candidate tree and compare with the record
 //   bench:  paired timing of the candidate tree against the current main tree
+//   probe:  the self-test's check of one planted bug (see selftest.mjs)
+// Python projects run in runner.py processes, one per version of the code;
+// this worker sends them inputs and compares and times their answers.
 import fs from 'node:fs'
 import path from 'node:path'
+import readline from 'node:readline'
+import { spawn } from 'node:child_process'
 import { performance } from 'node:perf_hooks'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 process.emitWarning = () => {}
 const job = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
@@ -17,14 +22,39 @@ const inputs = JSON.parse(fs.readFileSync(job.inputs, 'utf8'))
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] }
 const clip = (s, n = 600) => (s.length > n ? s.slice(0, n) + `… (${s.length} chars)` : s)
 
-async function load(dir) {
+const PYTHON = config.language === 'python'
+const RUNNER = path.join(path.dirname(fileURLToPath(import.meta.url)), 'runner.py')
+const runners = []
+
+async function load(dir, { coverage } = {}) {
+  if (PYTHON) return pythonRunner(dir, coverage)
   return import(pathToFileURL(path.join(dir, config.entry)).href)
+}
+
+// A Python process for one tree. Calls go one at a time; if the process dies
+// (a planted bug can kill it), that call's output says so and the next call
+// starts a new one.
+function pythonRunner(dir, coverage) {
+  const lib = { python: true, child: null, pending: null }
+  const start = () => {
+    const args = ['-I', '-B', RUNNER, dir, config.entry, config.function, ...(coverage ? ['--coverage', coverage] : [])]
+    const child = spawn(process.env.MOB_PYTHON ?? 'python3', args, { stdio: ['pipe', 'pipe', 'ignore'] })
+    child.stdin.on('error', () => {})
+    readline.createInterface({ input: child.stdout }).on('line', (line) => { const p = lib.pending; lib.pending = null; p?.(JSON.parse(line)) })
+    child.on('exit', () => { if (lib.child === child) lib.child = null; const p = lib.pending; lib.pending = null; p?.({ out: 'THROWS: the Python process exited', ns: 0 }) })
+    lib.child = child
+  }
+  lib.call = (input) => new Promise((resolve) => { if (!lib.child) start(); lib.pending = resolve; lib.child.stdin.write(JSON.stringify(input) + '\n') })
+  lib.close = () => new Promise((resolve) => { if (!lib.child) return resolve(); lib.child.on('exit', resolve); lib.child.stdin.end() })
+  runners.push(lib)
+  return lib
 }
 
 // One output per input. Strings are kept as they are; anything else is stored
 // as JSON. An exception is an output too, so a change cannot turn a throw into
 // a value (or the reverse) without being refused.
 async function outputOf(lib, input) {
+  if (lib.python) return (await lib.call(input)).out
   try {
     const value = await config.run(lib, input)
     return typeof value === 'string' ? value : JSON.stringify(value) ?? 'undefined'
@@ -34,7 +64,7 @@ async function outputOf(lib, input) {
 }
 
 async function record() {
-  const lib = await load(job.lib)
+  const lib = await load(job.lib, { coverage: PYTHON && job.coverage ? path.join(job.coverage, 'python.json') : null })
   const out = []
   for (const input of inputs) out.push(await outputOf(lib, input))
   fs.writeFileSync(job.out, JSON.stringify(out))
@@ -69,6 +99,15 @@ function workload() {
   return inputs.filter((_, i) => i % step === 0)
 }
 
+// Milliseconds one call takes. A Python runner times the call itself, so the
+// time to send inputs between processes is not counted.
+async function timed(lib, input) {
+  if (lib.python) return (await lib.call(input)).ns / 1e6
+  const t0 = performance.now()
+  await outputOf(lib, input)
+  return performance.now() - t0
+}
+
 // One paired sample runs both trees on every input of the workload,
 // alternating which goes first, so GC and machine noise land on both sides.
 async function pairedPass(a, b, work) {
@@ -76,12 +115,9 @@ async function pairedPass(a, b, work) {
   let tb = 0
   for (let i = 0; i < work.length; i++) {
     const [first, second] = i % 2 === 0 ? [a, b] : [b, a]
-    const t0 = performance.now()
-    await outputOf(first, work[i])
-    const t1 = performance.now()
-    await outputOf(second, work[i])
-    const t2 = performance.now()
-    if (first === a) { ta += t1 - t0; tb += t2 - t1 } else { tb += t1 - t0; ta += t2 - t1 }
+    const x = await timed(first, work[i])
+    const y = await timed(second, work[i])
+    if (first === a) { ta += x; tb += y } else { tb += x; ta += y }
   }
   return [ta, tb]
 }
@@ -155,9 +191,32 @@ function* smaller(v) {
   }
 }
 
-async function hunt() {
-  const bugged = await load(job.lib)
+// One planted bug, start to finish: the recorded inputs first (forward only,
+// the inputs that caught other bugs first, stopping at the first difference),
+// then inputs found for earlier bugs, then the search.
+async function probe() {
+  let bugged
+  try { bugged = await load(job.lib) } catch { return { ok: true, caught: true } }
+  if (job.check) {
+    const expected = JSON.parse(fs.readFileSync(job.expected, 'utf8'))
+    const first = new Set(job.order ?? [])
+    for (const i of [...first, ...inputs.keys()].filter((i, k) => k < first.size || !first.has(i))) {
+      if ((await outputOf(bugged, inputs[i])) !== expected[i]) return { ok: true, caught: true, input: i }
+    }
+  }
+  if (!job.hunt) return { ok: true, caught: false }
+  process.stdout.write('{"phase":"hunt"}\n')
   const original = await load(job.current)
+  const started = performance.now()
+  const differs = async (c) => {
+    const a = await outputOf(original, c)
+    const b = await outputOf(bugged, c)
+    return a === b ? null : [a, b]
+  }
+  for (const c of job.pool ?? []) {
+    const d = await differs(c)
+    if (d) return { ok: true, caught: false, found: true, input: c, expected: clip(d[0], 200), got: clip(d[1], 200), tries: 0, ms: 0, pool: true }
+  }
   const r = rng(job.seed)
   const pick = (xs) => xs[Math.floor(r() * xs.length)]
   const sized = inputs.map((v) => [JSON.stringify(v).length, v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v)
@@ -212,11 +271,6 @@ async function hunt() {
     if (r() < 0.8) o[k] = mutate(o[k]); else delete o[k]
     return o
   }
-  const differs = async (c) => {
-    const a = await outputOf(original, c)
-    const b = await outputOf(bugged, c)
-    return a === b ? null : [a, b]
-  }
   const deadline = performance.now() + job.budgetMs
   let tries = 0
   while (performance.now() < deadline) {
@@ -234,10 +288,13 @@ async function hunt() {
       }
     }
     const [a, b] = await differs(c)
-    return { ok: true, found: true, input: c, expected: clip(a, 200), got: clip(b, 200), tries }
+    return { ok: true, caught: false, found: true, input: c, expected: clip(a, 200), got: clip(b, 200), tries, ms: Math.round(performance.now() - started) }
   }
-  return { ok: true, found: false, tries }
+  return { ok: true, caught: false, found: false, tries }
 }
 
-const modes = { record, check, bench, hunt }
-process.stdout.write(JSON.stringify(await modes[job.mode]()) + '\n')
+const modes = { record, check, bench, probe }
+const result = await modes[job.mode]()
+await Promise.all(runners.map((r) => r.close()))
+process.stdout.write(JSON.stringify(result) + '\n')
+process.exit(0)

@@ -66,6 +66,8 @@ export function runJob(p, meta, job, { timeoutMs = 600000 } = {}) {
   const reads = [HERE, p.config, p.inputs, p.expected, file, job.lib, job.current, fs.existsSync(modules) ? fs.realpathSync(modules) : null].filter(Boolean)
   const flags = ['--max-old-space-size=4096', '--single-threaded', '--max-semi-space-size=256', '--expose-gc', '--permission', ...reads.map((r) => `--allow-fs-read=${r}`)]
   if (job.mode === 'record') flags.push(`--allow-fs-write=${job.out}`)
+  // Python code runs in runner.py processes the worker starts.
+  if (meta.language === 'python') flags.push('--allow-child-process')
   // Coverage is only for recording main at init, which runs the repo owner's
   // own committed code; V8 writes it through the inspector.
   const env = { ...process.env }
@@ -83,7 +85,7 @@ export function runJob(p, meta, job, { timeoutMs = 600000 } = {}) {
       clearTimeout(timer)
       fs.rmSync(file, { force: true })
       try { return resolve(JSON.parse(out.trim().split('\n').at(-1))) } catch {}
-      if (signal === 'SIGKILL') return resolve({ ok: false, reason: 'timeout', detail: `no result within ${timeoutMs / 1000}s` })
+      if (signal === 'SIGKILL') return resolve({ ok: false, reason: 'timeout', detail: `no result within ${timeoutMs / 1000}s`, partial: out })
       resolve({ ok: false, reason: 'crash', detail: `exited ${code}: ${err.trim().split('\n').slice(-3).join(' ').slice(0, 300)}` })
     })
   })
