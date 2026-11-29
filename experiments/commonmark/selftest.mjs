@@ -1,5 +1,5 @@
 // Reruns `mob init`'s self-test on the commonmark.js run's exact inputs
-// (results/commonmark-selftest.md). Needs setup.mjs and record.mjs first.
+// (results/commonmark-speedup/selftest.md). Needs setup.mjs and record.mjs first.
 // Builds a fresh repo at <work dir>/selftest from the original code, the
 // recorded corpus and mob.config.mjs, then runs `mob init` there. Extra
 // arguments go to `mob init`, such as --bugs=200 for a quick sample.

@@ -24,4 +24,4 @@ const git = (...a) => execFileSync('git', ['-C', target, '-c', 'user.name=pushma
 git('init', '-q', '-b', 'main'); git('add', '-A'); git('commit', '-qm', 'Original commonmark.js 0.31.2 lib')
 fs.writeFileSync(path.join(DIR, 'data/thinking.json'), JSON.stringify({ effort: null }) + '\n')
 const name = `pushmain-${model}`
-console.log(`ready: ${DIR}\nstart with:\namp orb service start ${name.replace(/[^\w-]/g, '-')} --cwd ${ROOT} --command 'PUSHMAIN_DIR=${DIR} PUSHMAIN_RESULTS_NAME=${name} MOB_MODEL_BASE_URL=https://opencode.ai/inference/go/openai/v1 MOB_MODEL_API_KEY="$MOB_API_KEY" MOB_MODEL_NAME=${model} exec taskset -c 0-5 node experiments/commonmark/run.mjs >> /tmp/${name}.log 2>&1'`)
+console.log(`ready: ${DIR}\nstart with:\namp orb service start ${name.replace(/[^\w-]/g, '-')} --cwd ${ROOT} --command 'PUSHMAIN_DIR=${DIR} PUSHMAIN_RESULTS_NAME=${model} MOB_MODEL_BASE_URL=https://opencode.ai/inference/go/openai/v1 MOB_MODEL_API_KEY="$MOB_API_KEY" MOB_MODEL_NAME=${model} exec taskset -c 0-5 node experiments/commonmark/run.mjs >> /tmp/${name}.log 2>&1'`)

@@ -18,7 +18,7 @@ Swarm agents in a repo guarded by Mob land changes with `git push mob HEAD:main`
 
 ## Results
 
-- [commonmark.js run](https://raw.githubusercontent.com/knownquantity/Mob/main/results/pushmain-analysis.md): 20 agents on a cheap model, 2.45× faster, 0 hidden tests broken, 0 differences on 10,013 unseen documents
+- [commonmark.js run](https://raw.githubusercontent.com/knownquantity/Mob/main/results/commonmark-speedup/analysis.md): 20 agents on a cheap model, 2.45× faster, 0 hidden tests broken, 0 differences on 10,013 unseen documents
 
 ## Optional
 

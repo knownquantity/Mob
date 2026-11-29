@@ -1,8 +1,8 @@
 // End of the Prettier push-to-main run (adapted from experiments/commonmark/finish.mjs):
 // re-time the speed curve, run the hidden judge (Prettier's own format snapshot
 // tests) once on the original and once on the final main, run the real-world
-// holdout, and write results/pushmain-prettier.json and
-// results/pushmain-prettier.svg. Also runnable by hand:
+// holdout, and write results/prettier-speedup/<model>.json and
+// .svg. Also runnable by hand:
 // node experiments/prettier/finish.mjs
 import fs from 'node:fs'
 import path from 'node:path'
@@ -101,7 +101,7 @@ const result = {
   }),
   auditSample
 }
-fs.writeFileSync(path.join(ROOT, 'results/pushmain-prettier.json'), JSON.stringify(result, null, 2) + '\n')
+fs.writeFileSync(path.join(ROOT, `results/prettier-speedup/${process.env.MOB_MODEL_NAME ?? 'run'}.json`), JSON.stringify(result, null, 2) + '\n')
 
 // Graph.
 const W = 900, H = 520, L = 70, R = 30, T = 50, B = 60
@@ -127,6 +127,6 @@ svg.push(`<path d="${line}" fill="none" stroke="#264653" stroke-width="2.5"/>`)
 for (const p of points.slice(1)) svg.push(`<circle cx="${x(p.hours)}" cy="${logY(p.speedup)}" r="3" fill="#264653"/>`)
 svg.push(`<text x="${(L + W - R) / 2}" y="${H - 15}" text-anchor="middle" fill="#333">hours of running time (each dot is one change landed on main)</text>`)
 svg.push('</svg>')
-fs.writeFileSync(path.join(ROOT, 'results/pushmain-prettier.svg'), svg.join('\n') + '\n')
+fs.writeFileSync(path.join(ROOT, `results/prettier-speedup/${process.env.MOB_MODEL_NAME ?? 'run'}.svg`), svg.join('\n') + '\n')
 fs.writeFileSync(path.join(DATA, 'finished.json'), JSON.stringify({ at: new Date().toISOString() }))
 console.log(`final ${result.finalSpeedup}x, hidden broken ${broken.length}, landed ${result.landed}, refused ${result.refused}`)

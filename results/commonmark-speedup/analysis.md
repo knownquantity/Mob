@@ -1,6 +1,6 @@
 # Push-to-main (DeepSeek and GLM-5.3 runs): follow-up analyses
 
-Both analyses ran after the DeepSeek run ended. They used the non-timing cores 0–4 only and made no model calls. The GLM-5.3 run was running at the same time and was not changed. Scripts: `bench/pushmain/analysis-tests.mjs` and `bench/pushmain/analysis-speed.mjs`. Data: `results/pushmain.json` under `followUpAnalysis`.
+Both analyses ran after the DeepSeek run ended. They used the non-timing cores 0–4 only and made no model calls. The GLM-5.3 run was running at the same time and was not changed. Scripts: `bench/pushmain/analysis-tests.mjs` and `bench/pushmain/analysis-speed.mjs`. Data: `deepseek-v4.1-flash.json` under `followUpAnalysis`.
 
 ## 1. Would the project's own tests have caught Mob's refusals?
 
@@ -56,7 +56,7 @@ In this setup the original commonmark.js was already about twice as fast as mark
 
 ## 3. GLM-5.3 run: would the official tests have caught Mob's refusals?
 
-This ran while the GLM run was paused at 69 landed changes. It used the same method as section 1, on cores 0–4, with no model calls. The GLM run's state, gate, data and scheduled resume were not changed. Data: `followUpAnalysis.officialTestsVsRecordedGlm` in `results/pushmain.json`.
+This ran while the GLM run was paused at 69 landed changes. It used the same method as section 1, on cores 0–4, with no model calls. The GLM run's state, gate, data and scheduled resume were not changed. Data: `followUpAnalysis.officialTestsVsRecordedGlm` in `deepseek-v4.1-flash.json`.
 
 | | DeepSeek | GLM-5.3 |
 |---|---:|---:|

@@ -1,6 +1,6 @@
 # commonmark.js: let your swarm push to main
 
-The harness behind [the published run](../../results/pushmain-analysis.md): a swarm of agents pushes speed-ups straight to `main` of a private copy of commonmark.js 0.31.2. A change lands only if all 24,376 recorded outputs (6,094 generated documents × 4 option modes) stay byte-identical and two paired timing runs show it is faster than main. At the end, the official tests the swarm never saw and 10,013 real-world documents judge the result.
+The harness behind [the published run](../../results/commonmark-speedup/analysis.md): a swarm of agents pushes speed-ups straight to `main` of a private copy of commonmark.js 0.31.2. A change lands only if all 24,376 recorded outputs (6,094 generated documents × 4 option modes) stay byte-identical and two paired timing runs show it is faster than main. At the end, the official tests the swarm never saw and 10,013 real-world documents judge the result.
 
 This harness predates the `mob` command and has its own copy of the gate (`worker.mjs`, `run.mjs`), with the same rules.
 
@@ -18,7 +18,7 @@ MOB_MODEL_API_KEY=... MOB_MODEL_NAME=deepseek-v4.1-flash \
 taskset -c 0-5 node experiments/commonmark/run.mjs
 ```
 
-`run.mjs` checkpoints after every landed change, so restarting resumes. When it stops (4 hours without a landing at least 3% faster, or 16 hours in all), it runs `finish.mjs`, which re-times the curve, runs the hidden tests and the holdout once, and writes `results/pushmain.json` and `.svg`.
+`run.mjs` checkpoints after every landed change, so restarting resumes. When it stops (4 hours without a landing at least 3% faster, or 16 hours in all), it runs `finish.mjs`, which re-times the curve, runs the hidden tests and the holdout once, and writes `results/commonmark-speedup/<model>.json` and `.svg`.
 
 | Setting | Default |
 |---|---|
@@ -33,8 +33,8 @@ taskset -c 0-5 node experiments/commonmark/run.mjs
 - `interim.mjs`: mid-run holdout check; reports only, feeds nothing back.
 - `analysis-tests.mjs`: would the official tests have caught the changes Mob refused?
 - `analysis-speed.mjs`, `analysis-mdit.mjs`: speed next to markdown-it and marked. `analysis-mdit.mjs` also needs markdown-it's repository (tag 15.0.3) in `<work dir>/mdit-repo/src` and markdown-it 14.3.3 installed in `<work dir>/mdit-old/v14.3.3`.
-- `graph.mjs`: redraws the graph from `results/pushmain.json`.
-- `selftest.mjs`: reruns `mob init`'s self-test on the run's exact inputs ([results](../../results/commonmark-selftest.md)), using `mob.config.mjs` here. After `setup.mjs` and `record.mjs`. Takes about 26 minutes on 4 cores; `--bugs=40` gives a quick sample.
+- `graph.mjs`: redraws the graph from `results/commonmark-speedup/deepseek-v4.1-flash.json`.
+- `selftest.mjs`: reruns `mob init`'s self-test on the run's exact inputs ([results](../../results/commonmark-speedup/selftest.md)), using `mob.config.mjs` here. After `setup.mjs` and `record.mjs`. Takes about 26 minutes on 4 cores; `--bugs=40` gives a quick sample.
 
 ## Checked
 

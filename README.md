@@ -67,7 +67,7 @@ Two swarms of 20 agents, one per model, each pushed to its own private copy of [
 
 Without Mob, the wrong-output changes that passed every official test would have reached main. Examples from real READMEs: `<proto` rendered as raw `<`, bullet lists rendered as plain text, quotes left unescaped.
 
-Full reports: DeepSeek [`results/pushmain.json`](results/pushmain.json), GLM-5.3 [`results/pushmain-glm-5.3.json`](results/pushmain-glm-5.3.json), analysis [`results/pushmain-analysis.md`](results/pushmain-analysis.md).
+Full reports, with each run's speed-over-time chart, are in [`results/commonmark-speedup/`](results/commonmark-speedup/): DeepSeek ([data](results/commonmark-speedup/deepseek-v4.1-flash.json), [chart](results/commonmark-speedup/deepseek-v4.1-flash.svg)), GLM-5.3 ([data](results/commonmark-speedup/glm-5.3.json), [chart](results/commonmark-speedup/glm-5.3.svg)), and the [analysis](results/commonmark-speedup/analysis.md).
 
 The DeepSeek code: [`mob-speedup`](https://github.com/knownquantity/commonmark.js/tree/mob-speedup), the original 0.31.2 plus the 41 landed changes, one commit each, as the gate let them in.
 
@@ -146,13 +146,12 @@ Mob/
 │   ├── chardet/                # chardet (Python) to Rust port: setup and judge
 │   └── provider.mjs            # Calls the model API for experiment swarms
 ├── results/
-│   ├── pushmain.json           # Full commonmark.js report
-│   ├── pushmain.svg            # Speed over time graph
-│   ├── pushmain-analysis.md    # What the official tests would have missed
+│   ├── commonmark-speedup/     # DeepSeek and GLM-5.3 runs: data, charts, analysis
+│   ├── prettier-speedup/       # Setup now; results after the run
+│   ├── chardet-rewrite/        # How good the chardet port's inputs are
+│   ├── stockfish-rewrite/      # Results after the run
 │   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
-│   ├── pdfminer-trial.md       # Mob on pdfminer.six, the first Python library
-│   ├── chardet-selftest.md     # How good the chardet port's inputs are
-│   └── commonmark-selftest.md  # How good the commonmark.js run's inputs were
+│   └── pdfminer-trial.md       # Mob on pdfminer.six, the first Python library
 ├── SKILL.md                    # Setup guide for coding agents
 └── web/
     ├── index.html              # mob.computer

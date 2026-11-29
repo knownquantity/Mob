@@ -1,6 +1,6 @@
 # Self-test of the chardet experiment's inputs
 
-How good is the answer key the chardet-to-Rust swarm will be checked against? This is `mob init`'s self-test on chardet 7.7.0 (pure Python, unchanged) with the experiment's practice inputs: 3,817 byte strings from [`experiments/chardet/corpus.py`](../experiments/chardet/corpus.py), each answered four ways (`detect`, `detect_all` with every candidate, `detect` for modern web encodings, and the streaming detector). To rerun it: `setup.mjs`, then `mob init --fix` in the target repo ([README](../experiments/chardet/README.md)).
+How good is the answer key the chardet-to-Rust swarm will be checked against? This is `mob init`'s self-test on chardet 7.7.0 (pure Python, unchanged) with the experiment's practice inputs: 3,817 byte strings from [`experiments/chardet/corpus.py`](../../experiments/chardet/corpus.py), each answered four ways (`detect`, `detect_all` with every candidate, `detect` for modern web encodings, and the streaming detector). To rerun it: `setup.mjs`, then `mob init --fix` in the target repo ([README](../../experiments/chardet/README.md)).
 
 49 minutes on 8 cores, 2026-11-29.
 

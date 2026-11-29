@@ -20,4 +20,4 @@ MOB_API_KEY=... taskset -c 0-5 node experiments/prettier/run.mjs --model=deepsee
 
 `collect.mjs` downloads each repository at its current commit and writes the pins to `<set>/sources.json`; a rerun on a later day gets newer files than the published run unless you start from that run's `sources.json`.
 
-`run.mjs` stops after 4 active hours without a landing at least 3% faster, or 16 hours in all, then runs `finish.mjs`, which writes `results/pushmain-prettier.json` and `.svg`. Settings are the same environment variables as the commonmark.js run, with the work directory defaulting to `experiments/.work/prettier`.
+`run.mjs` stops after 4 active hours without a landing at least 3% faster, or 16 hours in all, then runs `finish.mjs`, which writes `results/prettier-speedup/<model>.json` and `.svg`. Settings are the same environment variables as the commonmark.js run, with the work directory defaulting to `experiments/.work/prettier`.

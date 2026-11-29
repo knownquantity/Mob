@@ -1,7 +1,7 @@
 // End of the push-to-main run: re-time the speed curve, run the hidden judge
 // (official CommonMark spec examples, smart_punct and regression files) once on
-// the original and once on the final main, and write results/pushmain.json and
-// results/pushmain.svg. Also runnable by hand: node experiments/commonmark/finish.mjs
+// the original and once on the final main, and write results/commonmark-speedup/<model>.json
+// and .svg. Also runnable by hand: node experiments/commonmark/finish.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -9,8 +9,8 @@ import { holdoutReport, HOLDOUT } from './holdout.mjs'
 import { drawGraph } from './graph.mjs'
 import { BENCH_CORES, CORPUS, DATA, EVENTS, HIDDEN, MAINS, ORIGINAL, ROOT, STATE, TARGET, runJob } from './paths.mjs'
 
-// Result file name: pushmain for the first (DeepSeek) run, pushmain-<model> for fresh runs.
-const RESULTS = process.env.PUSHMAIN_RESULTS_NAME ?? 'pushmain'
+// Result file name in results/commonmark-speedup/: the model name unless set.
+const RESULTS = process.env.PUSHMAIN_RESULTS_NAME ?? process.env.MOB_MODEL_NAME ?? 'run'
 const state = JSON.parse(fs.readFileSync(STATE, 'utf8'))
 const events = fs.existsSync(EVENTS) ? fs.readFileSync(EVENTS, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []
 const finalSha = execFileSync('git', ['-C', TARGET, 'rev-parse', 'main'], { encoding: 'utf8' }).trim()
@@ -112,9 +112,9 @@ const result = {
   stopRuleChanges: (state.stopRule ?? []).map((c) => ({ ...c, hours: h(c.activeMs) })),
   auditSample
 }
-fs.writeFileSync(path.join(ROOT, `results/${RESULTS}.json`), JSON.stringify(result, null, 2) + '\n')
+fs.writeFileSync(path.join(ROOT, `results/commonmark-speedup/${RESULTS}.json`), JSON.stringify(result, null, 2) + '\n')
 
 // Graph.
-fs.writeFileSync(path.join(ROOT, `results/${RESULTS}.svg`), drawGraph(state, points, milestones))
+fs.writeFileSync(path.join(ROOT, `results/commonmark-speedup/${RESULTS}.svg`), drawGraph(state, points, milestones))
 fs.writeFileSync(path.join(DATA, 'finished.json'), JSON.stringify({ at: new Date().toISOString() }))
 console.log(`final ${result.finalSpeedup}x, hidden broken ${broken.length}, landed ${result.landed}, refused ${result.refused}`)

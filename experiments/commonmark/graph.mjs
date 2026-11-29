@@ -1,7 +1,7 @@
 // Speed-over-time graph for a push-to-main run, from the run state and the
 // re-timed curve. finish.mjs calls it; it can also redraw a finished run's
 // graph without re-running anything:
-//   node experiments/commonmark/graph.mjs [--dir=<work dir>] [--name=pushmain]
+//   node experiments/commonmark/graph.mjs [--dir=<work dir>] [--name=deepseek-v4.1-flash]
 // Without a work directory it redraws from results/<name>.json alone.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -79,11 +79,11 @@ export function drawGraph(state, points, milestones) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=')[1] ?? d
   const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-  const name = arg('name', 'pushmain')
+  const name = arg('name', 'deepseek-v4.1-flash')
   const dir = arg('dir', process.env.PUSHMAIN_DIR ?? path.join(ROOT, 'experiments/.work/commonmark'))
-  const result = JSON.parse(fs.readFileSync(path.join(ROOT, `results/${name}.json`), 'utf8'))
+  const result = JSON.parse(fs.readFileSync(path.join(ROOT, `results/commonmark-speedup/${name}.json`), 'utf8'))
   // Without the run's work directory, rebuild the needed state from the results.
   const stateFile = path.join(dir, 'data/state.json')
   const state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : { activeMs: result.activeHours * 3600e3, tuning: result.tuning, thinkingChanges: result.thinkingChanges, stopRule: result.stopRuleChanges, structural: result.structuralAgents, pauses: result.pauses ?? [] }
-  fs.writeFileSync(path.join(ROOT, `results/${name}.svg`), drawGraph(state, result.curve, result.milestones))
+  fs.writeFileSync(path.join(ROOT, `results/commonmark-speedup/${name}.svg`), drawGraph(state, result.curve, result.milestones))
 }
