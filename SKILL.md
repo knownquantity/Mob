@@ -35,10 +35,11 @@ In the repo, on `main`, with a clean worktree:
 
 1. Run `mob init`. The first run writes two files and stops: `mob.config.mjs` (a commented template) and a Mob section in `AGENTS.md`.
 2. Fill it in:
-   - `entry`: the module Mob loads from each version of the code, relative to the repo root.
+   - `entry`: the module Mob loads from each version of the code, relative to the repo root. The template's `'index.js'` is only a placeholder; for a package, `package.json`'s `main` is usually right.
    - `goal`: `'faster'` for speed-ups; `'same'` for refactors, cleanups, rewrites and dependency removal.
-   - `inputs()`: returns the inputs to record, as a JSON-serializable array.
-   - `run(lib, input)`: returns the output for one input. `lib` is the loaded entry module. A thrown error is recorded as an output too.
+   - `inputs()`: returns the inputs to record, as an array that survives a JSON round trip unchanged (no `Infinity`, `NaN`, `undefined` or functions; `mob init` refuses them).
+   - `run(lib, input)`: returns the output for one input. `lib` is the loaded entry module, so named exports are `lib.name` (the template's `lib.default` only fits a default export). A thrown error is recorded as an output too.
+   - To guard several functions in one contract, make each input name its function, such as `['slugify', 'Hello World', '-']`, and use `run(lib, [fn, ...args]) { return lib[fn](...args) }`.
    - Python: `language: 'python'`, `entry: 'pkg/module.py'`, `function: 'name'` and no `run()`. A list input is passed as the function's arguments. Set `python` to an absolute path for a virtualenv. Set `isolate: true` if the code keeps state between calls.
    - Optional: `protect` (more files agents may not change, such as tests and fixtures) and `docs` (more files that count as documentation).
 3. Commit both files (`git add mob.config.mjs AGENTS.md && git commit -m "Mob contract"`), then run `mob init` again. It records the outputs, checks that the code repeats them, times one pass, turns on the gate, and runs the self-test.
@@ -48,6 +49,7 @@ The inputs are the whole guarantee: a change that alters behavior only on inputs
 - **Broad:** every option and mode, edge cases (empty, huge, unicode, malformed), error paths, and the real range of use. Several thousand inputs is normal.
 - **Deterministic:** generate them with a seeded random source, never `Math.random()` or the clock, or read them from committed sample files. Mob refuses inputs that change between runs.
 - **Weighted for timing (goal `faster`):** include large inputs so one pass takes roughly 100 ms to a few seconds. Speed is measured on the recorded inputs, so it should match real use.
+- **Finite:** every input must finish. An input the current code never finishes on makes `mob init` fail after 10 minutes, so test new inputs against the current code and leave out any that hang.
 - **Clean per input:** `run()` must not depend on earlier inputs. `mob init` checks this, running the inputs forward and backward, and stops with the input that differs.
 
 ## 4. Read the self-test
@@ -61,11 +63,13 @@ The second `mob init` plants small bugs in the code, one at a time, and reports:
 
 On large codebases, `--bugs=300` plants a random sample instead of every possible bug, which is faster.
 
+Sections with nothing to report are left out: no "never run" list means every function is reached. `mob status` repeats the summary.
+
 Report the numbers to the user in one line ("the inputs caught 84% of planted bugs; 27 functions are never run"). This is how much the gate can be trusted.
 
 ## 5. Turn it on for agents
 
-If the second `mob init` says it added or changed the Mob section in `AGENTS.md` (it does when the repo already had a `mob.config.mjs` before the first run, or the goal is `'same'`), commit it and land it through the gate: `git add AGENTS.md && git commit -m "Add Mob section to AGENTS.md" && git push mob HEAD:main`. Changes that touch only documentation land without a speed test, so this is quick. From now on, main changes only through the gate.
+If you committed `AGENTS.md` in step 3 and the goal is `'faster'`, the second `mob init` says nothing about it and there is nothing to do here. If it says it added or changed the Mob section in `AGENTS.md` (it does when the repo already had a `mob.config.mjs` before the first run, or the goal is `'same'`), commit it and land it through the gate: `git add AGENTS.md && git commit -m "Add Mob section to AGENTS.md" && git push mob HEAD:main`. Changes that touch only documentation land without a speed test, so this is quick. From now on, main changes only through the gate.
 
 The gate lives in `.mob/`, which `mob init` hides from git through `.git/info/exclude` (it is never committed).
 
@@ -89,6 +93,7 @@ Mob does not start or manage agents. Use whatever runs them (Amp threads, Claude
 
 - `mob status`: speed against the original, landed and refused counts, refusal reasons, and recent pushes. Add `--json` for a machine-readable version.
 - `mob check <rev>`: runs the gate on a commit without landing it.
+- `git pull mob main` in the repo: brings landed changes into the repo's own `main`, which does not move by itself. Do this before reporting results to the user.
 
 Escalate to the user only when a run stalls (no landings for hours), the goal is reached, or the self-test shows gaps you cannot close.
 
