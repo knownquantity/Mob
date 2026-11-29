@@ -25,7 +25,13 @@ function readCoverage(dir, tree) {
   const files = new Map()
   for (const name of fs.readdirSync(dir)) {
     const data = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'))
-    for (const [rel, f] of Object.entries(data.files ?? {})) files.set(rel, { python: true, lines: new Set(f.lines), code: new Set(f.code), functions: f.functions })
+    for (const [rel, f] of Object.entries(data.files ?? {})) {
+      // Several Python processes (isolate: true) each wrote a file: merge them.
+      const seen = files.get(rel)
+      if (!seen) { files.set(rel, { python: true, lines: new Set(f.lines), code: new Set(f.code), functions: f.functions }); continue }
+      for (const n of f.lines) seen.lines.add(n)
+      seen.functions = seen.functions.map((fn, i) => ({ ...fn, run: fn.run || f.functions[i]?.run }))
+    }
     for (const script of data.result ?? []) {
       if (!script.url.startsWith('file://')) continue
       const rel = path.relative(tree, fileURLToPath(script.url))

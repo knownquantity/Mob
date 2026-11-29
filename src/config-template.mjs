@@ -11,6 +11,8 @@ export default {
   // function: 'name' (the function each input is passed to; a list input is
   // passed as its arguments), and no run(). Mob runs python3, or the python
   // named by `python`, an absolute path (for example a virtualenv's).
+  // isolate: true runs each input in a fresh process, for code that carries
+  // state from one input to the next.
 
   // 'faster': identical outputs and measurably faster than main.
   // 'same':   identical outputs only (refactors, cleanups, removing dependencies).

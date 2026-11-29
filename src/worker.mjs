@@ -35,17 +35,26 @@ async function load(dir, { coverage } = {}) {
 // (a planted bug can kill it), that call's output says so and the next call
 // starts a new one.
 function pythonRunner(dir, coverage) {
-  const lib = { python: true, child: null, pending: null }
+  const lib = { python: true, child: null, pending: null, exits: [] }
   const start = () => {
-    const args = ['-I', '-B', RUNNER, dir, config.entry, config.function, '--memory-mb', String(job.memoryMb ?? 4096), ...(coverage ? ['--coverage', coverage] : [])]
+    // Each process writes its own coverage file; the self-test merges them.
+    const file = coverage && path.join(coverage, `python-${process.pid}-${lib.exits.length}.json`)
+    const args = ['-I', '-B', RUNNER, dir, config.entry, config.function, '--memory-mb', String(job.memoryMb ?? 4096), ...(file ? ['--coverage', file] : [])]
     const child = spawn(config.python ?? process.env.MOB_PYTHON ?? 'python3', args, { stdio: ['pipe', 'pipe', 'ignore'] })
     child.stdin.on('error', () => {})
-    readline.createInterface({ input: child.stdout }).on('line', (line) => { const p = lib.pending; lib.pending = null; p?.(JSON.parse(line)) })
-    child.on('exit', () => { if (lib.child === child) lib.child = null; const p = lib.pending; lib.pending = null; p?.({ out: 'THROWS: the Python process exited', ns: 0 }) })
+    lib.exits.push(new Promise((resolve) => child.on('exit', resolve)))
+    readline.createInterface({ input: child.stdout }).on('line', (line) => { if (lib.child !== child) return; const p = lib.pending; lib.pending = null; p?.(JSON.parse(line)) })
+    child.on('exit', () => { if (lib.child !== child) return; lib.child = null; const p = lib.pending; lib.pending = null; p?.({ out: 'THROWS: the Python process exited', ns: 0 }) })
     lib.child = child
   }
-  lib.call = (input) => new Promise((resolve) => { if (!lib.child) start(); lib.pending = resolve; lib.child.stdin.write(JSON.stringify(input) + '\n') })
-  lib.close = () => new Promise((resolve) => { if (!lib.child) return resolve(); lib.child.on('exit', resolve); lib.child.stdin.end() })
+  // With isolate, each input gets a new process, so no state carries over.
+  lib.call = (input) => new Promise((resolve) => {
+    if (!lib.child) start()
+    const child = lib.child
+    lib.pending = (answer) => { if (config.isolate) { lib.child = null; child.stdin.end() } resolve(answer) }
+    child.stdin.write(JSON.stringify(input) + '\n')
+  })
+  lib.close = () => { lib.child?.stdin.end(); return Promise.all(lib.exits) }
   runners.push(lib)
   return lib
 }
@@ -64,9 +73,16 @@ async function outputOf(lib, input) {
 }
 
 async function record() {
-  const lib = await load(job.lib, { coverage: PYTHON && job.coverage ? path.join(job.coverage, 'python.json') : null })
+  const lib = await load(job.lib)
   const out = []
   for (const input of inputs) out.push(await outputOf(lib, input))
+  // Python line tracking can change what code does (pdfminer.six gives other
+  // text for one PDF with it on), so coverage comes from a second run whose
+  // outputs are not kept.
+  if (PYTHON && job.coverage) {
+    const traced = await load(job.lib, { coverage: job.coverage })
+    for (const input of inputs) await outputOf(traced, input)
+  }
   fs.writeFileSync(job.out, JSON.stringify(out))
   return { ok: true, inputs: inputs.length, throws: out.filter((s) => s.startsWith('THROWS: ')).length }
 }

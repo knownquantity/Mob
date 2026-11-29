@@ -103,6 +103,19 @@ Next:
   }
   let { tree, recorded } = await recordAt()
 
+  // The unchanged code must give the same outputs again, in the opposite
+  // order too; otherwise the gate would refuse changes at random.
+  say('Checking that the unchanged code repeats its own outputs…')
+  const again = await runJob(p, meta, { mode: 'check', lib: tree })
+  if (!again.ok) {
+    const f = again.first
+    fail(`the unchanged code does not repeat its own outputs, so Mob cannot tell an agent's change from noise.
+  ${f ? `input #${f.input} ${f.given} gave a different output when the inputs ran ${f.pass === 'backward' ? 'in the opposite order (state carries over from one input to the next)' : 'a second time'}.
+  expected: ${f.expected.slice(0, 200)}
+  got:      ${f.got.slice(0, 200)}` : `${again.reason}: ${again.detail ?? ''}`}
+  Make run() start from a clean state each time${language === 'python' ? ", or set isolate: true to run each input in a fresh Python process" : ''}, or leave such inputs out.`)
+  }
+
   // Plant a small bug at every place one fits, and see which the check misses.
   const bugs = flag('bugs', 'all')
   const count = bugs === 'all' ? Infinity : Number(bugs)
