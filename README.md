@@ -80,6 +80,8 @@ git push mob HEAD:main
 
 ## Using it on your project
 
+Using a coding agent? Have it read [`SKILL.md`](SKILL.md), the setup guide written for agents, and tell it your goal. In Amp: `amp skill add knownquantity/Mob`.
+
 1. Run `mob init`. It writes `mob.config.mjs` and a section in `AGENTS.md` telling agents how to land changes.
 2. Fill in `mob.config.mjs`: the module to load, the goal (`faster` or `same`), the inputs to record, and how to run one.
 3. Commit both files and run `mob init` again. Mob records the outputs and turns on the gate.
@@ -123,6 +125,7 @@ Mob/
 │   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
 │   ├── pdfminer-trial.md       # Mob on pdfminer.six, the first Python library
 │   └── commonmark-selftest.md  # How good the commonmark.js run's inputs were
+├── SKILL.md                    # Setup guide for coding agents
 └── web/
     ├── index.html              # mob.computer
     ├── assets/                 # Logo, favicons, social cards

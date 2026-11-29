@@ -1,0 +1,95 @@
+---
+name: mob
+description: "Sets up Mob (https://mob.computer), a merge gate that lets an agent swarm push straight to main and refuses any change that alters recorded outputs, then briefs the swarm and tracks its progress. Use when asked to set up Mob, guard a repo with Mob, run a swarm on a speed-up, rewrite, port or refactor, or read `mob status`."
+license: MIT
+---
+
+# Using Mob
+
+Mob records what a repo's code outputs today on a set of inputs. After that, a push to main lands only if every recorded output stays byte-identical, and, for goal `faster`, the code is measurably faster. Every check runs the code in an OS sandbox; no model judges anything.
+
+You do the setup once. The swarm agents only need `git push mob HEAD:main`.
+
+## 1. Check that Mob fits
+
+Mob fits when the same input always gives the same output: parsers, formatters, compilers, converters, engines, data transforms, pure library functions. It does not fit when "correct" is a matter of taste (UI, copy), or when output depends on time, randomness, the network or the machine. If only part of the code is deterministic, guard that part and tell the user what stays unchecked.
+
+Today Mob runs JavaScript, TypeScript (through its JavaScript output) and Python functions.
+
+## 2. Install
+
+Needs Node 22.13+ and git. On Linux it also needs bubblewrap (`sudo apt install bubblewrap`); macOS needs nothing extra. Python projects need `python3`.
+
+```sh
+git clone https://github.com/knownquantity/Mob ~/Mob && npm install -g ~/Mob
+mob --help
+```
+
+If `mob` is not found, npm installed it in a folder that is not on PATH. Run `ln -s "$(npm prefix -g)/bin/mob" ~/.local/bin/mob` if `~/.local/bin` is on PATH, or use `node ~/Mob/bin/mob.mjs` in place of `mob`.
+
+## 3. Write the contract
+
+In the repo, on `main`, with a clean worktree:
+
+1. Run `mob init`. The first run writes `mob.config.mjs` (a commented template) and stops.
+2. Fill it in:
+   - `entry`: the module Mob loads from each version of the code, relative to the repo root.
+   - `goal`: `'faster'` for speed-ups; `'same'` for refactors, cleanups, rewrites and dependency removal.
+   - `inputs()`: returns the inputs to record, as a JSON-serializable array.
+   - `run(lib, input)`: returns the output for one input. `lib` is the loaded entry module. A thrown error is recorded as an output too.
+   - Python: `language: 'python'`, `entry: 'pkg/module.py'`, `function: 'name'` and no `run()`. A list input is passed as the function's arguments. Set `python` to an absolute path for a virtualenv. Set `isolate: true` if the code keeps state between calls.
+   - Optional: `protect` (more files agents may not change, such as tests and fixtures) and `docs` (more files that count as documentation).
+3. Commit `mob.config.mjs`, then run `mob init` again. It records the outputs, checks that the code repeats them, times one pass, and runs the self-test.
+
+The inputs are the whole guarantee: a change that alters behavior only on inputs you did not record will land. Make them:
+
+- **Broad:** every option and mode, edge cases (empty, huge, unicode, malformed), error paths, and the real range of use. Several thousand inputs is normal.
+- **Deterministic:** generate them with a seeded random source, never `Math.random()` or the clock, or read them from committed sample files. Mob refuses inputs that change between runs.
+- **Weighted for timing (goal `faster`):** include large inputs so one pass takes roughly 100 ms to a few seconds. Speed is measured on the recorded inputs, so it should match real use.
+- **Clean per input:** `run()` must not depend on earlier inputs. `mob init` checks this, running the inputs forward and backward, and stops with the input that differs.
+
+## 4. Read the self-test
+
+The second `mob init` plants small bugs in the code, one at a time, and reports:
+
+- **refused:** the recorded outputs caught it. Good.
+- **got past, Mob found an input that shows it:** a real gap. Run `mob init --force --fix`. This adds those inputs to `mob.inputs.json`, commits them, and records again.
+- **got past, no input shows a difference:** usually a change that does nothing, such as deleting a redundant line. Skim the list.
+- **never run:** functions no input reaches. A swarm can break them freely. Add inputs that reach the ones that matter, commit, and run `mob init --force`.
+
+On large codebases, `--bugs=300` plants a random sample instead of every possible bug, which is faster.
+
+Report the numbers to the user in one line ("the inputs caught 84% of planted bugs; 27 functions are never run"). This is how much the gate can be trusted.
+
+## 5. Turn it on for agents
+
+`mob init` adds a Mob section to `AGENTS.md`. Commit it and land it through the gate: `git push mob HEAD:main`. From now on, main changes only through the gate.
+
+To mirror every landed change to the usual remote, run init with `--forward=origin`. To pull landed changes into the repo by hand, run `git pull mob main`.
+
+## 6. Brief the swarm
+
+Give each agent its own clone of the gate: `git clone -o mob <repo>/.mob/gate.git <dir>`. Then give them the same short brief:
+
+```text
+Goal: <make X faster | rewrite X in Y | remove dependency Z>, without changing any output.
+Work in <dir>. Land each improvement with `git push mob HEAD:main`; read the AGENTS.md Mob section first.
+A refused push prints why. Fix it or try another idea; never work around the gate.
+If refused as stale, run `git pull --rebase mob main` and push again.
+Keep pushing small improvements until you run out of ideas.
+```
+
+Mob does not start or manage agents. Use whatever runs them (Amp threads, Claude Code sessions, a script). Parallel pushes are safe: the gate judges them one at a time, against the current main.
+
+## 7. Track progress
+
+- `mob status`: speed against the original, landed and refused counts, refusal reasons, and recent pushes. Add `--json` for a machine-readable version.
+- `mob check <rev>`: runs the gate on a commit without landing it.
+
+Escalate to the user only when a run stalls (no landings for hours), the goal is reached, or the self-test shows gaps you cannot close.
+
+## Rules
+
+- Never edit `mob.config.mjs` or `.mob/` after setup. The gate refuses those commits. Changing the contract means a new `mob init --force`, and that is the user's decision.
+- Never set `sandbox: false` for code agents write.
+- `mob init --force` clears the gate and its history. Do not run it while a swarm is pushing.
