@@ -130,6 +130,7 @@ Mob/
 ├── SKILL.md                    # Setup guide for coding agents
 └── web/
     ├── index.html              # mob.computer
+    ├── llms.txt                # mob.computer/llms.txt: what agents read
     ├── assets/                 # Logo, favicons, social cards
     └── font/                   # Geist Mono
 ```

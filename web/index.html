@@ -8,6 +8,7 @@
     <link rel="icon" href="/assets/favicon.ico">
     <link rel="icon" href="/assets/favicon.png" type="image/png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Mob for agents">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Mob">
     <meta property="og:url" content="https://mob.computer/">
@@ -67,12 +68,27 @@
         letter-spacing: .14em;
         line-height: 1.4;
       }
+      .agents {
+        position: fixed;
+        top: 24px;
+        left: 28px;
+        z-index: 1;
+        color: #0000EE;
+        text-decoration: none;
+        font-family: "Geist Mono", ui-monospace, monospace;
+        font-size: 15px;
+        letter-spacing: .14em;
+      }
+      .agents:hover { text-decoration: underline; }
+      .agents:focus-visible { outline: 2px solid #0000EE; outline-offset: 4px; }
       @media (max-width: 600px) {
+        .agents { top: 18px; left: 22px; }
         .page-link { padding: 24px; }
       }
     </style>
   </head>
   <body>
+    <a class="agents" href="/llms.txt">Agents</a>
     <a class="page-link" href="https://discord.gg/Ymfn99CrvM" target="_blank" rel="noopener">
       <span class="logo-anchor">
         <img class="logo" src="./assets/m-logo.png" alt="Mob" width="954" height="630" decoding="sync">
