@@ -24,7 +24,7 @@ Mob is that referee. You write down once what "correct" means: these inputs must
 
 Large, ambitious projects where many agents attack one codebase at once, and where "correct" can be checked by running the code:
 
-- **Speed-ups.** "Make this 3× faster without changing a single output." The swarm tries thousands of ideas, and only the real wins land.
+- **Speed-ups.** "Make this 10× faster without changing a single output." The swarm tries thousands of ideas, and only the real wins land.
 - **Rewrites and ports.** Move a library to new internals, a new language target or a new architecture. The old version's outputs are the spec the new one must match.
 - **Refactors and cleanups at scale.** Remove a dependency, split a module or modernize a codebase, with `goal: 'same'` guaranteeing behavior doesn't move.
 - **Anything with a clear answer key.** Parsers, formatters, compilers, engines, converters, data pipelines: code where the same input should always give the same output.
