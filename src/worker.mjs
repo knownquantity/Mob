@@ -16,6 +16,9 @@ import { performance } from 'node:perf_hooks'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 process.emitWarning = () => {}
+// If the gate stops (Ctrl-C, a killed hook), stop too instead of running on alone.
+const parent = process.ppid
+setInterval(() => { if (process.ppid !== parent) process.exit(1) }, 500).unref()
 const job = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
 const config = (await import(pathToFileURL(job.config).href)).default
 const inputs = JSON.parse(fs.readFileSync(job.inputs, 'utf8'))
