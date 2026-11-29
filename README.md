@@ -20,9 +20,9 @@ We think the answer isn't better review, but no review. Write down once what "co
 
 In the swarm era, progress should be a function of tokens, ambition and the quality of the check. Mob is the check, and it lets developers set their swarms free. Its answer key is a recording of what your code does today, and Mob tests that answer key before trusting it: it plants bugs and makes sure the recording notices. Humans stop reading diffs and do the one job left: choosing the goal.
 
-## What it's for
+## Use cases
 
-Large, ambitious projects where many agents attack one codebase at once, and where "correct" can be checked by running the code:
+Mob is intended for large, ambitious projects where many agents attack one codebase at once, and where "correct" can be checked by running the code:
 
 - **Speed-ups.** "Make this 10× faster without changing a single output." The swarm tries thousands of ideas, and only the real wins land.
 - **Rewrites and ports.** Move a library to new internals, a new language target or a new architecture. The old version's outputs are the spec the new one must match.
