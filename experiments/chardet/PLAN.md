@@ -23,7 +23,7 @@ The relicensing is disputed. Mark Pilgrim, chardet's original author, says the m
 - If 7.7.0 is 0BSD, the port may use any license.
 - If Pilgrim is right, 7.7.0 is LGPL-2.1-or-later in substance, and so is the port.
 
-Licensing the port **LGPL-2.1-or-later, in its own repository** (like the Stockfish plan's GPL port) is valid in both cases, since 0BSD allows it; 0BSD for the port is simpler for users but bets that the dispute goes the maintainer's way. That is the owner's decision. Either way:
+Licensing the port **LGPL-2.1-or-later, in its own repository** (like the Stockfish plan's GPL port) is valid in both cases, since 0BSD allows it; 0BSD for the port is simpler for users but bets that the dispute goes the maintainer's way. **Decided (Nov 29): 0BSD**, the same license as chardet 7.7.0 and the other Rust port, in its own repository: [knownquantity/chardet-exact](https://github.com/knownquantity/chardet-exact). This accepts the bet above. Either way:
 
 - The port lives in its own repo, never in Mob. The target repo `setup.mjs` makes contains chardet's code and keeps chardet's LICENSE.
 - Mob stays MIT. Mob only runs the code as a separate program in its sandbox. This folder holds only Mob's own scripts and pins (URLs, hashes, Wikipedia revision numbers); every piece of chardet code and test data is downloaded by `setup.mjs`.
