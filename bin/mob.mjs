@@ -49,6 +49,7 @@ Next:
 
   // Step 2: record and turn on the gate.
   const branch = flag('branch', 'main')
+  try { sh('rev-parse', '--verify', '--quiet', 'HEAD') } catch { fail('this repository has no commits yet; commit your code and mob.config.mjs first') }
   if (sh('rev-parse', '--abbrev-ref', 'HEAD') !== branch) fail(`check out ${branch} first (or pass --branch=<name>)`)
   if (sh('status', '--porcelain', '--', 'mob.config.mjs', 'mob.inputs.json')) fail('commit mob.config.mjs (and mob.inputs.json) first; the gate records from the committed version')
   if (fs.existsSync(p.dir)) {
@@ -154,7 +155,7 @@ Next:
   sh('fetch', '--quiet', 'mob')
 
   appendLog(p, { event: 'init', sha: head, inputs: meta.inputs, throws: recorded.throws, goal, noise, selftest: selftest && { planted: selftest.planted, caught: selftest.caught, exposed: selftest.exposed.length, unresolved: selftest.unresolved.length, fixed: selftest.fixed ?? null, neverRun: selftest.neverRun.length } })
-  const agentsNote = writeAgentsSection(root, goal) ? '\n  AGENTS.md: added the Mob section; commit it so agents see it' : ''
+  const agentsNote = writeAgentsSection(root, goal) ? '\n  AGENTS.md: added the Mob section; commit it and land it through the gate (git push mob HEAD:main) so agents see it' : ''
   say(`
 Mob is on.
   recorded:  ${meta.inputs} inputs (${recorded.throws} of them throw, which is recorded too)

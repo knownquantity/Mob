@@ -61,11 +61,14 @@ Mob never asks a model to judge code. It only runs the program and compares resu
 Requires Node 22.13+ and git.
 
 ```sh
-git clone https://github.com/knownquantity/Mob && cd Mob
-cp -r examples/wordfreq /tmp/wordfreq && cd /tmp/wordfreq
+git clone https://github.com/knownquantity/Mob ~/Mob
+npm install -g ~/Mob          # installs the `mob` command
+cp -r ~/Mob/examples/wordfreq /tmp/wordfreq && cd /tmp/wordfreq
 git init -q -b main && git add -A && git commit -qm wordfreq
-node ~/Mob/bin/mob.mjs init
+mob init
 ```
+
+Without `npm install -g`, run `node ~/Mob/bin/mob.mjs` wherever these steps say `mob`.
 
 Then, as an agent would:
 
