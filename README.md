@@ -31,7 +31,7 @@ Mob is intended for large, ambitious projects where many agents attack one codeb
 
 It is NOT for work where "correct" is a matter of taste, such as UI design or product copy. It also doesn't fit code whose output changes from run to run.
 
-## The first result
+## Results
 
 20 agents running a cheap model (DeepSeek V4.1 Flash) pushed to a private copy of [commonmark.js](https://github.com/commonmark/commonmark.js) for 8 hours. Nobody read the code.
 
