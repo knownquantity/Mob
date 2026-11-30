@@ -212,6 +212,7 @@ Mob/
 │   ├── stockfish-rewrite/      # Results after the run
 │   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
 │   └── pdfminer-trial.md       # Mob on pdfminer.six, the first Python library
+├── hermes/                     # Plugin for Hermes Agent (in progress)
 ├── SKILL.md                    # Setup guide for coding agents
 └── web/
     ├── index.html              # mob.computer
