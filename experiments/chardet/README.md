@@ -15,13 +15,19 @@ node ../../../../bin/mob.mjs init --fix   # build, record the original's answers
 cd -
 node experiments/chardet/starter.mjs     # lands the AGENTS.md section and the first ported piece; checks broken Rust is refused
 node experiments/chardet/judge.mjs        # hidden tests and holdout: the gate's main against the original
+node experiments/chardet/timing.mjs       # speed: compiled chardet 7.7.0, the pure-Python original and the port, on all three sets
+
+MOB_API_KEY=... node experiments/chardet/run.mjs --agents=8 --hours=2    # the swarm (the planned trial); --agents=20 --hours=16 for a full run
 ```
+
+`run.mjs` gives each agent its own clone of the gate and a role: a different unported function, or a group of small ones in one file, whose chardet callees are already ported (leaves first; recomputed whenever main moves). Each agent asks the model (DeepSeek V4.1 Flash on the OpenCode Go endpoint by default, thinking low; `--model`, `MOB_MODEL_BASE_URL`, `PUSHMAIN_THINKING` change them) for SEARCH/REPLACE edits in `chardet/` and `rust/src/`, commits them on the newest main and pushes with `git push mob HEAD:main`; a push that lost the race to another landing is applied again on the new main. The gate's answer (compiler errors, the first differing answer) goes back to the agent with its next prompt. Progress is Python statements left in `chardet/`. After 20 failed model calls in a row the run pauses with the clock frozen and tries one call every hour. It stops after 4 active hours without fewer Python statements than ever before, or the `--hours` limit (16 by default), then runs `judge.mjs` once and writes `<work dir>/data/run/final.json`. State is saved after every landing and every 15 seconds in `data/run/state.json`; restarting resumes. `--fake=experiments/chardet/fake-model.mjs` replaces the model with a script, to test the runner without model calls.
+
+`selftest.mjs` reruns `mob init`'s self-test on the gate's current main, Python and Rust, in a fresh copy (`<work dir>/selftest`), without touching the gate.
 
 `judge.mjs [rev] [--set=hidden|holdout]` builds and runs any commit of the target, writes `<work dir>/data/judge-<commit>.json`, and also reports how many test files each version labels right by chardet's own rule, and how many Python statements are left. Answers are cached per commit, so the original runs once.
 
 The work directory is `experiments/.work/chardet` (git-ignored; `PUSHMAIN_DIR` overrides it). It holds the downloads, `original/` (the wheel's code, used only by the scripts), `target/` (the swarm's repo, with `.mob/` after init), and `hidden/` and `holdout/`, which no gate job can read: the sandbox shows a job only its own folder, the toolchain and the vendored crates.
 
-The swarm driver is not written yet (PLAN.md, section 7). Agents work in clones of `target/.mob/gate.git` and push with `git push mob HEAD:main`.
 
 ## Files
 
@@ -31,6 +37,9 @@ The swarm driver is not written yet (PLAN.md, section 7). Agents work in clones 
 - `template/`: what the target repo starts with: `mob.config.mjs`, `mob_entry.py` (the four answers), `build.sh`, the empty crate in `rust/`, and `AGENTS.md`, the porting guide.
 - `starter.mjs`: the first pushes through the gate.
 - `judge.mjs`: the final judgement.
+- `run.mjs`, `units.py`: the swarm, and the list of functions left to port with what each calls. `fake-model.mjs`: a scripted model for testing `run.mjs`.
+- `selftest.mjs`: the self-test on the current main, Python and Rust.
+- `timing.mjs`, `timing.py`: the speed target.
 
 ## Checked
 
@@ -41,4 +50,7 @@ On an 8-core orb, 2026-11-29:
 - `mob init --fix` on the original: builds the empty crate in the sandbox, records the 3,817 answers (none throw), and the unchanged code repeats them in both orders without `isolate`. Self-test: 1,486 of 2,202 planted bugs refused; the search exposed 13 more, `--fix` added 7 inputs (3,824 recorded in all) and all 13 are now refused: 1,499 of 2,202 (68%). Details: [results/chardet-rewrite/selftest.md](../../results/chardet-rewrite/selftest.md).
 - `starter.mjs`: a push whose Rust does not compile is refused as `build-failed` with the compiler's error; the ASCII check ported to Rust lands with all 3,824 answers identical.
 - A deliberately wrong port of the same check (NUL bytes allowed up to 50% instead of 5%) is refused: 4 recorded answers differ. The same wrong port gives the original's answers on all 3,138 hidden files and all 2,658 holdout inputs, so only the practice set's edge cases catch it.
+- `run.mjs` with `fake-model.mjs` and 4 agents on a copy of the gate (no model calls): agent 1's port of `_utils.count_deleted` landed (2,736 → 2,731 Python statements), and `judge.mjs` then found all hidden and holdout answers identical. Broken Rust was refused as `build-failed`, an answer-changing edit as `changed-output`, and an edit whose SEARCH matched nothing as `bad-edit`. After 20 failed calls in a row the run paused for 16 s with the clock frozen, then resumed when the test call worked. It stopped at its `--hours` limit. A second run, killed after 30 s and restarted, resumed from its saved state and stopped by the stall rule.
+- `selftest.mjs` on main after `starter.mjs` (the first Rust self-test): Python 1,506 of 2,195 planted bugs refused; Rust 9 of 11 refused, 1 more shown by an input the search found, and 1 that did not compile and is not counted ([details](../../results/chardet-rewrite/selftest.md)).
+- `timing.mjs` on main after `starter.mjs`, one core (`TIMING_CORES=7`), median of 3 passes of `detect()`: the compiled wheel does 2,215 / 1,191 / 1,516 inputs/s on the practice, hidden and holdout sets; the pure-Python original 646 / 290 / 391; the port 639 / 284 / 389. Compiled chardet is 3.4–4.1× faster than the original, and that is the target for the speed phase.
 - `judge.mjs` on main after `starter.mjs`: 3,138 of 3,138 hidden files and 2,658 of 2,658 holdout inputs identical. Both versions label 3,128 of the 3,138 test files right by chardet's own rule (99.7%, as chardet's README says). Python statements: 2,747 in the original, 2,736 after the first piece.

@@ -64,7 +64,7 @@ print(right)`
 
 // How far the port is: Python statements left in chardet/ (parsed, never
 // run) and Rust lines in rust/src, for a built tree.
-function progress(tree) {
+export function progress(tree) {
   const script = `import ast, os, sys
 py = 0
 for d, _, fs in os.walk(os.path.join(sys.argv[1], "chardet")):

@@ -84,11 +84,11 @@ It will not fit in one night. Estimate: **3–6 nights** for 20 agents on a chea
 | M2 | Python-exact codecs: for each of the 86 encodings, the same accept/reject and characters as CPython 3.13.15 (single-byte tables, Shift_JIS 2004, CP932, EUC-JIS-2004, EUC-KR, CP949, Johab, GB18030, Big5-HKSCS, HZ, ISO-2022, UTF-7), and `unicodedata.category` | No `bytes.decode` / `codecs` / `unicodedata` call left on the detection path |
 | M3 | Models and scoring: load `models.bin` and the other model files, the statistical kernel, language scoring, structural analysis, confusion resolution | All scoring in Rust |
 | M4 | Orchestrator, post-processing, names, `detect`/`detect_all`/`UniversalDetector` in Rust; `chardet/` becomes a thin API shim | Hidden and holdout identical; Python statements down to the shim |
-| M5 | Speed: record the finished port again with goal `faster` | Faster than compiled chardet 7.7.0 (its README: 3,125 files/s) |
+| M5 | Speed: record the finished port again with goal `faster` | Faster than compiled chardet 7.7.0: measured by `timing.mjs` on one core at 2,215 / 1,191 / 1,516 inputs/s on the practice / hidden / holdout sets, 3.4–4.1× the pure-Python original (chardet's README says 3,125 files/s on its own machine) |
 
 **Biggest risk: M2.** chardet decides what an encoding is partly by asking CPython's codecs whether the bytes decode. CPython's CJK codecs are thousands of lines of C with their own edge cases, and Rust crates such as `encoding_rs` follow the WHATWG standard instead, which differs. The tables can be generated from Python itself (by a `build.rs` that runs the pinned Python inside the sandbox, or by an agent), but the multi-byte and stateful ones need care. If M2 stalls, the fallback showcase is "everything in Rust except the codec checks, which still call Python", which is still proven identical.
 
 ## 7. Not ready yet
 
-- **The swarm driver.** `run.mjs` for the commonmark.js and Prettier runs has its own copy of the gate. For chardet the gate is Mob itself (`git push mob HEAD:main`), so the driver needs to: give each of 20 agents one unported function (from the Python statements left), ask the model for SEARCH/REPLACE edits in `chardet/` and `rust/`, commit and push to the gate, return the refusal reason (compiler errors included) to the agent, and stop on stall. It reuses `experiments/provider.mjs` and `MOB_API_KEY`.
+- **The swarm driver** is written (`run.mjs`, see the README) and tested with a scripted model only. No real model call has been made.
 - **Speed phase settings** (M5), decided once the port is done.

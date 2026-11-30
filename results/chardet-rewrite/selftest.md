@@ -27,3 +27,20 @@ An earlier version of the inputs, without real ZIP documents, media containers a
 What it says: two thirds of all possible small bugs in chardet are refused outright, every bug the search could expose is now refused too, and what remains is concentrated in code detection does not use and in exact boundary values. It also shows why the practice set needs its edge cases: a wrong Rust port of the ASCII check (NUL bytes allowed up to 50% instead of 5%) is refused by 4 practice inputs but gives the original's answer on every one of chardet's 3,138 test files and all 2,658 holdout inputs.
 
 The full list is in the `.mob/selftest.json` the run writes.
+
+## Rerun with Rust (2026-11-30)
+
+The self-test now plants bugs in Rust files too, when the project has a build step: operator swaps, `&&`/`||`, `true`/`false` and deleted statements, each compiled before it is checked. [`experiments/chardet/selftest.mjs`](../../experiments/chardet/selftest.mjs) ran it on the gate's main after `starter.mjs`: the original Python, with the ASCII check (`pipeline/ascii.py`) moved to `rust/src/ascii.rs`, and the 3,824 recorded inputs (no `--fix`). 53 minutes on 8 cores.
+
+| | Python | Rust |
+|---|---:|---:|
+| Places a bug was planted | 2,195 | 12 |
+| Did not compile (not counted) | — | 1 |
+| Refused by the recorded inputs | 1,506 | 9 of 11 |
+| Got past them, and the search found an input that shows it | 4 | 1 |
+| Got past them, and no input Mob tried shows any difference | 685 | 1 |
+
+- The Rust bug the search found: counting bytes that are *not* NUL instead of NUL bytes (`b == 0` → `b != 0`) only changes the answer for ASCII text with a few NULs, which the practice set has only alongside other non-text bytes. `mob init --fix` would add the input it found (`"\u0000auwin kamimakgtayaw"`).
+- The one that got past: `data.is_empty() || !data.is_ascii()` → `&&`. For any non-empty input both give the same answer, and chardet never calls this check on empty input, so it changes nothing.
+- The one that did not compile: `<=` → `<` in `nulls as f64 / data.len() as f64 <= …`, which Rust reads as the start of a generic type.
+- The Python numbers moved a little from the first run because `ascii.py` is now a thin wrapper (2,195 places instead of 2,202), and the 7 inputs `--fix` added are now part of the recording; the 4 Python bugs the search found this time are three in the CJK structural checks (`structural.py`) and one in post-processing (`postprocess.py`).

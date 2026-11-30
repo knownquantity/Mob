@@ -218,7 +218,7 @@ function selftestReport(t) {
   const show = (x, n) => { const j = JSON.stringify(x); return j.length > n ? j.slice(0, n) + '…' : j }
   const tried = t.planted + (t.noBuild?.length ?? 0)
   const lines = ['', `Self-test: planted ${t.planted} bugs, one at a time${tried === t.sites ? ', at every place in the code where one fits' : ` (of ${t.sites} places)`}.`, `  ${t.caught} refused by the recorded outputs.`]
-  if (t.rust) lines.push(`  Rust: ${t.rust.caught} of ${t.rust.planted} planted bugs refused${t.rust.exposed ? `, ${t.rust.exposed} more shown by an input Mob found` : ''}; ${t.rust.noBuild} more did not compile and are not counted.`)
+  if (t.rust) lines.push(`  Rust: ${t.rust.caught} of ${t.rust.planted} planted bugs refused${t.rust.exposed ? `, ${t.rust.exposed} more shown by an input Mob found` : ''}; ${t.rust.noBuild} more did not compile and ${t.rust.noBuild === 1 ? 'is' : 'are'} not counted.`)
   if (t.fixed) {
     lines.push(`  ${t.exposed.length} got past them, but Mob found an input that shows each one. Added ${t.fixed.added} inputs to mob.inputs.json (committed ${t.fixed.commit.slice(0, 7)}) and recorded again.`)
     lines.push(`  Checked again: ${t.fixed.nowCaught} of those ${t.fixed.of} are now refused. In total ${t.caught + t.fixed.nowCaught} of ${t.planted} planted bugs are refused.`)

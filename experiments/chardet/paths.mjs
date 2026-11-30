@@ -25,6 +25,12 @@ export const PINS = {
     url: 'https://files.pythonhosted.org/packages/py3/c/chardet/chardet-7.7.0-py3-none-any.whl',
     sha256: '11cf9b719ea3675a2a7d8a3071bbe4d7ea24b26bfe39a51588d515ddd05cacad'
   },
+  // The compiled wheel (mypyc + Cython) for CPython 3.13 on x86-64 Linux: the
+  // speed the port has to beat. Used only by timing.mjs.
+  compiledWheel: {
+    url: 'https://files.pythonhosted.org/packages/ca/04/0b5fd38375ae182cec6446dd3121aaff5ae18fd12b98b10161a58b720db9/chardet-7.7.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl',
+    sha256: 'c519c10c315a675bcfd4b55c0e0de1859ca5a39881d8f69750500102c2fc5d2f'
+  },
   // chardet/test-data at the commit tagged 7.7.0: 3,138 labelled files.
   testData: {
     url: 'https://codeload.github.com/chardet/test-data/tar.gz/b0c0d206913ba118ffea2f7d306883e7a4a76db7',
