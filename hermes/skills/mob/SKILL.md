@@ -120,6 +120,7 @@ Do steps 1 to 5 yourself, then run the swarm as `delegate_task` children. Mob's 
 
 1. **Config, before the session starts** (`hermes config set <key> <value>`, then `/new`):
    - `delegation.max_concurrent_children`: the swarm size. The default is 10.
+   - `delegation.oneshot_max_children`: the swarm size too, for a one-shot run (`hermes chat -q`). The default is 2.
    - `delegation.model` (and `delegation.provider`): an inexpensive model for the children; your own session can stay on a stronger one.
    - `delegation.worktree_isolation`: leave it `false`. Each child works in its own clone of the gate instead.
 2. **Clones:** one per child, outside the repo: `git clone -q -o mob <repo>/.mob/gate.git <repo>-agents/<n>`.

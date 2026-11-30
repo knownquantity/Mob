@@ -14,6 +14,13 @@ hermes plugins enable mob
 
 Then ask Hermes to set up Mob on your repo and run a swarm on your goal. It follows the bundled skill (`mob:mob`).
 
+Set the swarm size before you start. Hermes runs 10 sub-agents at once by default, and only 2 in a one-shot run (`hermes chat -q`):
+
+```sh
+hermes config set delegation.max_concurrent_children 20
+hermes config set delegation.oneshot_max_children 20   # only for one-shot runs
+```
+
 ## What it adds
 
 - **Skill `mob:mob`:** Mob's [`SKILL.md`](../SKILL.md), plus how to run the swarm as `delegate_task` sub-agents.
