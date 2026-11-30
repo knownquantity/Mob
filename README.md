@@ -203,6 +203,30 @@ The swarm found no real speed-up: its one landing measured 1.026× during the ru
 
 Full report in [`results/prettier-speedup/`](results/prettier-speedup/): [data](results/prettier-speedup/swarm-a.json), [chart](results/prettier-speedup/swarm-a.svg), [setup and fixed rules](results/prettier-speedup/setup.md).
 
+### semver speed-up
+
+10 [Hermes Agent](https://github.com/NousResearch/hermes-agent) sub-agents (Swarm A), driven by Mob's [Hermes plugin](hermes/), pushed to a private copy of [semver](https://github.com/npm/node-semver) 7.8.6. Hermes was asked once, in one sentence, to run the swarm; it set everything up itself. semver's official tests and 47,760 unseen inputs were hidden from the swarm and used only at the end.
+
+| | Swarm A |
+|---|---|
+| Active time | 36 minutes |
+| Agents | 10 Hermes sub-agents, 2 rounds |
+| Speed vs the original, recorded inputs | **2.29×** |
+| Official tests broken (of 23,452 checks) | **0** |
+| Differences on unseen inputs (of 47,760) | **0** |
+| Changes landed | 4 |
+| Changes refused | 9 |
+| · not faster | 8 |
+| · speed-up not reproducible | 1 |
+| · changed the output | 0 |
+| Model calls | 1,300 (160 in a first attempt that ran out of memory) |
+| Tokens | 62.3M (61.6M input, 59.6M of it cached; 0.74M output) |
+| Machine | 2 cores, 3.9 GB memory |
+
+The four landings cache parsed versions and ranges so semver stops redoing the same work. The run also found two setup problems, both now handled: Mob's own `mob init` missed a `.gitignore` that hid its config, and Hermes needed `lsp.enabled: false` to fit 10 agents in memory (the plugin now says so).
+
+Full report in [`results/semver-hermes/`](results/semver-hermes/README.md): [the landed changes](results/semver-hermes/landed.patch), [setup and scripts](experiments/semver-hermes/).
+
 ## Layout
 
 ```text
