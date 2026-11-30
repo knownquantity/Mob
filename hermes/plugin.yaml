@@ -1,0 +1,12 @@
+name: mob
+version: 0.1.0
+manifest_version: 2
+description: "Mob (https://mob.computer) for Hermes swarms: sub-agents push straight to main, and Mob lands a push only if every recorded output stays byte-identical. Adds the Mob setup and swarm skill, a mob_status tool, /mob status, and a guard that keeps agents away from the gate's files."
+author: mobcomputing
+license: MIT
+homepage: https://mob.computer
+tags: [swarm, git, merge-gate, testing]
+provides_tools:
+  - mob_status
+provides_hooks:
+  - pre_tool_call

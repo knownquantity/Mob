@@ -1,3 +1,31 @@
 # Mob for Hermes Agent
 
-A plugin that lets a [Hermes Agent](https://github.com/NousResearch/hermes-agent) swarm push straight to main through Mob. In progress.
+Hermes runs the swarm, Mob decides what lands. This [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin lets a swarm of Hermes sub-agents push straight to main through [Mob](https://mob.computer): a push lands only if every recorded output stays byte-identical (and, for goal `faster`, the code gets faster).
+
+## Install
+
+Needs Mob first: Node 22.13+, git, bubblewrap on Linux, and `npm install -g @mobcomputing/mob`.
+
+```sh
+git clone https://github.com/mobcomputing/Mob /tmp/Mob
+cp -r /tmp/Mob/hermes ~/.hermes/plugins/mob
+hermes plugins enable mob
+```
+
+Then ask Hermes to set up Mob on your repo and run a swarm on your goal. It follows the bundled skill (`mob:mob`).
+
+## What it adds
+
+- **Skill `mob:mob`:** Mob's [`SKILL.md`](../SKILL.md), plus how to run the swarm as `delegate_task` sub-agents.
+- **Tool `mob_status`:** `mob status --json` for the agent riding the swarm.
+- **`/mob status`** in a chat, and **`hermes mob status [--json]`** in a terminal.
+- **A guard** (`pre_tool_call`): blocks edits to `mob.config.mjs` and `.mob/` and force pushes to the gate, and asks before `mob init --force`. The gate refuses commits to those files anyway; the guard also protects the gate itself.
+
+## Test
+
+```sh
+python3 -m unittest discover hermes/tests   # from the Mob repo root
+hermes plugins validate hermes
+```
+
+When Mob's `SKILL.md` changes, copy it to `skills/mob/SKILL.md` again and keep the Hermes section at the end; the test checks this.
