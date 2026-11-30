@@ -10,17 +10,13 @@ from pathlib import Path
 _SKILLS = Path(__file__).parent / "skills"
 
 
-def _mob():
-    found = shutil.which("mob")
-    return [found] if found else ["npx", "-y", "@mobcomputing/mob"]
-
-
 def _run_mob(args, repo):
-    try:
-        done = subprocess.run(_mob() + args, cwd=repo or None, capture_output=True, text=True, timeout=1800)
-    except FileNotFoundError:
+    mob = shutil.which("mob")
+    if not mob:
         return 127, "", "mob is not installed: run `npm install -g @mobcomputing/mob` (needs Node 22.13+)"
-    except NotADirectoryError:
+    try:
+        done = subprocess.run([mob] + args, cwd=repo or None, capture_output=True, text=True, timeout=1800)
+    except (FileNotFoundError, NotADirectoryError):
         return 2, "", f"not a directory: {repo}"
     return done.returncode, done.stdout, done.stderr
 
