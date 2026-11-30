@@ -1,5 +1,19 @@
 # Prettier push-to-main: setup notes (2026-11-28)
 
+## Fixed rules (decided before the start; nothing changes them during the run)
+
+| rule | setting |
+| --- | --- |
+| Model | DeepSeek V4.1 Flash (`--model=deepseek-v4.1-flash`) |
+| Agents | 20; agents 1-5 are assigned to big structural rewrites from the start, the other 15 are split across the profile's hot spots |
+| Thinking | capped at low effort from the start (`reasoning_effort: low` on every call) |
+| What lands | every recorded output byte-identical, and faster than main in two paired timing runs (95% lower bound ≥ 1.0) |
+| Stop | 4 active hours with no landing at least 3% faster than main, or 16 active hours in total; smaller gains still land but do not reset the clock |
+| Allowance runs out mid-run | a pause: when every model call is refused (20 in a row), agents wait, the stop clock freezes (and is rolled back to the first refusal), and the one-line test call is retried hourly; the run resumes from saved progress when it works |
+| Human changes | none during the run; if something breaks, the run stops and is reported as it happened |
+
+The run records these in `data/state.json` (`fixedRules`) when it starts, and `finish.mjs` copies them into `results/pushmain-prettier.json`.
+
 Prepared only. No swarm has run. Two one-line model calls were made: one `--ping` and nothing else in bulk (the self-test and `--print-prompt` make no model calls).
 
 Code: `bench/pushmain-prettier/` (adapted from the commonmark.js harness `bench/pushmain/`, downloaded from thread T-01a21f93-184f-76ad-97de-9eed0d3078ac). Same gate, agent loop, controller, stop rule, and report format.

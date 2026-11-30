@@ -180,6 +180,35 @@ Full reports, with each run's speed-over-time chart, are in [`results/commonmark
 
 The DeepSeek code: [`mob-speedup`](https://github.com/knownquantity/commonmark.js/tree/mob-speedup), the original 0.31.2 plus the 41 landed changes, one commit each, as the gate let them in.
 
+### Prettier speed-up
+
+20 agents on DeepSeek V4.1 Flash pushed to a private copy of [Prettier](https://github.com/prettier/prettier) 3.10.1, under rules fixed before the start. Prettier's 36,796 tests and 1,153 real files from 11 repositories were hidden from the swarm and used only at the end. The owner cancelled the run after 2.7 active hours, when it was clear no real gain was coming.
+
+| | DeepSeek V4.1 Flash |
+|---|---|
+| Active hours | 2.7 (cancelled) |
+| Agents | 20 (5 on structural rewrites) |
+| Speed vs the original, recorded files | 0.99× (within timing noise) |
+| Speed vs the original, 1,153 unseen files | 1.01× (within timing noise) |
+| Official tests broken (of 36,796) | **0** |
+| Differences on unseen files (of 2,306 comparisons) | **0** |
+| Changes landed | 1 |
+| Changes refused | 177 |
+| · not faster | 149 |
+| · malformed | 13 |
+| · changed the output | 11 |
+| · clashed with a newer main | 2 |
+| · speed-up not reproducible | 1 |
+| · crashed | 1 |
+| Model calls | 224 |
+| Failed calls | 0 |
+| Empty replies | 42 |
+| Tokens | 4.3M |
+
+The swarm found no real speed-up: its one landing measured 1.026× during the run, and within noise in the final re-timing. The gate still did its job: all 11 changes that altered Prettier's output were refused, and nothing broke.
+
+Full report in [`results/prettier-speedup/`](results/prettier-speedup/): [data](results/prettier-speedup/deepseek-v4.1-flash.json), [chart](results/prettier-speedup/deepseek-v4.1-flash.svg), [setup and fixed rules](results/prettier-speedup/setup.md).
+
 ## Layout
 
 ```text
@@ -201,13 +230,13 @@ Mob/
 │   └── wordfreq-py/            # The same, in Python
 ├── experiments/
 │   ├── commonmark/             # The 20-agent commonmark.js run
-│   ├── prettier/               # Prettier speed-up harness (next run)
+│   ├── prettier/               # Prettier speed-up harness
 │   ├── stockfish/              # Plan for a Stockfish-to-TypeScript port
 │   ├── chardet/                # chardet (Python) to Rust port: setup and judge
 │   └── provider.mjs            # Calls the model API for experiment swarms
 ├── results/
 │   ├── commonmark-speedup/     # DeepSeek and GLM-5.3 runs: data, charts, analysis
-│   ├── prettier-speedup/       # Setup now; results after the run
+│   ├── prettier-speedup/       # DeepSeek run: data, chart, setup
 │   ├── chardet-rewrite/        # How good the chardet port's inputs are
 │   ├── stockfish-rewrite/      # Results after the run
 │   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it

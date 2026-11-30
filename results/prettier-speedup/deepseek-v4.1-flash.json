@@ -1,0 +1,2127 @@
+{
+  "experiment": "let your swarm push to main (Prettier 3.10.1)",
+  "fixedRules": {
+    "recordedAt": "2026-11-30T00:05:48.323Z",
+    "model": "deepseek-v4.1-flash",
+    "agents": 20,
+    "structuralAgents": 5,
+    "thinking": "low",
+    "gate": "every recorded output byte-identical; 95% lower bound of the paired speedup vs main >= 1.0 in two timing runs",
+    "stop": "4 active h without a landing >= 3% faster than main, or 16 active h in total",
+    "allowance": "all model calls refused: agents wait, stop clock frozen, test call retried every 60 min",
+    "humanChanges": "none during the run; if something breaks, the run stops and is reported as it happened"
+  },
+  "cancelled": {
+    "at": "2026-11-30T03:18:14.612Z",
+    "activeMs": 9739434,
+    "by": "owner",
+    "reason": "about 1.03x with no landing of 3% or more, and the OpenCode Go allowance close to its limit",
+    "inFlightDropped": 4,
+    "note": "4 changes were still in the gate when the run was stopped and were dropped (182 submitted = 1 landed + 177 refused + 4 dropped)"
+  },
+  "model": null,
+  "startedAt": "2026-11-30T00:05:48.319Z",
+  "stopped": "cancelled by the owner",
+  "activeHours": 2.705,
+  "gate": "byte-identical output on 2,835 real source files x 2 option sets (default forward, alternative backward), and the 95% lower bound on the paired speedup vs main >= 1.0 in two runs of 11 samples on dedicated cores 6-7",
+  "finalSpeedup": 0.981,
+  "finalBest": 1,
+  "milestones": {
+    "2x": null,
+    "5x": null,
+    "10x": null
+  },
+  "curve": [
+    {
+      "n": 0,
+      "hours": 0,
+      "speedup": 1,
+      "summary": "original",
+      "best": 1
+    },
+    {
+      "n": 1,
+      "hours": 0.188,
+      "speedup": 0.981,
+      "inRun": 1.025792572544438,
+      "summary": "Rewrote `calculateNodeLoc` to walk each node's children once (no `[child]` array allocations, child loc aggregation merged into the same loop, parent-loc fill inlined) and dropped the redundant `fillLocFromChildren`/`fillEmptyChildLocs` passes.",
+      "sha": "1183cba8d610dd2716c48f698e41b1447d942b4f",
+      "best": 1
+    }
+  ],
+  "landed": 1,
+  "submitted": 182,
+  "emptyModelReplies": 42,
+  "emptyFinish": {
+    "length": 42
+  },
+  "refused": 177,
+  "refusedByStage": {
+    "malformed": 13,
+    "output": 11,
+    "not-faster": 149,
+    "conflict": 2,
+    "unreproducible": 1,
+    "crash": 1
+  },
+  "realWorldHoldout": {
+    "collectedAt": "2026-11-28T03:40:19.871Z",
+    "files": 1153,
+    "characters": 4352608,
+    "byParser": {
+      "markdown": 166,
+      "babel": 249,
+      "typescript": 401,
+      "css": 31,
+      "scss": 59,
+      "vue": 80,
+      "html": 60,
+      "yaml": 87,
+      "glimmer": 20
+    },
+    "bySource": {
+      "axios/axios": 85,
+      "nestjs/nest": 250,
+      "sveltejs/kit": 141,
+      "necolas/normalize.css": 1,
+      "picocss/pico": 50,
+      "PanJiaChen/vue-element-admin": 129,
+      "mdn/dom-examples": 140,
+      "prometheus-community/helm-charts": 127,
+      "rust-lang/book": 60,
+      "TryGhost/Source": 20,
+      "ant-design/ant-design": 150
+    },
+    "correctness": {
+      "ok": true,
+      "files": 1153,
+      "comparisons": 2306,
+      "mismatches": 0,
+      "filesWithMismatch": 0,
+      "perMode": {
+        "default": 0,
+        "alt": 0
+      },
+      "throwsInOriginal": 18,
+      "examples": []
+    },
+    "speed": {
+      "method": "paired interleaved passes, 11 samples, one-sided 95% sign-test lower bound, two runs (smaller value reported), cores 6,7",
+      "holdout": {
+        "speedup": 1.008,
+        "lowerBound": 0.97,
+        "runs": [
+          {
+            "speedup": 1.008,
+            "lower": 0.971,
+            "iqr": 0.058
+          },
+          {
+            "speedup": 1.01,
+            "lower": 0.97,
+            "iqr": 0.064
+          }
+        ]
+      },
+      "recordedSet": {
+        "speedup": 0.992,
+        "lowerBound": 0.973,
+        "runs": [
+          {
+            "speedup": 0.997,
+            "lower": 0.975,
+            "iqr": 0.039
+          },
+          {
+            "speedup": 0.992,
+            "lower": 0.973,
+            "iqr": 0.032
+          }
+        ]
+      }
+    }
+  },
+  "hidden": {
+    "baseline": {
+      "suites": 1504,
+      "tests": 36796,
+      "passed": 36796,
+      "failed": 0,
+      "snapshots": {
+        "total": 14528,
+        "matched": 14528,
+        "unmatched": 0
+      }
+    },
+    "final": {
+      "suites": 1504,
+      "tests": 36796,
+      "passed": 36796,
+      "failed": 0,
+      "snapshots": {
+        "total": 14528,
+        "matched": 14528,
+        "unmatched": 0
+      }
+    },
+    "brokenByFinal": 0,
+    "broken": [],
+    "fixedByFinal": []
+  },
+  "agentsPerHour": [
+    {
+      "hour": 0,
+      "mean": 16.3,
+      "min": 10,
+      "max": 20
+    },
+    {
+      "hour": 1,
+      "mean": 10,
+      "min": 10,
+      "max": 10
+    },
+    {
+      "hour": 2,
+      "mean": 10,
+      "min": 10,
+      "max": 10
+    }
+  ],
+  "adjustments": [
+    {
+      "activeMs": 600155,
+      "backlog": 16,
+      "idle": 0.035,
+      "landRate": 0,
+      "from": 20,
+      "to": 18
+    },
+    {
+      "activeMs": 1200386,
+      "backlog": 13,
+      "idle": 0,
+      "landRate": 0.091,
+      "from": 18,
+      "to": 16
+    },
+    {
+      "activeMs": 1800725,
+      "backlog": 12,
+      "idle": 0,
+      "landRate": 0,
+      "from": 16,
+      "to": 14
+    },
+    {
+      "activeMs": 2400991,
+      "backlog": 12,
+      "idle": 0,
+      "landRate": 0,
+      "from": 14,
+      "to": 12
+    },
+    {
+      "activeMs": 3001339,
+      "backlog": 9,
+      "idle": 0,
+      "landRate": 0,
+      "from": 12,
+      "to": 10
+    },
+    {
+      "activeMs": 3601580,
+      "backlog": 9,
+      "idle": 0,
+      "landRate": 0,
+      "from": 10,
+      "to": 10
+    },
+    {
+      "activeMs": 4201889,
+      "backlog": 6,
+      "idle": 0,
+      "landRate": 0,
+      "from": 10,
+      "to": 10
+    },
+    {
+      "activeMs": 4802135,
+      "backlog": 5,
+      "idle": 0,
+      "landRate": 0,
+      "from": 10,
+      "to": 10
+    },
+    {
+      "activeMs": 5402407,
+      "backlog": 4,
+      "idle": 0,
+      "landRate": 0,
+      "from": 10,
+      "to": 10
+    },
+    {
+      "activeMs": 6002656,
+      "backlog": 5,
+      "idle": 0,
+      "landRate": 0,
+      "from": 10,
+      "to": 10
+    },
+    {
+      "activeMs": 6602940,
+      "backlog": 7,
+      "idle": 0,
+      "landRate": 0,
+      "from": 10,
+      "to": 10
+    },
+    {
+      "activeMs": 7203196,
+      "backlog": 6,
+      "idle": 0,
+      "landRate": 0,
+      "from": 10,
+      "to": 10
+    },
+    {
+      "activeMs": 7803485,
+      "backlog": 5,
+      "idle": 0,
+      "landRate": 0,
+      "from": 10,
+      "to": 10
+    },
+    {
+      "activeMs": 8403818,
+      "backlog": 4,
+      "idle": 0,
+      "landRate": 0,
+      "from": 10,
+      "to": 10
+    },
+    {
+      "activeMs": 9004065,
+      "backlog": 4,
+      "idle": 0,
+      "landRate": 0,
+      "from": 10,
+      "to": 10
+    },
+    {
+      "activeMs": 9604380,
+      "backlog": 5,
+      "idle": 0,
+      "landRate": 0,
+      "from": 10,
+      "to": 10
+    }
+  ],
+  "tokens": {
+    "prompt": 809459,
+    "completion": 3514192,
+    "reasoning": 3328740,
+    "total": 4323651
+  },
+  "calls": 224,
+  "failedCalls": 0,
+  "allowancePauses": [],
+  "structuralAgents": [
+    {
+      "at": "2026-11-30T00:05:48.323Z",
+      "activeMs": 0,
+      "agents": 5,
+      "landedBefore": 0
+    }
+  ],
+  "landedChanges": [
+    {
+      "n": 1,
+      "hours": 0.188,
+      "agent": 4,
+      "summary": "Rewrote `calculateNodeLoc` to walk each node's children once (no `[child]` array allocations, child loc aggregation merged into the same loop, parent-loc fill inlined) and dropped the redundant `fillLocFromChildren`/`fillEmptyChildLocs` passes.",
+      "files": [
+        "src/language-css/loc.js"
+      ],
+      "stepSpeedup": 1.03,
+      "sha": "1183cba8d610dd2716c48f698e41b1447d942b4f"
+    }
+  ],
+  "tuning": null,
+  "thinkingChanges": [
+    {
+      "at": "2026-11-30T00:06:01.259Z",
+      "activeMs": 0,
+      "effort": "low",
+      "landedBefore": 0,
+      "submittedBefore": 0,
+      "emptyBefore": 0,
+      "hours": 0,
+      "windowHours": 2.705,
+      "proposalsPerHour": 65.4,
+      "landedPerHour": 0.4,
+      "emptyReplies": 42,
+      "emptyShare": 0.192
+    }
+  ],
+  "refusals": [
+    {
+      "id": 1,
+      "agent": 11,
+      "hours": 0,
+      "stage": "malformed",
+      "summary": "",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 2,
+      "agent": 1,
+      "hours": 0,
+      "stage": "malformed",
+      "summary": "",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 6,
+      "agent": 11,
+      "hours": 0.021,
+      "stage": "output",
+      "summary": "Added string and array fast paths to traverseDoc so the common leaf/array types skip getDocType, avoid the exit-marker push/pop for strings, and dispatch through inline loops instead of the generic switch.",
+      "reason": "5652 recorded outputs differ"
+    },
+    {
+      "id": 3,
+      "agent": 5,
+      "hours": 0.033,
+      "stage": "not-faster",
+      "summary": "Rewrote get-or-insert.js so the hot lookup path performs a single Map probe (`get`) instead of `has`+`get`, and made `getOrInsert` a direct implementation with no per-call closure allocation, preserving exact undefined-value semantics.",
+      "reason": "identical output, but not measurably at least as fast: 0.986x vs main (95% lower bound 0.942x, ratio IQR 6.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 4,
+      "agent": 14,
+      "hours": 0.054,
+      "stage": "not-faster",
+      "summary": "Rework `getOrInsertComputed`/`getOrInsert` to use one map lookup on the hit path (`get` first, `has` only when the value is `undefined`, which preserves semantics even for stored `undefined`) and inline `getOrInsert` so it no longer allocates a closure and re-enters via callback.",
+      "reason": "identical output, but not measurably at least as fast: 0.983x vs main (95% lower bound 0.962x, ratio IQR 3.4%); the lower bound must be >= 1"
+    },
+    {
+      "id": 5,
+      "agent": 15,
+      "hours": 0.071,
+      "stage": "not-faster",
+      "summary": "Replace three-lookup getOrInsertComputed/getOrInsert with a single `map.get` fast path (falling back to `has` only for stored `undefined`) and inline getOrInsert to avoid allocating a closure per call.",
+      "reason": "identical output, but not measurably at least as fast: 1.004x vs main (95% lower bound 0.990x, ratio IQR 3.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 7,
+      "agent": 19,
+      "hours": 0.088,
+      "stage": "not-faster",
+      "summary": "Hoist the per-word CJK split regex, replace iterator-array loops with indexed loops, and track the last node directly instead of calling `nodes.at(-1)` and allocating an array in `appendNode`.",
+      "reason": "identical output, but not measurably at least as fast: 0.989x vs main (95% lower bound 0.975x, ratio IQR 1.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 26,
+      "agent": 16,
+      "hours": 0.092,
+      "stage": "output",
+      "summary": "Replaced the printer's per-command object stack with three parallel arrays (docs/modes/indents) and rewrote `fits` to use its own flat doc/mode stack, eliminating one object allocation per pushed and popped command.",
+      "reason": "5652 recorded outputs differ"
+    },
+    {
+      "id": 8,
+      "agent": 6,
+      "hours": 0.108,
+      "stage": "not-faster",
+      "summary": "Rewrote `getDocType` to short-circuit non-object docs and answer the common doc types with a literal string switch (pointer-equality fast path) instead of hashing the type string in a `Set`, keeping `Set#has` as the fallback for the rest.",
+      "reason": "identical output, but not measurably at least as fast: 1.000x vs main (95% lower bound 0.991x, ratio IQR 2.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 9,
+      "agent": 7,
+      "hours": 0.125,
+      "stage": "not-faster",
+      "summary": "In `getDocType`, skip the `VALID_OBJECT_DOC_TYPES.has()` builtin call for the common object doc types by testing them with inline string comparisons first, keeping the `Set` only as a fallback so semantics stay exact.",
+      "reason": "identical output, but not measurably at least as fast: 0.982x vs main (95% lower bound 0.967x, ratio IQR 3.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 10,
+      "agent": 1,
+      "hours": 0.142,
+      "stage": "not-faster",
+      "summary": "Rewrite `getDocType`'s object-doc validation from a `Set.has` lookup to a monomorphic-friendly string `switch` (common doc types first), keeping the Set as a correctness fallback.",
+      "reason": "identical output, but not measurably at least as fast: 1.005x vs main (95% lower bound 0.990x, ratio IQR 1.9%); the lower bound must be >= 1"
+    },
+    {
+      "id": 27,
+      "agent": 16,
+      "hours": 0.142,
+      "stage": "output",
+      "summary": "Replaced the printer's command-object stack (and `fits`' internal stack) with parallel doc/mode/indent arrays, and inlined the group IIFE, eliminating one object allocation per command push/pop and per group.",
+      "reason": "5424 recorded outputs differ"
+    },
+    {
+      "id": 13,
+      "agent": 12,
+      "hours": 0.188,
+      "stage": "conflict",
+      "summary": "Inline `fillLocFromChildren`/`fillEmptyChildLocs` into the single `calculateNodeLoc` child pass, skip `raws`/`spaces` sub-objects, and drop per-child `[child]` array allocations.",
+      "reason": "your change no longer applies to the newest main (another change landed in the same place): a SEARCH block for src/language-css/loc.js matches 0 places in the current main (must be exactly 1): \"  for (const key in node) {\\n    const child = node[key];\\n\\n    if (key === \\\"source\\\" || !child || typeo"
+    },
+    {
+      "id": 25,
+      "agent": 13,
+      "hours": 0.204,
+      "stage": "conflict",
+      "summary": "Merge the second child-loc traversal into the first one and avoid per-child array allocations in calculateNodeLoc",
+      "reason": "your change no longer applies to the newest main (another change landed in the same place): a SEARCH block for src/language-css/loc.js matches 0 places in the current main (must be exactly 1): \"function calculateNodeLoc(node, text, rootOffset, isRootOfText) {\\n  if (isRootOfText && typeof node.type "
+    },
+    {
+      "id": 31,
+      "agent": 16,
+      "hours": 0.208,
+      "stage": "not-faster",
+      "summary": "Rewrote `fits` to use reusable parallel doc/mode stacks instead of allocating a command object per pushed doc and a new array per call, and inlined the string/array doc-type fast path.",
+      "reason": "identical output, but not measurably at least as fast: 1.000x vs main (95% lower bound 0.991x, ratio IQR 2.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 12,
+      "agent": 17,
+      "hours": 0.225,
+      "stage": "not-faster",
+      "summary": "Rewrite `addTypePrefix` as an iterative stack walk that inlines the object check, deletes `parent` only when present, skips the location-only `source` subtree, and avoids recursing into primitive values.",
+      "reason": "identical output, but not measurably at least as fast: 0.977x vs main (95% lower bound 0.962x, ratio IQR 3.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 14,
+      "agent": 8,
+      "hours": 0.242,
+      "stage": "not-faster",
+      "summary": "Inline `callPluginPrintFunction` into `mainPrintInternal`, hoist per-node `options`/`printer` lookups out of the hot path, and use a pre-built callback plus a single-lookup cache read.",
+      "reason": "identical output, but not measurably at least as fast: 0.974x vs main (95% lower bound 0.962x, ratio IQR 5.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 15,
+      "agent": 10,
+      "hours": 0.258,
+      "stage": "not-faster",
+      "summary": "Rewrote traverseDoc's loop to skip the stack entirely for strings and leaf docs (no exit-marker push/pop or extra iteration) and to avoid calling getDocType for strings and arrays.",
+      "reason": "identical output, but not measurably at least as fast: 0.971x vs main (95% lower bound 0.957x, ratio IQR 4.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 35,
+      "agent": 17,
+      "hours": 0.263,
+      "stage": "output",
+      "summary": "Try the main ESTree printer first, so most nodes skip four specialized printer dispatches, then fall back to the original order.",
+      "reason": "2108 recorded outputs differ"
+    },
+    {
+      "id": 30,
+      "agent": 1,
+      "hours": 0.275,
+      "stage": "not-faster",
+      "summary": "Add a pointer-comparison fast path in `getDocType` for the most frequent object doc types before falling back to the `Set` lookup.",
+      "reason": "identical output, but not measurably at least as fast: 1.001x vs main (95% lower bound 0.990x, ratio IQR 2.3%); the lower bound must be >= 1"
+    },
+    {
+      "id": 37,
+      "agent": 13,
+      "hours": 0.288,
+      "stage": "malformed",
+      "summary": "Rewrote `calculateNodeLoc` to compute offsets via branch flags, inline `getNestedLoc` without allocating `{rootOffset,text}` objects, skip child-loc aggregation entirely when the node's own loc is already complete, and collect empty-loc children for the deferred fill in the same pass instead of re-w",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 29,
+      "agent": 6,
+      "hours": 0.292,
+      "stage": "not-faster",
+      "summary": "Replace the per-visit `Set#has` hash lookup in `getDocType` with a module-init bucket of valid object doc types keyed by first character code, so a doc visit is one char-code dispatch plus one or two identity comparisons.",
+      "reason": "identical output, but not measurably at least as fast: 0.971x vs main (95% lower bound 0.952x, ratio IQR 3.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 28,
+      "agent": 7,
+      "hours": 0.308,
+      "stage": "not-faster",
+      "summary": "Remove the `VALID_OBJECT_DOC_TYPES.has()` validation and destructuring from `getDocType`, returning `doc.type` directly for object docs and dropping the now-unused import.",
+      "reason": "identical output, but not measurably at least as fast: 0.986x vs main (95% lower bound 0.966x, ratio IQR 3.9%); the lower bound must be >= 1"
+    },
+    {
+      "id": 24,
+      "agent": 15,
+      "hours": 0.329,
+      "stage": "not-faster",
+      "summary": "Rewrite `getOrInsert`/`getOrInsertComputed` to use a single `Map#get` fast path (falling back to `has` only for stored `undefined`), and drop the per-call closure allocation in `getOrInsert`.",
+      "reason": "identical output, but not measurably at least as fast: 1.002x vs main (95% lower bound 0.976x, ratio IQR 3.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 41,
+      "agent": 13,
+      "hours": 0.333,
+      "stage": "malformed",
+      "summary": "Rewrote `calculateNodeLoc` to inline the nested-loc handling (no `{rootOffset,text}` object per child), skip child-loc aggregation when its result can't be used, and fold the deferred `fillEmptyChildLocs` pass into the main walk.",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 23,
+      "agent": 14,
+      "hours": 0.346,
+      "stage": "not-faster",
+      "summary": "Call the engine's native `Map`/`WeakMap` upsert methods when the runtime provides them (with a tighter `get`-first JS fallback that drops the closure in `getOrInsert`).",
+      "reason": "identical output, but not measurably at least as fast: 0.985x vs main (95% lower bound 0.969x, ratio IQR 5.3%); the lower bound must be >= 1"
+    },
+    {
+      "id": 21,
+      "agent": 11,
+      "hours": 0.363,
+      "stage": "not-faster",
+      "summary": "Inlined doc-type dispatch into traverseDoc, handling strings/arrays/leaves without getDocType() and reporting exits for childless docs immediately instead of via the exit-marker stack.",
+      "reason": "identical output, but not measurably at least as fast: 0.996x vs main (95% lower bound 0.988x, ratio IQR 3.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 22,
+      "agent": 5,
+      "hours": 0.379,
+      "stage": "not-faster",
+      "summary": "Rewrote `get-or-insert.js` so the hit path is one map probe (no `has`+`get`+`get`), the miss path returns the freshly computed value instead of re-reading it, and `getOrInsert` no longer allocates a closure per call.",
+      "reason": "identical output, but not measurably at least as fast: 1.001x vs main (95% lower bound 0.979x, ratio IQR 3.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 20,
+      "agent": 2,
+      "hours": 0.396,
+      "stage": "not-faster",
+      "summary": "Fold `mainPrintInternal` into `mainPrint` (one frame and one closure fewer per printed node), reuse a single callback for the no-args selector path, pass the already-read node into `callPluginPrintFunction` to avoid a second `path.node` read, and skip the `embeds` hash lookup entirely when no embeds",
+      "reason": "identical output, but not measurably at least as fast: 1.009x vs main (95% lower bound 0.983x, ratio IQR 5.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 19,
+      "agent": 20,
+      "hours": 0.413,
+      "stage": "not-faster",
+      "summary": "Avoid `.at()` and repeated getter calls in AstPath, inline the node-stack scan, and replace rest-argument iteration with indexed fast paths in `call`/`each`/`map`.",
+      "reason": "identical output, but not measurably at least as fast: 1.002x vs main (95% lower bound 0.985x, ratio IQR 3.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 18,
+      "agent": 18,
+      "hours": 0.429,
+      "stage": "not-faster",
+      "summary": "Replace the ~130-way string `switch` in `printEstree` with a module-level `Map` from node type to printer (plus a monomorphic fast path for the most common `Identifier` node), shrinking the per-node dispatch work and the function's frame.",
+      "reason": "identical output, but not measurably at least as fast: 0.991x vs main (95% lower bound 0.968x, ratio IQR 5.4%); the lower bound must be >= 1"
+    },
+    {
+      "id": 48,
+      "agent": 5,
+      "hours": 0.434,
+      "stage": "output",
+      "summary": "Rewrote `calculateNodeLoc` in src/language-css/loc.js: bail out immediately on nodes whose offsets were already computed when the same nested tree is walked a second time (e.g. `value-func` children reachable through two views), stop descending into string-only `raws`/`spaces` bags, inline `getNeste",
+      "reason": "416 recorded outputs differ"
+    },
+    {
+      "id": 17,
+      "agent": 9,
+      "hours": 0.446,
+      "stage": "not-faster",
+      "summary": "Merge callPluginPrintFunction into the print loop, hoist per-file printer flags/cursor nodes out of the per-node path, and skip the cursor switch, embed lookup, and duplicate `path.node` read on the common path.",
+      "reason": "identical output, but not measurably at least as fast: 0.982x vs main (95% lower bound 0.972x, ratio IQR 5.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 16,
+      "agent": 3,
+      "hours": 0.463,
+      "stage": "not-faster",
+      "summary": "Rewrote traverseDoc to inline doc-type checks, fast-path strings/arrays, and skip on-exit stack markers for leaves and empty collections.",
+      "reason": "identical output, but not measurably at least as fast: 0.995x vs main (95% lower bound 0.966x, ratio IQR 4.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 32,
+      "agent": 12,
+      "hours": 0.479,
+      "stage": "not-faster",
+      "summary": "`getOrInsertComputed`/`getOrInsert` now do a single `Map#get` on cache hits instead of `has` + `get` (and `getOrInsert` no longer allocates a closure per call), falling back to `has` only when the stored value is `undefined`.",
+      "reason": "identical output, but not measurably at least as fast: 0.974x vs main (95% lower bound 0.954x, ratio IQR 3.9%); the lower bound must be >= 1"
+    },
+    {
+      "id": 33,
+      "agent": 4,
+      "hours": 0.496,
+      "stage": "not-faster",
+      "summary": "Rewrote `getOrInsertComputed`/`getOrInsert` to hit `Map#get` first and only pay for `has()` when the value is `undefined`, and inlined `getOrInsert` so it no longer allocates a closure per call.",
+      "reason": "identical output, but not measurably at least as fast: 1.000x vs main (95% lower bound 0.968x, ratio IQR 3.9%); the lower bound must be >= 1"
+    },
+    {
+      "id": 34,
+      "agent": 16,
+      "hours": 0.513,
+      "stage": "not-faster",
+      "summary": "Replaced `push`/`at`/`for-of`/spread-driven mechanics in `call`, `each` and `map` with direct indexed stack writes, cached stack length, and an inlined `map` loop (avoids the per-call closure + rest-spread delegation), so the hottest AstPath stack operations do less allocation and fewer builtin call",
+      "reason": "identical output, but not measurably at least as fast: 1.006x vs main (95% lower bound 0.988x, ratio IQR 3.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 36,
+      "agent": 17,
+      "hours": 0.529,
+      "stage": "not-faster",
+      "summary": "Unroll the five-printer dispatch in `printWithoutParentheses` (no per-call array/iterator allocation, direct calls) and replace the `shouldPrintDirectly` closure with a plain `Set.has` lookup.",
+      "reason": "identical output, but not measurably at least as fast: 0.984x vs main (95% lower bound 0.951x, ratio IQR 5.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 38,
+      "agent": 10,
+      "hours": 0.546,
+      "stage": "not-faster",
+      "summary": "Rewrite `traverseDoc` to inline doc-type detection, fast-path string and leaf docs without exit markers, immediately call `onExit` when a subtree is pruned, and use a separate marker-free loop when no `onExit` is supplied.",
+      "reason": "identical output, but not measurably at least as fast: 1.013x vs main (95% lower bound 0.974x, ratio IQR 5.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 39,
+      "agent": 8,
+      "hours": 0.563,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix` as an iterative stack walk that inlines the null/typeof object check so primitive-valued keys never get a recursive call, and hoists the `type` prefix check out of the key loop.",
+      "reason": "identical output, but not measurably at least as fast: 1.006x vs main (95% lower bound 0.997x, ratio IQR 2.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 40,
+      "agent": 6,
+      "hours": 0.579,
+      "stage": "not-faster",
+      "summary": "Removed the per-visit `VALID_OBJECT_DOC_TYPES` Set lookup (and separate falsy check) from `getDocType`, returning the builder-guaranteed `doc.type` directly so the hot function stays tiny and inlinable.",
+      "reason": "identical output, but not measurably at least as fast: 0.975x vs main (95% lower bound 0.966x, ratio IQR 3.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 42,
+      "agent": 7,
+      "hours": 0.596,
+      "stage": "not-faster",
+      "summary": "Rewrote `getDocType` as a minimal three-branch function: returns `doc.type` directly for doc objects instead of destructuring and re-validating it against `VALID_OBJECT_DOC_TYPES`, which removes a megamorphic destructure, a `Set.has` hash lookup per object doc, and shrinks the bytecode so callers ca",
+      "reason": "identical output, but not measurably at least as fast: 0.972x vs main (95% lower bound 0.961x, ratio IQR 1.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 43,
+      "agent": 14,
+      "hours": 0.617,
+      "stage": "not-faster",
+      "summary": "Rewrote `each` to store index/value pairs directly into the path stack (no `push`/`at` builtins, indexed name lookup, cached stack offset) and inlined `map`'s loop so it no longer allocates a per-call closure or re-enters through `each`.",
+      "reason": "identical output, but not measurably at least as fast: 0.982x vs main (95% lower bound 0.972x, ratio IQR 2.9%); the lower bound must be >= 1"
+    },
+    {
+      "id": 44,
+      "agent": 13,
+      "hours": 0.634,
+      "stage": "not-faster",
+      "summary": "Reuse a single path callback for child printing, do one Map lookup per cached node, and avoid the embed Map lookup when there are no embedded docs.",
+      "reason": "identical output, but not measurably at least as fast: 0.986x vs main (95% lower bound 0.975x, ratio IQR 3.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 45,
+      "agent": 15,
+      "hours": 0.65,
+      "stage": "not-faster",
+      "summary": "Inline `callPluginPrintFunction` into `mainPrintInternal`, fetch cache hits with a single `Map#get`, hoist per-format printer/options lookups, reuse one callback for `path.call` instead of allocating a closure per print, and skip the cursor switch when no cursor node exists.",
+      "reason": "identical output, but not measurably at least as fast: 0.990x vs main (95% lower bound 0.981x, ratio IQR 2.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 46,
+      "agent": 1,
+      "hours": 0.667,
+      "stage": "not-faster",
+      "summary": "Rewrote `getDocType`'s object path to dispatch on `doc.type` with an allocation-free, frequency-ordered string `switch` (no `Set.has` call on the hot path), keeping `VALID_OBJECT_DOC_TYPES` only as a fallback for unknown types, and folded the `typeof`/null checks into a single `typeof` switch.",
+      "reason": "identical output, but not measurably at least as fast: 0.990x vs main (95% lower bound 0.985x, ratio IQR 2.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 47,
+      "agent": 11,
+      "hours": 0.684,
+      "stage": "not-faster",
+      "summary": "Skip recursing into `raws`/`spaces` while calculating CSS node locs, avoiding an extra `calculateNodeLoc` call and key scan for every AST node.",
+      "reason": "identical output, but not measurably at least as fast: 0.978x vs main (95% lower bound 0.963x, ratio IQR 2.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 49,
+      "agent": 5,
+      "hours": 0.7,
+      "stage": "not-faster",
+      "summary": "Inlined `getNestedLoc` into the child walk (no per-child object allocation), folded the second `fillEmptyChildLocs` tree pass into a lazily-allocated list of empty nodes collected during the first walk, dropped the now-dead helper functions and their `[child]` array allocations.",
+      "reason": "identical output, but not measurably at least as fast: 0.992x vs main (95% lower bound 0.974x, ratio IQR 3.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 50,
+      "agent": 2,
+      "hours": 0.717,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix` as a single pre-order walk that never calls itself for primitives, prefixes `type` once per node instead of testing it on every key (so `startsWith`/`skipPrefix.test` run once), iterates `nodes` arrays by numeric index instead of `for…in` string keys, and only visits object v",
+      "reason": "identical output, but not measurably at least as fast: 0.991x vs main (95% lower bound 0.972x, ratio IQR 4.4%); the lower bound must be >= 1"
+    },
+    {
+      "id": 51,
+      "agent": 12,
+      "hours": 0.734,
+      "stage": "not-faster",
+      "summary": "Reorder `printEstree`'s switch so the hottest ESTree node types are tested first (the big string switch lowers to a chain of identity comparisons over internalized strings), and replace the per-call `/[a-z]$/` RegExp allocation in the `UnaryExpression` case with a char-code check.",
+      "reason": "identical output, but not measurably at least as fast: 0.988x vs main (95% lower bound 0.955x, ratio IQR 6.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 52,
+      "agent": 4,
+      "hours": 0.75,
+      "stage": "not-faster",
+      "summary": "Rewrote both cache helpers to do at most two `Map` lookups per call — `has()` + `get()` on a hit, `has()` + `set()` on a miss, returning the freshly inserted value instead of reading it back (and inlining `getOrInsert` so it no longer allocates a `() => defaultValue` closure per call).",
+      "reason": "identical output, but not measurably at least as fast: 0.981x vs main (95% lower bound 0.951x, ratio IQR 7.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 53,
+      "agent": 9,
+      "hours": 0.767,
+      "stage": "not-faster",
+      "summary": "Rewrite getOrInsert/getOrInsertComputed to fetch with a single `map.get` on the common hit path (falling back to `has` only when the value is `undefined`), return the freshly computed value directly instead of re-reading it, and drop the per-call closure allocation in `getOrInsert`.",
+      "reason": "identical output, but not measurably at least as fast: 0.996x vs main (95% lower bound 0.955x, ratio IQR 4.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 54,
+      "agent": 3,
+      "hours": 0.788,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` as a specialized recursive walker (separate with/without-exit variants, inlined doc-type dispatch, no stack-array/marker allocation per node) with an iterative fallback for pathologically deep docs.",
+      "reason": "identical output, but not measurably at least as fast: 0.972x vs main (95% lower bound 0.956x, ratio IQR 5.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 67,
+      "agent": 5,
+      "hours": 0.805,
+      "stage": "malformed",
+      "summary": "Rewrote `calculateNodeLoc` to return early for leaf node types (skipping the generic property walk and their `raws`/`spaces` bags) and to call `getNestedLoc` only for children that can actually be nested text roots.",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 55,
+      "agent": 8,
+      "hours": 0.805,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` to inline the doc-type lookup, fast-path string and array nodes before the type switch, and reorder cases by expected frequency.",
+      "reason": "identical output, but not measurably at least as fast: 0.980x vs main (95% lower bound 0.959x, ratio IQR 2.9%); the lower bound must be >= 1"
+    },
+    {
+      "id": 56,
+      "agent": 6,
+      "hours": 0.821,
+      "stage": "not-faster",
+      "summary": "Dispatch `getDocType` on the input's runtime kind first, so the overwhelmingly common object docs take one `typeof`/null test, one `Array.isArray` test and a direct `doc.type` load, with no `Set#has` hash lookup on any object doc, and strings/other values fall out of a single tail check.",
+      "reason": "identical output, but not measurably at least as fast: 0.989x vs main (95% lower bound 0.974x, ratio IQR 3.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 68,
+      "agent": 3,
+      "hours": 0.834,
+      "stage": "output",
+      "summary": "Rewrote `traverseDoc` to inline doc-type detection (drop the per-node `getDocType` call), handle strings and the common leaf docs (`line`, `break-parent`) without any stack/exist-marker traffic, and reorder the dispatch switch so the hottest container types are tested first.",
+      "reason": "5652 recorded outputs differ"
+    },
+    {
+      "id": 57,
+      "agent": 14,
+      "hours": 0.838,
+      "stage": "not-faster",
+      "summary": "Unrolled the printer dispatch loop in `printWithoutParentheses`, dropping the per-node array literal and iterator allocation.",
+      "reason": "identical output, but not measurably at least as fast: 0.998x vs main (95% lower bound 0.966x, ratio IQR 5.4%); the lower bound must be >= 1"
+    },
+    {
+      "id": 58,
+      "agent": 10,
+      "hours": 0.855,
+      "stage": "not-faster",
+      "summary": "Rewrote calculateNodeLoc to skip non-node `raws`/`spaces`, inline nested-loc detection without allocating temporary loc objects, and replace the second full child walk with a collected list of empty children to fill.",
+      "reason": "identical output, but not measurably at least as fast: 1.012x vs main (95% lower bound 1.000x, ratio IQR 1.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 59,
+      "agent": 13,
+      "hours": 0.871,
+      "stage": "not-faster",
+      "summary": "Rewrote `each`/`map` to use index loops over names (no array iterator, no closure allocation in `map`) and removed all `Array.prototype.at` calls from the AstPath getters/methods in favor of direct index arithmetic, also computing the `siblings` slot inline in `key`/`index`.",
+      "reason": "identical output, but not measurably at least as fast: 0.997x vs main (95% lower bound 0.987x, ratio IQR 3.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 60,
+      "agent": 7,
+      "hours": 0.888,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix` to skip the per-key recursive call for primitive values — only object-valued keys recurse — removing the function-call overhead for the many string/number keys while keeping the exact same visit order and prefixing logic.",
+      "reason": "identical output, but not measurably at least as fast: 0.988x vs main (95% lower bound 0.962x, ratio IQR 4.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 61,
+      "agent": 1,
+      "hours": 0.909,
+      "stage": "not-faster",
+      "summary": "Rewrote `getDocType` to dispatch on `typeof doc === \"object\"` first (objects/arrays are the dominant doc-tree nodes), folding the separate falsy check and `Array.isArray` probe into one branch so object docs reach the `Set` lookup with a single type test and arrays avoid the string/`!doc` checks.",
+      "reason": "identical output, but not measurably at least as fast: 1.004x vs main (95% lower bound 0.994x, ratio IQR 1.4%); the lower bound must be >= 1"
+    },
+    {
+      "id": 62,
+      "agent": 11,
+      "hours": 0.925,
+      "stage": "not-faster",
+      "summary": "Skip the per-node `isLiteral()` Set lookup in `printEstree` by dispatching literal node types directly in the switch (with an `isLiteral` fallback kept in `default`), and replace the `/[a-z]$/` regex in the `UnaryExpression` case with a char-code check.",
+      "reason": "identical output, but not measurably at least as fast: 0.956x vs main (95% lower bound 0.951x, ratio IQR 5.3%); the lower bound must be >= 1"
+    },
+    {
+      "id": 63,
+      "agent": 2,
+      "hours": 0.942,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix` as a shape-stable single pass: inlined the object test into `typeof`/null checks (so primitive children never cost a call), gave arrays a numeric-index loop (no `for…in` iterator, no `type`/`parent` work on containers), and hoisted the `type` prefixing out of the key loop so ",
+      "reason": "identical output, but not measurably at least as fast: 0.995x vs main (95% lower bound 0.982x, ratio IQR 5.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 64,
+      "agent": 4,
+      "hours": 0.959,
+      "stage": "not-faster",
+      "summary": "Rewrote both cache helpers so a cache hit costs a single `Map#get` (no closure allocation for `getOrInsert`, no double `has`+`get` round trip on the hot hit path).",
+      "reason": "identical output, but not measurably at least as fast: 0.987x vs main (95% lower bound 0.978x, ratio IQR 2.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 65,
+      "agent": 12,
+      "hours": 0.98,
+      "stage": "not-faster",
+      "summary": "Merge `callPluginPrintFunction` into `mainPrintInternal` (single function on the per-node hot path), use a single `Map#get` with a sentinel for cached docs, read the node straight off the path stack, short-circuit the embeds lookup, and stop allocating a closure per `mainPrint` call.",
+      "reason": "identical output, but not measurably at least as fast: 0.997x vs main (95% lower bound 0.972x, ratio IQR 4.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 66,
+      "agent": 9,
+      "hours": 1.013,
+      "stage": "unreproducible",
+      "summary": "Rewrite `getOrInsertComputed` to do a single `Map#get` on the hit path (no `has` + `get` double lookup), return the freshly computed value instead of re-reading the map, and inline `getOrInsert` so it no longer allocates a `() => defaultValue` closure or takes an extra call frame.",
+      "reason": "identical output; first run 1.010x vs main (95% lower bound 1.001x, ratio IQR 1.4%), but the second run gave 1.017x vs main (95% lower bound 0.989x, ratio IQR 3.7%)"
+    },
+    {
+      "id": 69,
+      "agent": 5,
+      "hours": 1.03,
+      "stage": "not-faster",
+      "summary": "Rewrote `calculateNodeLoc` to inline the nested-text dispatch (no `getNestedLoc` call/allocation per child), hoisted `node.params`/`node.raws` out of the child loop, merged the source-setting branches, and skip recursing into non-node objects found inside `raws`/`spaces` metadata bags.",
+      "reason": "identical output, but not measurably at least as fast: 0.995x vs main (95% lower bound 0.978x, ratio IQR 3.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 70,
+      "agent": 8,
+      "hours": 1.046,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` with fast paths for strings and arrays (skipping `getDocType` entirely), inline exit callbacks for childless docs instead of stack markers, and inlined single-string children of groups/indents.",
+      "reason": "identical output, but not measurably at least as fast: 0.996x vs main (95% lower bound 0.978x, ratio IQR 4.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 79,
+      "agent": 8,
+      "hours": 1.05,
+      "stage": "malformed",
+      "summary": "",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 71,
+      "agent": 6,
+      "hours": 1.067,
+      "stage": "not-faster",
+      "summary": "Rewrote `getDocType` as a branch-minimal kind dispatch that computes `typeof` once and returns the doc's own `type` for objects (dropping the `Set` lookup), so the hot per-doc call is a couple of type tests and a property load.",
+      "reason": "identical output, but not measurably at least as fast: 0.992x vs main (95% lower bound 0.953x, ratio IQR 5.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 72,
+      "agent": 3,
+      "hours": 1.084,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` as an index-driven stack walker that bypasses `getDocType` and the switch for strings/arrays, hoists callback-presence checks, and eliminates `push`/`pop` calls on the hot path.",
+      "reason": "identical output, but not measurably at least as fast: 0.990x vs main (95% lower bound 0.975x, ratio IQR 3.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 73,
+      "agent": 7,
+      "hours": 1.101,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix` with an indexed fast path for arrays, inlined object checks, and moved the `type` check out of the per-key loop so primitive values are never recursively visited.",
+      "reason": "identical output, but not measurably at least as fast: 1.001x vs main (95% lower bound 0.963x, ratio IQR 6.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 74,
+      "agent": 1,
+      "hours": 1.117,
+      "stage": "not-faster",
+      "summary": "Rewrote `getDocType` as a branch-ordered, allocation-free dispatch — strings first, then an `=== null/undefined` test before `Array.isArray`, no destructuring pattern (direct `doc.type` load), and the `Set` membership result returned in one expression — so the hot object/array paths in the printer a",
+      "reason": "identical output, but not measurably at least as fast: 0.969x vs main (95% lower bound 0.956x, ratio IQR 5.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 75,
+      "agent": 10,
+      "hours": 1.134,
+      "stage": "not-faster",
+      "summary": "Inline `getNestedLoc` (dropping its per-child object allocation), skip recursing into `raws`/`spaces` (they can never produce loc data), and replace the second full child walk with a lazily collected list of empty children to fill.",
+      "reason": "identical output, but not measurably at least as fast: 0.997x vs main (95% lower bound 0.989x, ratio IQR 3.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 76,
+      "agent": 2,
+      "hours": 1.151,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix`/`addMissingType` as iterative, allocation-light traversals (explicit stack, inlined object test instead of `isObject` call, `parent`-delete guarded so the redundant deletes in later passes disappear, `type` prefixing hoisted out of the key loop).",
+      "reason": "identical output, but not measurably at least as fast: 1.003x vs main (95% lower bound 0.976x, ratio IQR 5.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 77,
+      "agent": 4,
+      "hours": 1.171,
+      "stage": "not-faster",
+      "summary": "Rewrote both helpers as one whole-section rewrite — `has()` first, `get()` only on a hit, and on a miss the freshly computed value is returned directly instead of re-reading the map (one fewer `Map` lookup per insertion), with `getOrInsert` no longer allocating a closure per call.",
+      "reason": "identical output, but not measurably at least as fast: 0.985x vs main (95% lower bound 0.972x, ratio IQR 2.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 85,
+      "agent": 10,
+      "hours": 1.184,
+      "stage": "malformed",
+      "summary": "Rewrote `calculateNodeLoc` to skip `raws`/`spaces` subtrees, inline `getNestedLoc`, hoist the \"does this node need child loc aggregation\" decision out of the child loop, cut redundant property loads, and drop no-op `fillEmptyChildLocs` calls.",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 78,
+      "agent": 9,
+      "hours": 1.188,
+      "stage": "not-faster",
+      "summary": "Rework `getOrInsertComputed`/`getOrInsert` so the hit path is a single `Map#get` (the extra `has` is consulted only when the stored value is `undefined`), the freshly computed/stored value is returned instead of re-reading the map, and `getOrInsert` no longer allocates a `() => defaultValue` closure",
+      "reason": "identical output, but not measurably at least as fast: 0.990x vs main (95% lower bound 0.959x, ratio IQR 5.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 80,
+      "agent": 8,
+      "hours": 1.205,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` to inline the doc-type lookup (`doc.type` is the type itself, no `getDocType` call/switch), give strings and childless docs a marker-free inline enter/exit path, and share one enter/exit prologue for all container docs.",
+      "reason": "identical output, but not measurably at least as fast: 1.003x vs main (95% lower bound 0.978x, ratio IQR 6.4%); the lower bound must be >= 1"
+    },
+    {
+      "id": 81,
+      "agent": 6,
+      "hours": 1.221,
+      "stage": "not-faster",
+      "summary": "Drop the `VALID_OBJECT_DOC_TYPES` Set lookup and the separate null test from `getDocType`, so the common string/array cases exit on one type test each and the object case is a single property load.",
+      "reason": "identical output, but not measurably at least as fast: 0.978x vs main (95% lower bound 0.965x, ratio IQR 4.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 82,
+      "agent": 3,
+      "hours": 1.238,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` to inline the string/array doc-type checks, skip the `getDocType` call for them, and call `onExit` for childless docs directly instead of routing them through two stack pushes and the exit marker.",
+      "reason": "identical output, but not measurably at least as fast: 0.975x vs main (95% lower bound 0.971x, ratio IQR 2.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 90,
+      "agent": 3,
+      "hours": 1.238,
+      "stage": "malformed",
+      "summary": "",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 91,
+      "agent": 8,
+      "hours": 1.255,
+      "stage": "malformed",
+      "summary": "Rewrote `traverseDoc` as a frame-based iterative walk that visits string leaves and array/fill/expanded-state children inline (no per-child stack push/pop, no exit-marker objects, no `getDocType` call for strings/arrays), keeping exact enter/exit ordering and validation semantics.",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 83,
+      "agent": 7,
+      "hours": 1.255,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix`/`addMissingType` as iterative stack walks (no per-primitive recursion), deduplicated shared subtrees (e.g. each node's `source.input`) with one visited set, and replaced the `delete node.parent` dictionary-mode transition with `parent = undefined` so the whole CSS AST stays i",
+      "reason": "identical output, but not measurably at least as fast: 1.006x vs main (95% lower bound 0.984x, ratio IQR 2.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 84,
+      "agent": 1,
+      "hours": 1.271,
+      "stage": "not-faster",
+      "summary": "Drop the redundant `VALID_OBJECT_DOC_TYPES` Set membership check (and its destructuring) from `getDocType`; doc objects are only ever built by the builders with a valid type, so returning `doc.type` directly removes a hash lookup from every doc node visited while keeping string/array/falsy handling ",
+      "reason": "identical output, but not measurably at least as fast: 0.972x vs main (95% lower bound 0.967x, ratio IQR 2.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 86,
+      "agent": 4,
+      "hours": 1.292,
+      "stage": "not-faster",
+      "summary": "Whole-section rewrite of the cache helpers: every lookup now does a single `Map#get` on the hot hit path and only falls back to `has()` when the stored value is `undefined`; on a miss the freshly computed/default value is written and returned directly (no re-read of the map), and `getOrInsert` no lo",
+      "reason": "identical output, but not measurably at least as fast: 0.973x vs main (95% lower bound 0.953x, ratio IQR 4.4%); the lower bound must be >= 1"
+    },
+    {
+      "id": 87,
+      "agent": 2,
+      "hours": 1.309,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix` as an iterative, hidden-class-stable walk: no recursion frames or closure per child, arrays expanded by numeric index, `type` checked once per node instead of once per key, and the cyclic `parent` link now nulled in place instead of `delete`d (deleting forces every CSS/SCSS/L",
+      "reason": "identical output, but not measurably at least as fast: 1.010x vs main (95% lower bound 0.980x, ratio IQR 4.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 88,
+      "agent": 10,
+      "hours": 1.326,
+      "stage": "not-faster",
+      "summary": "Rewrote `calculateNodeLoc` to skip re-walking already-located subtrees, ignore `raws`/`spaces` children, inline nested-loc dispatch, and replace the second `fillEmptyChildLocs` walk with a lazily collected list of empty children.",
+      "reason": "identical output, but not measurably at least as fast: 1.002x vs main (95% lower bound 0.987x, ratio IQR 3.3%); the lower bound must be >= 1"
+    },
+    {
+      "id": 89,
+      "agent": 9,
+      "hours": 1.342,
+      "stage": "not-faster",
+      "summary": "Replace the double-lookup `has`+`get` memoization in `getOrInsertComputed` with a single `get` on the common path, return the freshly computed value directly, and give `getOrInsert` its own closure-free implementation.",
+      "reason": "identical output, but not measurably at least as fast: 0.976x vs main (95% lower bound 0.960x, ratio IQR 3.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 92,
+      "agent": 6,
+      "hours": 1.359,
+      "stage": "not-faster",
+      "summary": "Dispatch `getDocType` with a single `typeof` switch, dropping the `VALID_OBJECT_DOC_TYPES` Set hash lookup and the separate falsy/array tests for object docs.",
+      "reason": "identical output, but not measurably at least as fast: 0.978x vs main (95% lower bound 0.976x, ratio IQR 3.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 93,
+      "agent": 5,
+      "hours": 1.376,
+      "stage": "not-faster",
+      "summary": "Rewrote `calculateNodeLoc` to skip `raws`/`spaces` metadata bags, inline the nested-text dispatch without allocating descriptor objects, and fold the second child-loc pass into the single child walk.",
+      "reason": "identical output, but not measurably at least as fast: 0.987x vs main (95% lower bound 0.968x, ratio IQR 4.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 94,
+      "agent": 7,
+      "hours": 1.392,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix`/`addMissingType` as iterative stack walks that never recurse into primitives, skip the array wrapper level with indexed loops, and clear `parent` with a guarded store instead of a property `delete` (no dictionary-mode transition for the whole CSS AST).",
+      "reason": "identical output, but not measurably at least as fast: 1.005x vs main (95% lower bound 0.997x, ratio IQR 2.3%); the lower bound must be >= 1"
+    },
+    {
+      "id": 103,
+      "agent": 7,
+      "hours": 1.392,
+      "stage": "malformed",
+      "summary": "",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 95,
+      "agent": 8,
+      "hours": 1.409,
+      "stage": "not-faster",
+      "summary": "Replaced traverseDoc's stack machine (doc + marker pushes/pops per node) with a direct recursive walk, keeping the original iterative loop only as a depth-limited fallback.",
+      "reason": "identical output, but not measurably at least as fast: 0.964x vs main (95% lower bound 0.942x, ratio IQR 6.4%); the lower bound must be >= 1"
+    },
+    {
+      "id": 96,
+      "agent": 4,
+      "hours": 1.43,
+      "stage": "not-faster",
+      "summary": "Whole-section rewrite of `src/utilities/get-or-insert.js`: cache hit costs a single `Map#get` (with a `has()` fallback only when the stored value is `undefined`, preserving \"cached undefined\" semantics), misses return the freshly inserted value instead of re-reading the map, and `getOrInsert` no lon",
+      "reason": "identical output, but not measurably at least as fast: 0.987x vs main (95% lower bound 0.957x, ratio IQR 6.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 97,
+      "agent": 2,
+      "hours": 1.446,
+      "stage": "not-faster",
+      "summary": "Rewrite `addTypePrefix` as a single-pass walk that inlines the object test, guards the `parent` delete, uses an index loop for arrays, hoists `type` prefixing out of the key loop, and memoizes type→prefixed-type in a per-walk Map to skip repeated `startsWith`/regex/concat work.",
+      "reason": "identical output, but not measurably at least as fast: 0.977x vs main (95% lower bound 0.962x, ratio IQR 4.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 98,
+      "agent": 1,
+      "hours": 1.463,
+      "stage": "not-faster",
+      "summary": "Split `getDocType` so the string/array fast path is a tiny function V8 can inline into the printer/traversal hot loops, moving the object/Set lookup into a cold helper.",
+      "reason": "identical output, but not measurably at least as fast: 0.981x vs main (95% lower bound 0.974x, ratio IQR 2.3%); the lower bound must be >= 1"
+    },
+    {
+      "id": 106,
+      "agent": 8,
+      "hours": 1.467,
+      "stage": "crash",
+      "summary": "Rewrote traverseDoc as an iterative walk with inline leaf handling, direct doc-type checks, and mixed stack entries so single-child wrappers need no frame allocation.",
+      "reason": "worker exited null:  6: 0xe8753f  [/usr/local/bin/node]  7: 0x13d056e  [/usr/local/bin/node]  8: 0x7f3b4ee3ea76"
+    },
+    {
+      "id": 99,
+      "agent": 3,
+      "hours": 1.48,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` as an inlined-dispatch walker that drops the `getDocType` call, handles strings and all childless docs without any stack/marker traffic, and hoists the callback-presence checks out of the loop (exit ordering preserved exactly).",
+      "reason": "identical output, but not measurably at least as fast: 1.007x vs main (95% lower bound 0.991x, ratio IQR 3.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 100,
+      "agent": 9,
+      "hours": 1.497,
+      "stage": "not-faster",
+      "summary": "Give `getOrInsert` its own closure-free implementation (no per-call `() => defaultValue` allocation, no extra call frame) and cut both memo helpers to a single `Map#get` on the hit path, consulting `has` only for stored `undefined` values and returning the freshly computed/stored value instead of re",
+      "reason": "identical output, but not measurably at least as fast: 0.991x vs main (95% lower bound 0.973x, ratio IQR 3.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 101,
+      "agent": 10,
+      "hours": 1.517,
+      "stage": "not-faster",
+      "summary": "Rewrote `calculateNodeLoc` (early return for fully-located nodes, hoisted child-aggregation decision, allocation-free inlined `getNestedLoc`, skip `raws`/`spaces`, allocation-free `fillEmptyChildLocs`) and added a `//`-free fast path to `replaceQuotesInInlineComments`.",
+      "reason": "identical output, but not measurably at least as fast: 1.005x vs main (95% lower bound 0.972x, ratio IQR 4.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 102,
+      "agent": 6,
+      "hours": 1.534,
+      "stage": "not-faster",
+      "summary": "Rewrite `getDocType` to test the dominant typed-object case with a single `type` load (skipping both `Array.isArray` and the `VALID_OBJECT_DOC_TYPES` Set lookup), falling back to the array/string checks only when needed.",
+      "reason": "identical output, but not measurably at least as fast: 0.990x vs main (95% lower bound 0.982x, ratio IQR 2.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 104,
+      "agent": 5,
+      "hours": 1.551,
+      "stage": "not-faster",
+      "summary": "Rewrote `calculateNodeLoc` to skip unused child-loc aggregation for nodes with complete source, inline nested-text dispatch without allocations, avoid the second `fillEmptyChildLocs` traversal by collecting empty children during the main walk, skip metadata bags, and replace the `afterName` regex wi",
+      "reason": "identical output, but not measurably at least as fast: 0.985x vs main (95% lower bound 0.962x, ratio IQR 4.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 105,
+      "agent": 4,
+      "hours": 1.567,
+      "stage": "not-faster",
+      "summary": "Whole-file rewrite of `src/utilities/get-or-insert.js`: `getOrInsert` no longer delegates through a per-call `() => defaultValue` closure (allocation + extra call removed, value returned directly on insertion), and both helpers do a single `Map#get` on the hot hit path with a `has()` fallback only w",
+      "reason": "identical output, but not measurably at least as fast: 0.975x vs main (95% lower bound 0.966x, ratio IQR 2.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 107,
+      "agent": 2,
+      "hours": 1.588,
+      "stage": "not-faster",
+      "summary": "Replaced the recursive `addTypePrefix`/`addMissingType` walks with a shared iterative, allocation-light traversal (explicit stack, child pushes only for objects/arrays, numeric array loops, guarded `parent` delete, `type` prefixed once per node outside the key loop).",
+      "reason": "identical output, but not measurably at least as fast: 0.967x vs main (95% lower bound 0.955x, ratio IQR 4.9%); the lower bound must be >= 1"
+    },
+    {
+      "id": 108,
+      "agent": 1,
+      "hours": 1.605,
+      "stage": "not-faster",
+      "summary": "Rewrote `getDocType` as an object-first `typeof` dispatch that reads `doc.type` directly (no `Set.has` hash lookup, no `!doc` probe, no destructuring) and only falls back to the string/other checks for non-object docs.",
+      "reason": "identical output, but not measurably at least as fast: 0.982x vs main (95% lower bound 0.969x, ratio IQR 3.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 109,
+      "agent": 7,
+      "hours": 1.622,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix` to skip PostCSS's `source` bookkeeping (positions plus the shared input object, which can never contain typed nodes), avoid recursing into primitives, and hoist the `type` prefixing out of the per-key loop.",
+      "reason": "identical output, but not measurably at least as fast: 1.003x vs main (95% lower bound 0.990x, ratio IQR 2.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 110,
+      "agent": 8,
+      "hours": 1.638,
+      "stage": "not-faster",
+      "summary": "Inline-visit string, empty-array and childless docs (line/break-parent/trim/cursor/…) in `traverseDoc` so they never touch the enter/exit stack or call `getDocType`, and dispatch container docs directly by type.",
+      "reason": "identical output, but not measurably at least as fast: 0.999x vs main (95% lower bound 0.958x, ratio IQR 4.9%); the lower bound must be >= 1"
+    },
+    {
+      "id": 111,
+      "agent": 9,
+      "hours": 1.655,
+      "stage": "not-faster",
+      "summary": "Shrink `getOrInsertComputed`/`getOrInsert` to a single `Map#get` plus a compare on the hit path (no `has`, no closure, no re-read) so the tiny bodies can be inlined into their many call sites.",
+      "reason": "identical output, but not measurably at least as fast: 1.000x vs main (95% lower bound 0.983x, ratio IQR 3.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 112,
+      "agent": 6,
+      "hours": 1.676,
+      "stage": "not-faster",
+      "summary": "Strip `getDocType` down to two cheap kind tests plus one `type` load, dropping the `VALID_OBJECT_DOC_TYPES` Set hash lookup and the extra null/undefined branch.",
+      "reason": "identical output, but not measurably at least as fast: 1.001x vs main (95% lower bound 0.996x, ratio IQR 1.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 113,
+      "agent": 3,
+      "hours": 1.692,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` as a validation-free double-dispatch walker that classifies docs inline, chains single-child containers and the first element of multi-child containers without any stack traffic, calls `onExit` directly for leaves/skipped docs, and hoists callback-presence checks out of the loo",
+      "reason": "identical output, but not measurably at least as fast: 0.997x vs main (95% lower bound 0.985x, ratio IQR 3.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 114,
+      "agent": 4,
+      "hours": 1.709,
+      "stage": "not-faster",
+      "summary": "Rewrote `src/utilities/get-or-insert.js` so `getOrInsert` no longer routes through a per-call closure + extra frame, the JS fallback hits a single `Map#get()` on the (dominant) cached path, misses return the fresh value instead of re-reading the map, and the module picks the engine's native `{Map,We",
+      "reason": "identical output, but not measurably at least as fast: 0.977x vs main (95% lower bound 0.972x, ratio IQR 2.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 115,
+      "agent": 2,
+      "hours": 1.726,
+      "stage": "not-faster",
+      "summary": "Replaced both recursive AST walks with iterative explicit-stack traversals that memoize visited objects, so shared subtrees (e.g. postcss's single `source.input` referenced by every node) are transformed once instead of once per node.",
+      "reason": "identical output, but not measurably at least as fast: 1.007x vs main (95% lower bound 0.994x, ratio IQR 2.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 116,
+      "agent": 1,
+      "hours": 1.747,
+      "stage": "not-faster",
+      "summary": "Rewrite `getDocType` as a minimal, branch-only dispatcher that drops the per-node `VALID_OBJECT_DOC_TYPES` hash lookup and returns `doc.type` directly (and via optional chaining), shrinking the hot function so V8 inlines it into the printer/traversal loops.",
+      "reason": "identical output, but not measurably at least as fast: 0.979x vs main (95% lower bound 0.956x, ratio IQR 3.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 117,
+      "agent": 7,
+      "hours": 1.763,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix`/`addMissingType` as single-stack walks that never recurse into primitives, skip the never-typed `source` bookkeeping and the (already reachable) `parent` links, and clear `parent` with a shape-preserving store instead of a property `delete`.",
+      "reason": "identical output, but not measurably at least as fast: 1.003x vs main (95% lower bound 0.983x, ratio IQR 3.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 118,
+      "agent": 8,
+      "hours": 1.78,
+      "stage": "not-faster",
+      "summary": "Replaced `traverseDoc`'s marker-based stack machine (2 pushes + 1 pop + marker compare per node) with a direct recursive walk that inlines the doc-type lookup, so the hot `propagateBreaks` traversal (which passes an `onExit`) no longer pays stack bookkeeping per node.",
+      "reason": "identical output, but not measurably at least as fast: 0.996x vs main (95% lower bound 0.971x, ratio IQR 4.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 119,
+      "agent": 10,
+      "hours": 1.797,
+      "stage": "not-faster",
+      "summary": "Skip the per-child loc aggregation in `calculateNodeLoc` when the node's own loc is already complete, inline `getNestedLoc` (with a cheap selector guard), make `fillEmptyChildLocs` allocation-free, replace the `afterName` regex with a char scan, and add a `//`-free fast path to `replaceQuotesInInlin",
+      "reason": "identical output, but not measurably at least as fast: 1.004x vs main (95% lower bound 0.979x, ratio IQR 4.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 120,
+      "agent": 5,
+      "hours": 1.813,
+      "stage": "not-faster",
+      "summary": "Rewrote `replaceQuotesInInlineComments` to bail out with a native substring check when the text has no comment opener, scan by char codes instead of allocating one-character strings (and inline the `url(` lookahead without `slice().toLowerCase()`), and assemble the masked result in one pass instead ",
+      "reason": "identical output, but not measurably at least as fast: 0.995x vs main (95% lower bound 0.973x, ratio IQR 3.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 121,
+      "agent": 6,
+      "hours": 1.834,
+      "stage": "not-faster",
+      "summary": "Reach the dominant object doc types (`line`, `group`, `indent`, `break-parent`) with direct pointer-equality checks before the `VALID_OBJECT_DOC_TYPES` Set hash lookup, keeping the Set only for the long tail.",
+      "reason": "identical output, but not measurably at least as fast: 0.974x vs main (95% lower bound 0.960x, ratio IQR 5.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 122,
+      "agent": 4,
+      "hours": 1.851,
+      "stage": "not-faster",
+      "summary": "Whole-file rewrite of the cache helpers — `getOrInsert` no longer allocates a `() => defaultValue` closure (it is now a full standalone implementation), and both helpers hit a single `Map#get()` on the (dominant) cached path, falling back to `has()` only when the stored value is `undefined` (preserv",
+      "reason": "identical output, but not measurably at least as fast: 0.982x vs main (95% lower bound 0.958x, ratio IQR 5.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 123,
+      "agent": 9,
+      "hours": 1.868,
+      "stage": "not-faster",
+      "summary": "Collapse both memo helpers to one `Map#get` on the hit path (consulting `has` only when a stored `undefined` is possible) and give `getOrInsert` its own inline implementation so it no longer allocates a per-call closure or takes an extra call frame.",
+      "reason": "identical output, but not measurably at least as fast: 0.992x vs main (95% lower bound 0.945x, ratio IQR 5.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 131,
+      "agent": 4,
+      "hours": 1.868,
+      "stage": "output",
+      "summary": "Use the engine's native `Map#getOrInsert`/`getOrInsertComputed` when present (uncurried once at module load), with a leaner get-first fallback that avoids the per-call `() => defaultValue` closure and the extra `has()` lookup on cache hits.",
+      "reason": "5670 recorded outputs differ"
+    },
+    {
+      "id": 130,
+      "agent": 5,
+      "hours": 1.876,
+      "stage": "output",
+      "summary": "Rewrote the CSS loc pass: skip the `raws`/`spaces` metadata bags entirely (they can never hold located nodes), hoist `params`/`selector` out of the per-child loop, inline the nested-text dispatch (no descriptor allocation, no `startsWith` on every child), skip start/end aggregation when the node alr",
+      "reason": "830 recorded outputs differ"
+    },
+    {
+      "id": 124,
+      "agent": 3,
+      "hours": 1.884,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc`'s callback-only fast path as an index-cursor walker (no per-node push/pop, single-child docs chained, no marker objects), keeping the `onExit` path untouched.",
+      "reason": "identical output, but not measurably at least as fast: 0.980x vs main (95% lower bound 0.962x, ratio IQR 4.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 125,
+      "agent": 2,
+      "hours": 1.901,
+      "stage": "not-faster",
+      "summary": "Rewrote both CSS AST walks in src/language-css/parse/utilities.js to skip the shared postcss `source` metadata tree (which has no `type`/`parent`/`value` members), use index loops for arrays, and hoist `type` handling out of the hot recursion path.",
+      "reason": "identical output, but not measurably at least as fast: 0.970x vs main (95% lower bound 0.950x, ratio IQR 6.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 126,
+      "agent": 1,
+      "hours": 1.922,
+      "stage": "not-faster",
+      "summary": "`getDocType` now short-circuits strings/arrays as before but returns the doc object's `type` directly — dropping the per-node `VALID_OBJECT_DOC_TYPES` Set hash lookup, the `!doc` probe and the destructuring — since builder-created docs always carry a valid type (invalid docs still yield `undefined` ",
+      "reason": "identical output, but not measurably at least as fast: 0.992x vs main (95% lower bound 0.976x, ratio IQR 3.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 127,
+      "agent": 8,
+      "hours": 1.938,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` to use an index-based stack (no `push`/`pop` churn), inline the doc-type lookup, and handle string leaves without any stack or exit-marker bookkeeping.",
+      "reason": "identical output, but not measurably at least as fast: 0.987x vs main (95% lower bound 0.965x, ratio IQR 4.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 128,
+      "agent": 7,
+      "hours": 1.955,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix`/`addMissingType` as tight iterative stack walks that skip metadata-only subtrees (`parent`, `source`, `raws`) and primitives, use indexed array loops, prefix types once per node, and clear `parent` with a shape-preserving store instead of a property `delete`.",
+      "reason": "identical output, but not measurably at least as fast: 1.008x vs main (95% lower bound 0.988x, ratio IQR 3.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 129,
+      "agent": 6,
+      "hours": 1.972,
+      "stage": "not-faster",
+      "summary": "Strip `getDocType` down to a single `type` load for object docs (no `VALID_OBJECT_DOC_TYPES` set lookup, no destructuring, no separate falsy branch), keeping only the string/array/non-object tests.",
+      "reason": "identical output, but not measurably at least as fast: 0.993x vs main (95% lower bound 0.966x, ratio IQR 4.4%); the lower bound must be >= 1"
+    },
+    {
+      "id": 132,
+      "agent": 4,
+      "hours": 1.988,
+      "stage": "not-faster",
+      "summary": "Rewrote both cache helpers so the dominant hit path performs a single `Map#get()` (no closure allocation, no second lookup) and misses return the freshly stored value, keeping \"cached undefined\" semantics via a `has()` fallback only when the stored value is `undefined`.",
+      "reason": "identical output, but not measurably at least as fast: 0.959x vs main (95% lower bound 0.958x, ratio IQR 4.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 133,
+      "agent": 9,
+      "hours": 2.009,
+      "stage": "not-faster",
+      "summary": "Use the native `Map`/`WeakMap` upsert methods when the engine provides them (detected once at module load), with an optimized single-`get` closure-free fallback for engines that don't.",
+      "reason": "identical output, but not measurably at least as fast: 0.996x vs main (95% lower bound 0.954x, ratio IQR 5.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 134,
+      "agent": 5,
+      "hours": 2.026,
+      "stage": "not-faster",
+      "summary": "Reworked the CSS loc pass to create every `source` object with a single fixed-shape literal (no per-node hidden-class transitions for the many `value-*` nodes), hoisted the start/end offset computations before the source object is created, dropped the per-key `[child]` array allocation in `fillEmpty",
+      "reason": "identical output, but not measurably at least as fast: 1.004x vs main (95% lower bound 0.992x, ratio IQR 3.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 135,
+      "agent": 3,
+      "hours": 2.043,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` as a depth-first recursive walker with inlined string/array type dispatch, no stack array traffic and no exit markers, falling back to the original explicit-stack walker only for pathologically deep subtrees.",
+      "reason": "identical output, but not measurably at least as fast: 0.990x vs main (95% lower bound 0.975x, ratio IQR 6.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 136,
+      "agent": 1,
+      "hours": 2.059,
+      "stage": "not-faster",
+      "summary": "Rewrote `getDocType` as a single-exit, monomorphic dispatcher: strings and arrays return immediately, non-object/`null` inputs bail with one `typeof` probe, and object docs read `doc.type` once into a local that is only returned when it is a valid doc type (no destructuring, no repeated property loa",
+      "reason": "identical output, but not measurably at least as fast: 0.997x vs main (95% lower bound 0.956x, ratio IQR 4.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 137,
+      "agent": 2,
+      "hours": 2.076,
+      "stage": "not-faster",
+      "summary": "Rewrote the two CSS post-process AST walks as allocation-light iterative traversals that clear the cyclic `parent` link by assignment (keeping V8 hidden classes instead of forcing every PostCSS node into dictionary mode) and that skip PostCSS's shared `source`/`raws` metadata subtrees, hoisting the ",
+      "reason": "identical output, but not measurably at least as fast: 0.993x vs main (95% lower bound 0.988x, ratio IQR 2.3%); the lower bound must be >= 1"
+    },
+    {
+      "id": 138,
+      "agent": 10,
+      "hours": 2.097,
+      "stage": "not-faster",
+      "summary": "Removed the second full child walk (`fillEmptyChildLocs`) and all `[child]`/nested-loc object allocations from `calculateNodeLoc`, skipping `raws`/`spaces` subtrees and complete-loc aggregation, plus a native fast path for comment-free text in `replaceQuotesInInlineComments`.",
+      "reason": "identical output, but not measurably at least as fast: 1.002x vs main (95% lower bound 0.991x, ratio IQR 3.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 139,
+      "agent": 8,
+      "hours": 2.113,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` to inline the doc-type lookup (no per-node `getDocType` call), handle leaf docs without any stack entry (immediate `onExit`), and call `onExit` directly when `onEnter` prunes a subtree.",
+      "reason": "identical output, but not measurably at least as fast: 0.980x vs main (95% lower bound 0.969x, ratio IQR 3.3%); the lower bound must be >= 1"
+    },
+    {
+      "id": 140,
+      "agent": 7,
+      "hours": 2.13,
+      "stage": "not-faster",
+      "summary": "Rewrote `addTypePrefix`/`addMissingType` as allocation-free iterative walks that read `type` before dropping the parent back-link, skip all primitives without call frames, use indexed array loops, prefix each node's type once (hoisted out of the key loop), and never descend into `source`/`raws`/`spa",
+      "reason": "identical output, but not measurably at least as fast: 0.987x vs main (95% lower bound 0.965x, ratio IQR 4.3%); the lower bound must be >= 1"
+    },
+    {
+      "id": 141,
+      "agent": 4,
+      "hours": 2.147,
+      "stage": "not-faster",
+      "summary": "Whole-file rewrite of the cache helpers so neither routes through the other (no per-call `() => defaultValue` closure, no extra frame): the dominant hit path does a single `Map#get()` with no second lookup, misses return the freshly stored value instead of re-reading the map, and cached-`undefined` ",
+      "reason": "identical output, but not measurably at least as fast: 0.980x vs main (95% lower bound 0.957x, ratio IQR 5.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 142,
+      "agent": 9,
+      "hours": 2.168,
+      "stage": "not-faster",
+      "summary": "Cut both memo helpers to a single `Map#get` on the hit path, return the freshly stored value instead of re-reading the map, and give `getOrInsert` a closure-free implementation (no per-call `() => defaultValue` and no extra call frame).",
+      "reason": "identical output, but not measurably at least as fast: 0.998x vs main (95% lower bound 0.953x, ratio IQR 5.4%); the lower bound must be >= 1"
+    },
+    {
+      "id": 143,
+      "agent": 6,
+      "hours": 2.184,
+      "stage": "not-faster",
+      "summary": "Read `doc.type` once up front and only fall back to `Array.isArray` when it is absent, so object docs (the majority in deep doc trees) skip the `Array.isArray` intrinsic and `!doc` test entirely.",
+      "reason": "identical output, but not measurably at least as fast: 0.957x vs main (95% lower bound 0.946x, ratio IQR 4.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 144,
+      "agent": 3,
+      "hours": 2.201,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` as an inline-classifying walker: strings and all other leaf docs run `onEnter`/`onExit` immediately (no exit-marker pushes/pops), object docs are classified with a direct `switch (doc.type)` instead of the `getDocType` call/map lookup, and children are pushed through a single k",
+      "reason": "identical output, but not measurably at least as fast: 1.000x vs main (95% lower bound 0.970x, ratio IQR 3.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 145,
+      "agent": 1,
+      "hours": 2.218,
+      "stage": "not-faster",
+      "summary": "Turn `getDocType`'s per-call `Set#has` membership test into a precomputed null-prototype dictionary lookup built once at module load, so the function becomes call-free (a leaf V8 can inline into the printer/traversal loops) while still rejecting invalid doc types.",
+      "reason": "identical output, but not measurably at least as fast: 0.991x vs main (95% lower bound 0.967x, ratio IQR 4.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 146,
+      "agent": 2,
+      "hours": 2.239,
+      "stage": "not-faster",
+      "summary": "Rewrote the two CSS AST walks to guard `delete node.parent` (avoiding a runtime delete for the many parent-less objects such as value-parser nodes, `raws`, `source`, `start`/`end`), to recurse only into real objects instead of every key value, to hoist `type` prefixing out of the key loop (single pr",
+      "reason": "identical output, but not measurably at least as fast: 1.020x vs main (95% lower bound 0.977x, ratio IQR 4.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 147,
+      "agent": 10,
+      "hours": 2.255,
+      "stage": "not-faster",
+      "summary": "Rewrote `calculateNodeLoc` to inline the nested-loc dispatch fast path, avoid the second `fillEmptyChildLocs` walk by collecting empty children lazily, compute `hasOffsets` inline, and added cheap fast paths to `replaceQuotesInInlineComments`.",
+      "reason": "identical output, but not measurably at least as fast: 0.994x vs main (95% lower bound 0.987x, ratio IQR 1.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 148,
+      "agent": 8,
+      "hours": 2.272,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` to dispatch directly on `doc.type` (no `getDocType` call), and to finish leaf docs (strings, line, break-parent, cursor, trim, line-suffix-boundary) inline with an immediate `onExit` so they never push an exit marker or hit the container switch.",
+      "reason": "identical output, but not measurably at least as fast: 0.997x vs main (95% lower bound 0.968x, ratio IQR 4.4%); the lower bound must be >= 1"
+    },
+    {
+      "id": 155,
+      "agent": 3,
+      "hours": 2.276,
+      "stage": "output",
+      "summary": "Rewrote `traverseDoc` as a single-dispatch walker that handles strings, arrays and childless docs without any stack/marker traffic, runs `onEnter`/`onExit` inline for leaves, and orders the type switch by hotness so containers skip the marker round-trip.",
+      "reason": "4842 recorded outputs differ"
+    },
+    {
+      "id": 149,
+      "agent": 7,
+      "hours": 2.289,
+      "stage": "not-faster",
+      "summary": "Replaced the recursive `addTypePrefix` walk with an allocation-light iterative stack walk that clears the parent back-link with a fast-mode store instead of a `delete`, hoists the string/`type` test out of recursion, and skips metadata-only subtrees (`source`, `raws`) and primitives.",
+      "reason": "identical output, but not measurably at least as fast: 0.998x vs main (95% lower bound 0.987x, ratio IQR 4.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 150,
+      "agent": 4,
+      "hours": 2.305,
+      "stage": "not-faster",
+      "summary": "Rewrote both cache helpers so the dominant hit path performs a single Map#get() with no callback wrapper or second lookup, misses return the fresh value, and cached-undefined keys are preserved via a has() fallback only when needed.",
+      "reason": "identical output, but not measurably at least as fast: 1.001x vs main (95% lower bound 0.984x, ratio IQR 3.3%); the lower bound must be >= 1"
+    },
+    {
+      "id": 151,
+      "agent": 5,
+      "hours": 2.322,
+      "stage": "not-faster",
+      "summary": "Rewrote `calculateNodeLoc` to skip child-loc aggregation entirely when the node already has a complete loc (the aggregate is provably discarded), replaced `getNestedLoc`'s per-child result-object allocation with module-level out-parameters (copied into locals before recursing), hoisted `node.params`",
+      "reason": "identical output, but not measurably at least as fast: 1.016x vs main (95% lower bound 0.997x, ratio IQR 2.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 152,
+      "agent": 6,
+      "hours": 2.343,
+      "stage": "not-faster",
+      "summary": "Drop the `VALID_OBJECT_DOC_TYPES` Set lookup and destructuring from `getDocType`, returning the object doc's `type` directly after the cheap string/array tests.",
+      "reason": "identical output, but not measurably at least as fast: 0.990x vs main (95% lower bound 0.969x, ratio IQR 4.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 153,
+      "agent": 9,
+      "hours": 2.359,
+      "stage": "not-faster",
+      "summary": "Branch on the map type so each `get`/`has`/`set` call site is monomorphic, return the freshly computed value instead of re-reading the map, and implement `getOrInsert` without a per-call closure.",
+      "reason": "identical output, but not measurably at least as fast: 0.975x vs main (95% lower bound 0.951x, ratio IQR 3.9%); the lower bound must be >= 1"
+    },
+    {
+      "id": 160,
+      "agent": 5,
+      "hours": 2.376,
+      "stage": "output",
+      "summary": "Rewrote CSS loc traversal to skip `raws`/`spaces` metadata recursion, inline nested-loc dispatch without descriptor allocation, and fast-return for leaf `value-*` nodes.",
+      "reason": "30 recorded outputs differ"
+    },
+    {
+      "id": 154,
+      "agent": 1,
+      "hours": 2.376,
+      "stage": "not-faster",
+      "summary": "Rewrote `getDocType` as an allocation-free, single-property-load dispatcher that returns `doc.type` directly (no `VALID_OBJECT_DOC_TYPES` Set hash lookup, no destructuring, no `!doc` probe) and falls back to the array check only when no type is present, shrinking the function so V8 can inline it int",
+      "reason": "identical output, but not measurably at least as fast: 1.003x vs main (95% lower bound 0.980x, ratio IQR 4.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 156,
+      "agent": 2,
+      "hours": 2.393,
+      "stage": "not-faster",
+      "summary": "Rewrote both CSS AST post-process walks in `src/language-css/parse/utilities.js`: index loops for arrays, inlined object check (no recursive call for primitive values), `parent` unlink guarded so shared `source`/`raws`/`start`/`end` metadata objects are never forced into dictionary mode by a no-op `",
+      "reason": "identical output, but not measurably at least as fast: 1.007x vs main (95% lower bound 0.994x, ratio IQR 2.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 157,
+      "agent": 10,
+      "hours": 2.409,
+      "stage": "not-faster",
+      "summary": "Inline `getNestedLoc` dispatch (no per-child allocation/call), skip recursing into `raws`/`spaces` objects (they hold only raw strings), cache per-node type/params, add a cheap native fast path to `replaceQuotesInInlineComments` and to the `afterName` prefix computation.",
+      "reason": "identical output, but not measurably at least as fast: 0.970x vs main (95% lower bound 0.964x, ratio IQR 4.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 158,
+      "agent": 4,
+      "hours": 2.443,
+      "stage": "not-faster",
+      "summary": "Rewrote both cache helpers so the dominant hit path is a single `Map#get()` (no `has()` double lookup, no per-call `() => defaultValue` closure, no extra frame), and only pay for the `has()` fallback when the stored value is `undefined` so cached-`undefined` semantics are preserved.",
+      "reason": "identical output, but not measurably at least as fast: 0.986x vs main (95% lower bound 0.959x, ratio IQR 4.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 159,
+      "agent": 7,
+      "hours": 2.459,
+      "stage": "not-faster",
+      "summary": "Replaced the whole-tree recursive walks in `addTypePrefix` (and the `parent`-clearing walk in `addMissingType`) with iterative stack walks that only follow real children (`nodes` arrays / arrays) and never descend into the per-node `source`/`raws` metadata (which PostCSS shares and which can never h",
+      "reason": "identical output, but not measurably at least as fast: 0.988x vs main (95% lower bound 0.976x, ratio IQR 5.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 161,
+      "agent": 9,
+      "hours": 2.476,
+      "stage": "not-faster",
+      "summary": "Give `getOrInsertComputed`/`getOrInsert` a one-lookup hit path (no `has`, no re-read, no per-call closure) and inline `getOrInsert` instead of routing it through a callback.",
+      "reason": "identical output, but not measurably at least as fast: 0.992x vs main (95% lower bound 0.965x, ratio IQR 5.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 169,
+      "agent": 5,
+      "hours": 2.493,
+      "stage": "malformed",
+      "summary": "Folded `getNestedLoc` into `calculateNodeLoc` (no per-child descriptor allocation, no per-child re-dispatch), hoisted the nested-root offsets so they are computed once per node, and skipped the redundant `fillEmptyChildLocs` re-walk unless an empty child actually needs it — plus an early return for ",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 167,
+      "agent": 8,
+      "hours": 2.493,
+      "stage": "output",
+      "summary": "Rewrote `traverseDoc` as a frame-based DFS where each ancestor keeps the children it still has to visit, so leaf docs (strings, line, break-parent, …) are visited straight from the parent frame without any stack push/pop or exit marker.",
+      "reason": "2849 recorded outputs differ"
+    },
+    {
+      "id": 162,
+      "agent": 6,
+      "hours": 2.493,
+      "stage": "not-faster",
+      "summary": "Tighten `getDocType` to a single property load (`doc?.type`) without the extra `!doc` guard or destructuring, keeping the validity Set check but reading and returning the same value only once.",
+      "reason": "identical output, but not measurably at least as fast: 0.992x vs main (95% lower bound 0.964x, ratio IQR 6.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 163,
+      "agent": 1,
+      "hours": 2.509,
+      "stage": "not-faster",
+      "summary": "Rewrite `getDocType` as a 3-branch, allocation- and lookup-free dispatcher: strings and arrays return immediately, everything else returns the doc's own `type` field (builder-made docs always carry a valid one), dropping the per-node `Set#has` hash probe, the destructuring, and the `!doc` probe so t",
+      "reason": "identical output, but not measurably at least as fast: 1.002x vs main (95% lower bound 0.986x, ratio IQR 3.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 164,
+      "agent": 3,
+      "hours": 2.53,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` as a single-pass walker that classifies docs inline (no `getDocType` call/`Map` lookup), handles strings and childless docs entirely without stack traffic or exit markers, and dispatches children through one precomputed `kind` so containers push straight onto the stack.",
+      "reason": "identical output, but not measurably at least as fast: 0.998x vs main (95% lower bound 0.963x, ratio IQR 5.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 165,
+      "agent": 4,
+      "hours": 2.547,
+      "stage": "not-faster",
+      "summary": "Rewrote both cache helpers as self-contained, closure-free functions: the dominant hit path is now a single `Map#get()` with no callback allocation and no second lookup, misses store and return the fresh value without re-reading the map, and `getOrInsert` no longer delegates through `getOrInsertComp",
+      "reason": "identical output, but not measurably at least as fast: 1.002x vs main (95% lower bound 0.988x, ratio IQR 2.6%); the lower bound must be >= 1"
+    },
+    {
+      "id": 166,
+      "agent": 2,
+      "hours": 2.564,
+      "stage": "not-faster",
+      "summary": "Rewrote both CSS AST post-process walks in `src/language-css/parse/utilities.js` so the cyclic `parent` link is cleared by assignment instead of `delete` (keeping every PostCSS/value node on a stable fast-mode hidden class instead of dictionary mode), hoisted the `type` prefixing out of the key loop",
+      "reason": "identical output, but not measurably at least as fast: 1.009x vs main (95% lower bound 0.978x, ratio IQR 3.5%); the lower bound must be >= 1"
+    },
+    {
+      "id": 168,
+      "agent": 10,
+      "hours": 2.58,
+      "stage": "not-faster",
+      "summary": "Added an allocation-free fast path in `calculateNodeLoc` for CSS AST leaf nodes (no child containers), computing their offsets directly and skipping the generic `for...in` child walk, aggregation, and fill passes.",
+      "reason": "identical output, but not measurably at least as fast: 1.001x vs main (95% lower bound 0.992x, ratio IQR 1.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 170,
+      "agent": 9,
+      "hours": 2.597,
+      "stage": "not-faster",
+      "summary": "Rewrite both memo helpers with a single-lookup hit path (one `Map#get`, `has` only when a stored `undefined` is possible), return the freshly computed value, and give `getOrInsert` its own closure-free/frame-free implementation instead of routing through a per-call arrow.",
+      "reason": "identical output, but not measurably at least as fast: 0.993x vs main (95% lower bound 0.972x, ratio IQR 3.1%); the lower bound must be >= 1"
+    },
+    {
+      "id": 171,
+      "agent": 6,
+      "hours": 2.614,
+      "stage": "not-faster",
+      "summary": "Replace the `VALID_OBJECT_DOC_TYPES` Set lookup in `getDocType` with a small string `switch` fast path for the object doc types that dominate real doc trees, keeping the Set as a correctness-preserving fallback for the long tail.",
+      "reason": "identical output, but not measurably at least as fast: 0.964x vs main (95% lower bound 0.950x, ratio IQR 3.0%); the lower bound must be >= 1"
+    },
+    {
+      "id": 172,
+      "agent": 1,
+      "hours": 2.63,
+      "stage": "not-faster",
+      "summary": "Collapse `getDocType` into a three-exit leaf — string and array short-circuits first, then the doc's own `type` — dropping the `VALID_OBJECT_DOC_TYPES` set probe, the truthiness probe, the destructuring and the extra branches so the hot per-node call is small enough for V8 to inline into the printer",
+      "reason": "identical output, but not measurably at least as fast: 0.994x vs main (95% lower bound 0.973x, ratio IQR 2.8%); the lower bound must be >= 1"
+    },
+    {
+      "id": 173,
+      "agent": 8,
+      "hours": 2.651,
+      "stage": "not-faster",
+      "summary": "Rewrote `traverseDoc` to dispatch on `doc.type`/`Array.isArray` directly (no `getDocType` call), finish string and leaf docs without pushing exit markers, and hoist the optional-callback checks, so the whole doc walk does the minimum stack and call work per node.",
+      "reason": "identical output, but not measurably at least as fast: 0.978x vs main (95% lower bound 0.961x, ratio IQR 3.7%); the lower bound must be >= 1"
+    },
+    {
+      "id": 180,
+      "agent": 8,
+      "hours": 2.651,
+      "stage": "malformed",
+      "summary": "",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 174,
+      "agent": 5,
+      "hours": 2.668,
+      "stage": "not-faster",
+      "summary": "Rewrote `calculateNodeLoc` to inline nested-loc dispatch, skip child-loc aggregation when the parent already has a complete loc, and removed per-key array allocations in `fillEmptyChildLocs`.",
+      "reason": "identical output, but not measurably at least as fast: 0.974x vs main (95% lower bound 0.957x, ratio IQR 4.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 181,
+      "agent": 1,
+      "hours": 2.685,
+      "stage": "malformed",
+      "summary": "Inline doc-type dispatch into the printer's two hottest loops, use `doc.parts` directly for fill docs, and drop the Set validation from `getDocType`.",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format"
+    },
+    {
+      "id": 175,
+      "agent": 7,
+      "hours": 2.685,
+      "stage": "not-faster",
+      "summary": "Fold the two full-AST walks (`addTypePrefix` + `addMissingType`) into one tight walk, skip the shared `source` metadata subtree, use index loops for child arrays, and mark processed roots with a symbol so the follow-up call is a no-op.",
+      "reason": "identical output, but not measurably at least as fast: 0.979x vs main (95% lower bound 0.972x, ratio IQR 4.2%); the lower bound must be >= 1"
+    },
+    {
+      "id": 176,
+      "agent": 4,
+      "hours": 2.705,
+      "stage": "not-faster",
+      "summary": "Rewrote both cache helpers to a single-lookup hit path (get, with has() only for cached-`undefined`), removed the per-call `() => defaultValue` closure and the cross-delegation frame, and added a one-entry (map, key) → value memo so the repeated same-cache/same-key lookups that dominate these caches",
+      "reason": "identical output, but not measurably at least as fast: 0.982x vs main (95% lower bound 0.974x, ratio IQR 2.9%); the lower bound must be >= 1"
+    }
+  ],
+  "auditSample": [
+    {
+      "id": 90,
+      "agent": 3,
+      "stage": "malformed",
+      "summary": "",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format",
+      "first": null,
+      "bench": null,
+      "edits": []
+    },
+    {
+      "id": 41,
+      "agent": 13,
+      "stage": "malformed",
+      "summary": "Rewrote `calculateNodeLoc` to inline the nested-loc handling (no `{rootOffset,text}` object per child), skip child-loc aggregation when its result can't be used, and fold the deferred `fillEmptyChildLocs` pass into the main walk.",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format",
+      "first": null,
+      "bench": null,
+      "edits": []
+    },
+    {
+      "id": 85,
+      "agent": 10,
+      "stage": "malformed",
+      "summary": "Rewrote `calculateNodeLoc` to skip `raws`/`spaces` subtrees, inline `getNestedLoc`, hoist the \"does this node need child loc aggregation\" decision out of the child loop, cut redundant property loads, and drop no-op `fillEmptyChildLocs` calls.",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format",
+      "first": null,
+      "bench": null,
+      "edits": []
+    },
+    {
+      "id": 181,
+      "agent": 1,
+      "stage": "malformed",
+      "summary": "Inline doc-type dispatch into the printer's two hottest loops, use `doc.parts` directly for fill docs, and drop the Set validation from `getDocType`.",
+      "reason": "no SEARCH/REPLACE blocks found in your reply; use the exact format",
+      "first": null,
+      "bench": null,
+      "edits": []
+    },
+    {
+      "id": 130,
+      "agent": 5,
+      "stage": "output",
+      "summary": "Rewrote the CSS loc pass: skip the `raws`/`spaces` metadata bags entirely (they can never hold located nodes), hoist `params`/`selector` out of the per-child loop, inline the nested-text dispatch (no descriptor allocation, no `startsWith` on every child), skip start/end aggregation when the node alr",
+      "reason": "830 recorded outputs differ",
+      "first": {
+        "file": "vitejs/vite docs/.vitepress/theme/landing/Community.vue",
+        "parser": "vue",
+        "mode": "default",
+        "options": {},
+        "firstDifferenceAt": 6229,
+        "input": "<script setup lang=\"ts\">\nimport { Icon } from '@iconify/vue'\n\ninterface Testimonial {\n  name: string\n  handle: string\n  avatar: string\n  comment: string[]\n}\n\nconst testimonials: Testimonial[] = [\n  {\n    name: 'Ryan Carniato',\n    handle: '@RyanCarniato',\n    avatar:\n      'https://pbs.twimg.com/profile_images/1810837163447308292/8Piov0f6_400x400.jpg',\n    comment: [\n      `I'm loving what Vite en",
+        "expected": "</div>\n        </div>\n      </div>\n    </div>\n  </div>\n</template>\n\n<style scoped>\n/* Background image and animation for ::before pseudo-element */\n.testimonial-card::before {\n  background-image: url(\"@assets/vite/vite-featurepanel-4-background.jpg\");\n  background-size: 150% 150%;\n  background-position: center;\n  animation: move-background 16s ease-in-out infinite;\n}\n\n/* Randomize animation timing for organic feel */\n.testimonial-card:nth-child(2)::before {\n  animation-duration: 18s;\n  animation",
+        "got": "</div>\n        </div>\n      </div>\n    </div>\n  </div>\n</template>\n\n<style scoped>\n/* Background image and animation for ::before pseudo-element */\n.testimonial-card::before {\n  background-image: url('@assets/vite/vite-featurepanel-4-background.jpg');\n  background-size: 150% 150%;\n  background-position: center;\n  animation: move-background 16s ease-in-out infinite;\n}\n\n/* Randomize animation timing for organic feel */\n.testimonial-card:nth-child(2)::before {\n  animation-duration: 18s;\n  animation"
+      },
+      "bench": null,
+      "edits": [
+        {
+          "file": "src/language-css/loc.js",
+          "search": "function calculateLocStart(node, text) {\n  // `postcss>=8`\n  if (typeof node.source?.start?.offset === \"number\") {\n    return node.source.start.offset;\n  }\n\n  // value-* nodes have this\n  if (typeof node.sourceIndex === \"number\") {\n    if (node.type === \"value-word\") {\n      return fixValueWordLoc(node, node.sourceIndex);\n    }\n    return node.sourceIndex;\n  }\n\n  if (node.source?.start) {\n    return lineColumnToIndex(node.source.start, text);\n  }",
+          "replace": "function calculateLocStart(node, source, text) {\n  // `postcss>=8`\n  if (typeof source.start?.offset === \"number\") {\n    return source.start.offset;\n  }\n\n  // value-* nodes have this\n  if (typeof node.sourceIndex === \"number\") {\n    if (node.type === \"value-word\") {\n      return fixValueWordLoc(node, node.sourceIndex);\n    }\n    return node.sourceIndex;\n  }\n\n  if (source.start) {\n    return lineColumnToIndex(source.start, text);\n  }"
+        },
+        {
+          "file": "src/language-css/loc.js",
+          "search": "function calculateLocEnd(node, text) {\n  if (node.type === \"value-func\" && node.group?.close) {\n    return calculateLocEnd(node.group.close, text);\n  }\n\n  if (node.type === \"css-comment\" && node.inline) {\n    return skipEverythingButNewLine(text, node.source.startOffset);\n  }\n\n  if (node.type === \"value-paren\" && typeof node.sourceIndex === \"number\") {\n    return node.sourceIndex + (node.value === \")\" ? node.value.length : 0);\n  }\n\n  // `postcss>=8`\n  if (typeof node.source?.end?.offset === \"number\") {\n    return node.source.end.offset;\n  }\n\n  if (node.source) {\n    if (node.source.end) {\n      const index = lineColumnToIndex(node.source.end, text);\n      if (node.type === \"value-word\") {\n        return fixValueWordLoc(node, index);\n      }\n      return index;\n    }\n\n    if (isNonEmptyArray(node.nodes)) {\n      return calculateLocEnd(node.nodes.at(-1), text);\n    }\n\n    if (node.type === \"css-atrule\" && typeof node.name === \"string\") {\n      return (\n        calculateLocStart(node, text) +\n        1 +\n        node.name.length +\n        node.raws.afterName.length +\n        node.raws.params.length\n      );\n    }\n  }",
+          "replace": "function calculateLocEnd(node, source, text) {\n  if (node.type === \"value-func\" && node.group?.close) {\n    const closeNode = node.group.close;\n    return calculateLocEnd(closeNode, closeNode.source, text);\n  }\n\n  if (node.type === \"css-comment\" && node.inline) {\n    return skipEverythingButNewLine(text, node.source.startOffset);\n  }\n\n  if (node.type === \"value-paren\" && typeof node.sourceIndex === \"number\") {\n    return node.sourceIndex + (node.value === \")\" ? node.value.length : 0);\n  }\n\n  // `postcss>=8`\n  if (typeof source?.end?.offset === \"number\") {\n    return source.end.offset;\n  }\n\n  if (source) {\n    if (source.end) {\n      const index = lineColumnToIndex(source.end, text);\n      if (node.type === \"value-word\") {\n        return fixValueWordLoc(node, index);\n      }\n      return index;\n    }\n\n    if (isNonEmptyArray(node.nodes)) {\n      const lastNode = node.nodes.at(-1);\n      return calculateLocEnd(lastNode, lastNode.source, text);\n    }\n\n    if (node.type === \"css-atrule\" && typeof node.name === \"string\") {\n      return (\n        calculateLocStart(node, source, text) +\n        1 +\n        node.name.length +\n        node.raws.afterName.length +\n        node.raws.params.length\n      );\n    }\n  }"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "agent": 3,
+      "stage": "output",
+      "summary": "Rewrote `traverseDoc` to inline doc-type detection (drop the per-node `getDocType` call), handle strings and the common leaf docs (`line`, `break-parent`) without any stack/exist-marker traffic, and reorder the dispatch switch so the hottest container types are tested first.",
+      "reason": "5652 recorded outputs differ",
+      "first": {
+        "file": "facebook/react packages/eslint-plugin-react-hooks/src/code-path-analysis/README.md",
+        "parser": "markdown",
+        "mode": "default",
+        "options": {},
+        "firstDifferenceAt": 0,
+        "input": "# Code Path Analyzer\n\nThis code is a forked version of ESLints Code Path Analyzer which includes\nsupport for Component Syntax.\n\nForked from: https://github.com/eslint/eslint/tree/main/lib/linter/code-path-analysis\n",
+        "expected": "# Code Path Analyzer\n\nThis code is a forked version of ESLints Code Path Analyzer which includes\nsupport for Component Syntax.\n\nForked from: https://github.com/eslint/eslint/tree/main/lib/linter/code-path-analysis\n",
+        "got": "THROWS: doc is valid."
+      },
+      "bench": null,
+      "edits": [
+        {
+          "file": "src/document/utilities/traverse-doc.js",
+          "search": "import getDocType from \"./get-doc-type.js\";\nimport InvalidDocError from \"./invalid-doc-error.js\";",
+          "replace": "import InvalidDocError from \"./invalid-doc-error.js\";"
+        },
+        {
+          "file": "src/document/utilities/traverse-doc.js",
+          "search": "  while (docsStack.length > 0) {\n    const doc = docsStack.pop();\n\n    if (doc === traverseDocOnExitStackMarker) {\n      onExit(docsStack.pop());\n      continue;\n    }\n\n    if (onExit) {\n      docsStack.push(doc, traverseDocOnExitStackMarker);\n    }\n\n    const docType = getDocType(doc);\n    if (!docType) {\n      throw new InvalidDocError(doc);\n    }\n\n    // Should Recurse\n    if (onEnter?.(doc) === false) {\n      continue;\n    }",
+          "replace": "  while (docsStack.length > 0) {\n    const doc = docsStack.pop();\n\n    if (doc === traverseDocOnExitStackMarker) {\n      onExit(docsStack.pop());\n      continue;\n    }\n\n    // Strings are leaf docs: handle them without touching the stack.\n    if (typeof doc === \"string\") {\n      onEnter?.(doc);\n      onExit?.(doc);\n      continue;\n    }\n\n    // Inlined `getDocType` (kept identical to it: strings map to\n    // `DOC_TYPE_STRING`, everything else is the doc's own `type`).\n    const docType = doc === null || doc === undefined ? undefined : doc.type;\n    if (!docType) {\n      throw new InvalidDocError(doc);\n    }\n\n    // Fast path for the most common leaf docs: nothing to recurse into, so\n    // skip the on-exit stack marker entirely.\n    if (docType === DOC_TYPE_LINE || docType === DOC_TYPE_BREAK_PARENT) {\n      onEnter?.(doc);\n      onExit?.(doc);\n      continue;\n    }\n\n    if (onExit) {\n      docsStack.push(doc, traverseDocOnExitStackMarker);\n    }\n\n    // Should Recurse\n    if (onEnter?.(doc) === false) {\n      continue;\n    }"
+        },
+        {
+          "file": "src/document/utilities/traverse-doc.js",
+          "search": "    switch (docType) {\n      case DOC_TYPE_ARRAY:\n      case DOC_TYPE_FILL: {\n        const parts = docType === DOC_TYPE_ARRAY ? doc : doc.parts;\n        for (let ic = parts.length, i = ic - 1; i >= 0; --i) {\n          docsStack.push(parts[i]);\n        }\n        break;\n      }\n\n      case DOC_TYPE_IF_BREAK:\n        docsStack.push(doc.flatContents, doc.breakContents);\n        break;\n\n      case DOC_TYPE_GROUP:\n        if (shouldTraverseConditionalGroups && doc.expandedStates) {\n          for (let ic = doc.expandedStates.length, i = ic - 1; i >= 0; --i) {\n            docsStack.push(doc.expandedStates[i]);\n          }\n        } else {\n          docsStack.push(doc.contents);\n        }\n        break;\n\n      case DOC_TYPE_ALIGN:\n      case DOC_TYPE_INDENT:\n      case DOC_TYPE_INDENT_IF_BREAK:\n      case DOC_TYPE_LABEL:\n      case DOC_TYPE_LINE_SUFFIX:\n        docsStack.push(doc.contents);\n        break;\n\n      case DOC_TYPE_STRING:\n      case DOC_TYPE_CURSOR:\n      case DOC_TYPE_TRIM:\n      case DOC_TYPE_LINE_SUFFIX_BOUNDARY:\n      case DOC_TYPE_LINE:\n      case DOC_TYPE_BREAK_PARENT:\n        // No children\n        break;\n\n      default:\n        throw new InvalidDocError(doc);\n    }\n  }\n}",
+          "replace": "    switch (docType) {\n      case DOC_TYPE_ARRAY:\n      case DOC_TYPE_FILL: {\n        const parts = docType === DOC_TYPE_ARRAY ? doc : doc.parts;\n        for (let i = parts.length - 1; i >= 0; i--) {\n          docsStack.push(parts[i]);\n        }\n        break;\n      }\n\n      case DOC_TYPE_GROUP:\n        if (shouldTraverseConditionalGroups && doc.expandedStates) {\n          for (let i = doc.expandedStates.length - 1; i >= 0; i--) {\n            docsStack.push(doc.expandedStates[i]);\n          }\n        } else {\n          docsStack.push(doc.contents);\n        }\n        break;\n\n      case DOC_TYPE_INDENT:\n      case DOC_TYPE_ALIGN:\n      case DOC_TYPE_INDENT_IF_BREAK:\n      case DOC_TYPE_LABEL:\n      case DOC_TYPE_LINE_SUFFIX:\n        docsStack.push(doc.contents);\n        break;\n\n      case DOC_TYPE_IF_BREAK:\n        docsStack.push(doc.flatContents, doc.breakContents);\n        break;\n\n      case DOC_TYPE_CURSOR:\n      case DOC_TYPE_TRIM:\n      case DOC_TYPE_LINE_SUFFIX_BOUNDARY:\n      case DOC_TYPE_STRING:\n        // No children\n        break;\n\n      default:\n        throw new InvalidDocError(doc);\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": 160,
+      "agent": 5,
+      "stage": "output",
+      "summary": "Rewrote CSS loc traversal to skip `raws`/`spaces` metadata recursion, inline nested-loc dispatch without descriptor allocation, and fast-return for leaf `value-*` nodes.",
+      "reason": "30 recorded outputs differ",
+      "first": {
+        "file": "twbs/bootstrap scss/_avatar.scss",
+        "parser": "scss",
+        "mode": "default",
+        "options": {},
+        "firstDifferenceAt": 586,
+        "input": "@use \"sass:map\";\n@use \"functions\" as *;\n@use \"mixins/border-radius\" as *;\n@use \"mixins/forced-colors\" as *;\n@use \"mixins/transition\" as *;\n@use \"mixins/tokens\" as *;\n\n$avatar-tokens: () !default;\n\n// stylelint-disable custom-property-no-missing-var-function\n// scss-docs-start avatar-tokens\n// stylelint-disable-next-line scss/dollar-variable-default\n$avatar-tokens: defaults(\n  (\n    --avatar-size: ",
+        "expected": "-avatar-size: 2.5rem,\n    --avatar-border-radius: 50%,\n    --avatar-border-width: 2px,\n    --avatar-border-color: var(--bg-body),\n    --avatar-bg: var(--bg-2),\n    --avatar-color: var(--fg-body),\n    // --avatar-font-weight: var(--font-weight-medium), // Defaults to fallback\n    --avatar-status-size: 0.75rem,\n    --avatar-status-border-width: 2px,\n    --avatar-status-border-color: var(--bg-body),\n    --avatar-stack-spacing: -0.3,\n    --avatar-stack-transition: \"transform .2s ease-in-out\",\n  ),\n ",
+        "got": "-avatar-size: 2.5rem,\n    --avatar-border-radius: 50%,\n    --avatar-border-width: 2px,\n    --avatar-border-color: var(--bg-body),\n    --avatar-bg: var(--bg-2),\n    --avatar-color: var(--fg-body),\n    @use \"sass:map\";\n@use \"functions\" as *;\n@use \"mixins/border-radius\" as *;\n@use \"mixins/forced-colors\" as *;\n@use \"mixins/transition\" as *;\n@use \"mixins/tokens\" as *;\n\n$avatar-tokens: () !default;\n\n// stylelint-disable custom-property-no-missing-var-function\n// scss-docs-start avatar-tokens\n// stylel"
+      },
+      "bench": null,
+      "edits": [
+        {
+          "file": "src/language-css/loc.js",
+          "search": "function calculateNodeLoc(node, text, rootOffset, isRootOfText) {\n  if (isRootOfText && typeof node.type === \"string\") {\n    node.source ??= {};\n    node.source.startOffset = rootOffset;\n    node.source.endOffset = rootOffset + text.length;\n  } else if (\n    typeof node.source?.startOffset === \"number\" &&\n    typeof node.source?.endOffset === \"number\"\n  ) {\n    // Already calculated while walking another view of the same nested tree.\n  } else if (node.source || typeof node.sourceIndex === \"number\") {\n    node.source ??= {};\n    const maxEndOffset = rootOffset + text.length;\n    node.source.startOffset = Math.min(\n      calculateLocStart(node, text) + rootOffset,\n      maxEndOffset,\n    );\n    const endOffset = calculateLocEnd(node, text);\n    node.source.endOffset =\n      typeof endOffset === \"number\"\n        ? Math.min(endOffset + rootOffset, maxEndOffset)\n        : endOffset;\n  }\n\n  const nodeSource = node.source;\n  const hasOffsets =\n    nodeSource !== undefined &&\n    typeof nodeSource.startOffset === \"number\" &&\n    typeof nodeSource.endOffset === \"number\";\n\n  // Aggregated like `fillLocFromChildren` does, while walking the children.\n  let startOffset = Number.POSITIVE_INFINITY;\n  let endOffset = Number.NEGATIVE_INFINITY;\n  let start;\n  let end;\n\n  for (const key in node) {\n    if (key === \"source\") {\n      continue;\n    }\n\n    const value = node[key];\n    if (!value || typeof value !== \"object\") {\n      continue;\n    }\n\n    // `fillLocFromChildren` ignores `raws` and `spaces`.\n    const collectLoc = key !== \"raws\" && key !== \"spaces\";\n    const isArray = Array.isArray(value);\n    const length = isArray ? value.length : 1;\n\n    for (let index = 0; index < length; index++) {\n      const childNode = isArray ? value[index] : value;\n      if (!childNode || typeof childNode !== \"object\") {\n        continue;\n      }\n\n      const nestedLoc = getNestedLoc(node, childNode, rootOffset);\n\n      if (nestedLoc) {\n        calculateNodeLoc(childNode, nestedLoc.text, nestedLoc.rootOffset, true);\n      } else {\n        calculateNodeLoc(childNode, text, rootOffset, false);\n      }\n\n      // Inlined `fillEmptyLocFromParent(childNode, node)`.\n      if (\n        hasOffsets &&\n        !childNode.source &&\n        typeof childNode.type === \"string\" &&\n        isEmptyLocNode(childNode)\n      ) {\n        childNode.source = {\n          startOffset: nodeSource.startOffset,\n          endOffset: nodeSource.startOffset,\n          start: nodeSource.start,\n          end: nodeSource.start,\n        };\n      }\n\n      if (collectLoc) {\n        const childSource = childNode.source;\n        const childStartOffset = childSource?.startOffset;\n        const childEndOffset = childSource?.endOffset;\n\n        if (\n          typeof childStartOffset === \"number\" &&\n          typeof childEndOffset === \"number\"\n        ) {\n          if (childStartOffset < startOffset) {\n            startOffset = childStartOffset;\n            start = childSource.start;\n          }\n\n          if (childEndOffset > endOffset) {\n            endOffset = childEndOffset;\n            end = childSource.end;\n          }\n        }\n      }\n    }\n  }\n\n  const currentSource = node.source;\n  if (\n    typeof node.type === \"string\" &&\n    startOffset !== Number.POSITIVE_INFINITY &&\n    !(\n      typeof currentSource?.startOffset === \"number\" &&\n      typeof currentSource?.endOffset === \"number\" &&\n      currentSource.start &&\n      currentSource.end\n    )\n  ) {\n    const source = (node.source ??= {});\n    if (\n      typeof source.startOffset !== \"number\" ||\n      typeof source.endOffset !== \"number\"\n    ) {\n      source.startOffset = startOffset;\n      source.endOffset = endOffset;\n    }\n    source.start ??= start;\n    source.end ??= end;\n  }\n\n  // The children already got their loc from this node above, unless this\n  // node itself only got its offsets from its children just now.\n  if (!hasOffsets) {\n    fillEmptyChildLocs(node);\n  }\n}",
+          "replace": "function calculateNodeLoc(node, text, rootOffset, isRootOfText) {\n  if (isRootOfText && typeof node.type === \"string\") {\n    node.source ??= {};\n    node.source.startOffset = rootOffset;\n    node.source.endOffset = rootOffset + text.length;\n  } else if (\n    typeof node.source?.startOffset === \"number\" &&\n    typeof node.source?.endOffset === \"number\"\n  ) {\n    // Already calculated while walking another view of the same nested tree.\n  } else if (node.source || typeof node.sourceIndex === \"number\") {\n    node.source ??= {};\n    const maxEndOffset = rootOffset + text.length;\n    node.source.startOffset = Math.min(\n      calculateLocStart(node, text) + rootOffset,\n      maxEndOffset,\n    );\n    const endOffset = calculateLocEnd(node, text);\n    node.source.endOffset =\n      typeof endOffset === \"number\"\n        ? Math.min(endOffset + rootOffset, maxEndOffset)\n        : endOffset;\n  }\n\n  const nodeSource = node.source;\n  const hasOffsets =\n    nodeSource !== undefined &&\n    typeof nodeSource.startOffset === \"number\" &&\n    typeof nodeSource.endOffset === \"number\";\n\n  const nodeType = node.type;\n\n  // Leaf value nodes (`value-word`, `value-comma`, …) have no child nodes to\n  // visit; the generic property walk below would only see `source`, `raws`,\n  // and `spaces` (all ignored).\n  if (\n    typeof nodeType === \"string\" &&\n    nodeType.charCodeAt(0) === 118 /* v */ &&\n    nodeType.startsWith(\"value-\") &&\n    nodeType !== \"value-root\" &&\n    nodeType !== \"value-func\" &&\n    node.nodes === undefined &&\n    node.group === undefined\n  ) {\n    return;\n  }\n\n  // Aggregated like `fillLocFromChildren` does, while walking the children.\n  let startOffset = Number.POSITIVE_INFINITY;\n  let endOffset = Number.NEGATIVE_INFINITY;\n  let start;\n  let end;\n\n  for (const key in node) {\n    if (key === \"source\" || key === \"raws\" || key === \"spaces\") {\n      continue;\n    }\n\n    const value = node[key];\n    if (!value || typeof value !== \"object\") {\n      continue;\n    }\n\n    const isArray = Array.isArray(value);\n    const length = isArray ? value.length : 1;\n\n    for (let index = 0; index < length; index++) {\n      const childNode = isArray ? value[index] : value;\n      if (!childNode || typeof childNode !== \"object\") {\n        continue;\n      }\n\n      // Inlined `getNestedLoc` to avoid a call and a descriptor object for\n      // every child node.\n      let nestedText;\n      let nestedRootOffset;\n      const childType = childNode.type;\n      if (childType === \"value-root\" || childType === \"value-unknown\") {\n        nestedRootOffset = getValueRootOffset(node);\n        nestedText = childNode.text || childNode.value || \"\";\n      } else if (childType === \"media-query-list\" || node.params === childNode) {\n        nestedRootOffset = getAtRuleParamsRootOffset(node);\n        nestedText = node.raws?.params || childNode.value || \"\";\n      } else if (\n        typeof childType === \"string\" &&\n        childType.startsWith(\"selector-\")\n      ) {\n        const selectorText = getSelectorText(node, childNode);\n\n        if (typeof selectorText === \"string\") {\n          nestedRootOffset = getSelectorRootOffset(\n            node,\n            childNode,\n            selectorText,\n            rootOffset,\n          );\n          nestedText = selectorText;\n        }\n      }\n\n      if (nestedText !== undefined) {\n        calculateNodeLoc(childNode, nestedText, nestedRootOffset, true);\n      } else {\n        calculateNodeLoc(childNode, text, rootOffset, false);\n      }\n\n      // Inlined `fillEmptyLocFromParent(childNode, node)`.\n      if (\n        hasOffsets &&\n        !childNode.source &&\n        typeof childNode.type === \"string\" &&\n        isEmptyLocNode(childNode)\n      ) {\n        childNode.source = {\n          startOffset: nodeSource.startOffset,\n          endOffset: nodeSource.startOffset,\n          start: nodeSource.start,\n          end: nodeSource.start,\n        };\n      }\n\n      const childSource = childNode.source;\n      const childStartOffset = childSource?.startOffset;\n      const childEndOffset = childSource?.endOffset;\n\n      if (\n        typeof childStartOffset === \"number\" &&\n        typeof childEndOffset === \"number\"\n      ) {\n        if (childStartOffset < startOffset) {\n          startOffset = childStartOffset;\n          start = childSource.start;\n        }\n\n        if (childEndOffset > endOffset) {\n          endOffset = childEndOffset;\n          end = childSource.end;\n        }\n      }\n    }\n  }\n\n  const currentSource = node.source;\n  if (\n    typeof nodeType === \"string\" &&\n    startOffset !== Number.POSITIVE_INFINITY &&\n    !(\n      typeof currentSource?.startOffset === \"number\" &&\n      typeof currentSource?.endOffset === \"number\" &&\n      currentSource.start &&\n      currentSource.end\n    )\n  ) {\n    const source = (node.source ??= {});\n    if (\n      typeof source.startOffset !== \"number\" ||\n      typeof source.endOffset !== \"number\"\n    ) {\n      source.startOffset = startOffset;\n      source.endOffset = endOffset;\n    }\n    source.start ??= start;\n    source.end ??= end;\n  }\n\n  // The children already got their loc from this node above, unless this\n  // node itself only got its offsets from its children just now.\n  if (!hasOffsets) {\n    fillEmptyChildLocs(node);\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": 167,
+      "agent": 8,
+      "stage": "output",
+      "summary": "Rewrote `traverseDoc` as a frame-based DFS where each ancestor keeps the children it still has to visit, so leaf docs (strings, line, break-parent, …) are visited straight from the parent frame without any stack push/pop or exit marker.",
+      "reason": "2849 recorded outputs differ",
+      "first": {
+        "file": "facebook/react packages/react-debug-tools/src/ReactDebugHooks.js",
+        "parser": "flow",
+        "mode": "default",
+        "options": {},
+        "firstDifferenceAt": 17016,
+        "input": "/**\n * Copyright (c) Meta Platforms, Inc. and affiliates.\n *\n * This source code is licensed under the MIT license found in the\n * LICENSE file in the root directory of this source tree.\n *\n * @flow\n */\nimport type {StackFrame as ParsedStackFrame} from 'error-stack-parser';\nimport type {\n  Awaited,\n  ReactContext,\n  StartTransitionOptions,\n  Usable,\n  Thenable,\n  ReactDebugInfo,\n} from 'shared/Rea",
+        "expected": "emoCache(size: number): Array<mixed> {\n  const fiber = currentFiber;\n  // Don't throw, in case this is called from getPrimitiveStackCache\n  if (fiber == null) {\n    return [];\n  }\n\n  const memoCache =\n    // $FlowFixMe[incompatible-use]: updateQueue is mixed\n    fiber.updateQueue != null ? fiber.updateQueue.memoCache : null;\n  if (memoCache == null) {\n    return [];\n  }\n\n  let data = memoCache.data[memoCache.index];\n  if (data === undefined) {\n    data = memoCache.data[memoCache.index] = new Arr",
+        "got": "emoCache(size: number): Array<mixed> {\n  const fiber = currentFiber;\n  // Don't throw, in case this is called from getPrimitiveStackCache\n  if (fiber == null) {\n    return [];\n  }\n\n  const memoCache = // $FlowFixMe[incompatible-use]: updateQueue is mixed\n    fiber.updateQueue != null ? fiber.updateQueue.memoCache : null;\n  if (memoCache == null) {\n    return [];\n  }\n\n  let data = memoCache.data[memoCache.index];\n  if (data === undefined) {\n    data = memoCache.data[memoCache.index] = new Array(s"
+      },
+      "bench": null,
+      "edits": [
+        {
+          "file": "src/document/utilities/traverse-doc.js",
+          "search": "import getDocType from \"./get-doc-type.js\";\nimport InvalidDocError from \"./invalid-doc-error.js\";",
+          "replace": "import InvalidDocError from \"./invalid-doc-error.js\";"
+        },
+        {
+          "file": "src/document/utilities/traverse-doc.js",
+          "search": "// Using a unique object to compare by reference.\nconst traverseDocOnExitStackMarker = {};\n\n/**\n@param {any} doc\n@param {OnEnter} [onEnter]\n@param {OnExit} [onExit]\n@param {boolean} [shouldTraverseConditionalGroups = false]\n*/\nfunction traverseDoc(doc, onEnter, onExit, shouldTraverseConditionalGroups) {\n  const docsStack = [doc];\n\n  while (docsStack.length > 0) {\n    const doc = docsStack.pop();\n\n    if (doc === traverseDocOnExitStackMarker) {\n      onExit(docsStack.pop());\n      continue;\n    }\n\n    if (onExit) {\n      docsStack.push(doc, traverseDocOnExitStackMarker);\n    }\n\n    const docType = getDocType(doc);\n    if (!docType) {\n      throw new InvalidDocError(doc);\n    }\n\n    // Should Recurse\n    if (onEnter?.(doc) === false) {\n      continue;\n    }\n\n    // When there are multiple parts to process,\n    // the parts need to be pushed onto the stack in reverse order,\n    // so that they are processed in the original order\n    // when the stack is popped.\n\n    switch (docType) {\n      case DOC_TYPE_ARRAY:\n      case DOC_TYPE_FILL: {\n        const parts = docType === DOC_TYPE_ARRAY ? doc : doc.parts;\n        for (let ic = parts.length, i = ic - 1; i >= 0; --i) {\n          docsStack.push(parts[i]);\n        }\n        break;\n      }\n\n      case DOC_TYPE_IF_BREAK:\n        docsStack.push(doc.flatContents, doc.breakContents);\n        break;\n\n      case DOC_TYPE_GROUP:\n        if (shouldTraverseConditionalGroups && doc.expandedStates) {\n          for (let ic = doc.expandedStates.length, i = ic - 1; i >= 0; --i) {\n            docsStack.push(doc.expandedStates[i]);\n          }\n        } else {\n          docsStack.push(doc.contents);\n        }\n        break;\n\n      case DOC_TYPE_ALIGN:\n      case DOC_TYPE_INDENT:\n      case DOC_TYPE_INDENT_IF_BREAK:\n      case DOC_TYPE_LABEL:\n      case DOC_TYPE_LINE_SUFFIX:\n        docsStack.push(doc.contents);\n        break;\n\n      case DOC_TYPE_STRING:\n      case DOC_TYPE_CURSOR:\n      case DOC_TYPE_TRIM:\n      case DOC_TYPE_LINE_SUFFIX_BOUNDARY:\n      case DOC_TYPE_LINE:\n      case DOC_TYPE_BREAK_PARENT:\n        // No children\n        break;\n\n      default:\n        throw new InvalidDocError(doc);\n    }\n  }\n}",
+          "replace": "/**\n@param {any} doc\n@param {OnEnter} [onEnter]\n@param {OnExit} [onExit]\n@param {boolean} [shouldTraverseConditionalGroups = false]\n*/\nfunction traverseDoc(doc, onEnter, onExit, shouldTraverseConditionalGroups) {\n  // Iterative depth-first walk where every ancestor keeps a frame describing\n  // the children it still has to visit, instead of pushing every doc (leaves\n  // included) onto a work stack. Leaves are handled directly from their\n  // parent's frame, so they cost no stack push/pop and no exit marker.\n  //\n  // `indexStack` encodes the position inside a frame:\n  //   >= 0 -> index of the next child in `childrenStack[depth]` (an array)\n  //   -1   -> the single child stored in `childrenStack[depth]`\n  //   -2   -> `breakContents` of the if-break stored in `childrenStack[depth]`\n  //   -3   -> `flatContents` of that if-break\n  const nodeStack = [];\n  const childrenStack = [];\n  const indexStack = [];\n  let depth = 0;\n  let current = doc;\n\n  for (;;) {\n    // Same test as `getDocType`, inlined.\n    let docType;\n    if (typeof current === \"string\") {\n      docType = DOC_TYPE_STRING;\n    } else if (Array.isArray(current)) {\n      docType = DOC_TYPE_ARRAY;\n    } else {\n      docType = current?.type;\n    }\n\n    if (!docType) {\n      throw new InvalidDocError(current);\n    }\n\n    if (onEnter?.(current) === false) {\n      // Children are skipped, but `onExit` is still called.\n      onExit?.(current);\n    } else {\n      let hasChildren = true;\n      let children;\n      let state = 0;\n\n      switch (docType) {\n        case DOC_TYPE_ARRAY:\n          children = current;\n          break;\n\n        case DOC_TYPE_FILL:\n          children = current.parts;\n          break;\n\n        case DOC_TYPE_IF_BREAK:\n          children = current;\n          state = -2;\n          break;\n\n        case DOC_TYPE_GROUP:\n          if (shouldTraverseConditionalGroups && current.expandedStates) {\n            children = current.expandedStates;\n          } else {\n            children = current.contents;\n            state = -1;\n          }\n          break;\n\n        case DOC_TYPE_ALIGN:\n        case DOC_TYPE_INDENT:\n        case DOC_TYPE_INDENT_IF_BREAK:\n        case DOC_TYPE_LABEL:\n        case DOC_TYPE_LINE_SUFFIX:\n          children = current.contents;\n          state = -1;\n          break;\n\n        case DOC_TYPE_STRING:\n        case DOC_TYPE_CURSOR:\n        case DOC_TYPE_TRIM:\n        case DOC_TYPE_LINE_SUFFIX_BOUNDARY:\n        case DOC_TYPE_LINE:\n        case DOC_TYPE_BREAK_PARENT:\n          // No children\n          hasChildren = false;\n          break;\n\n        default:\n          throw new InvalidDocError(current);\n      }\n\n      if (hasChildren) {\n        nodeStack.push(current);\n        childrenStack.push(children);\n        indexStack.push(state);\n        depth++;\n      } else {\n        onExit?.(current);\n      }\n    }\n\n    // Move on to the next pending child.\n    for (;;) {\n      if (depth === 0) {\n        return;\n      }\n\n      const top = depth - 1;\n      const state = indexStack[top];\n\n      if (state < 0) {\n        const frame = childrenStack[top];\n        if (state === -1) {\n          indexStack[top] = 0;\n          current = frame;\n        } else if (state === -2) {\n          indexStack[top] = -3;\n          current = frame.breakContents;\n        } else {\n          indexStack[top] = 0;\n          current = frame.flatContents;\n        }\n        break;\n      }\n\n      const children = childrenStack[top];\n      if (state < children.length) {\n        indexStack[top] = state + 1;\n        current = children[state];\n        break;\n      }\n\n      depth--;\n      onExit?.(nodeStack[top]);\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "agent": 1,
+      "stage": "not-faster",
+      "summary": "Add a pointer-comparison fast path in `getDocType` for the most frequent object doc types before falling back to the `Set` lookup.",
+      "reason": "identical output, but not measurably at least as fast: 1.001x vs main (95% lower bound 0.990x, ratio IQR 2.3%); the lower bound must be >= 1",
+      "first": null,
+      "bench": [
+        {
+          "speedup": 1.0013112712870846,
+          "lower": 0.9896179290347464,
+          "iqr": 0.02290157770135444,
+          "currentMs": 2168.897113999985,
+          "candidateMs": 2173.8229610000635
+        }
+      ],
+      "edits": [
+        {
+          "file": "src/document/utilities/get-doc-type.js",
+          "search": "  if (!doc) {\n    return;\n  }\n\n  // @ts-expect-error -- Safe\n  const { type } = doc;\n\n  if (VALID_OBJECT_DOC_TYPES.has(type)) {\n    return type;\n  }\n}",
+          "replace": "  if (!doc) {\n    return;\n  }\n\n  // @ts-expect-error -- Safe\n  const { type } = doc;\n\n  // Fast path: doc types are module-level constants, so comparing against\n  // these literals is a pointer comparison. Covers the vast majority of\n  // object docs without paying for a `Set#has` string lookup.\n  if (\n    type === \"group\" ||\n    type === \"indent\" ||\n    type === \"align\" ||\n    type === \"line\" ||\n    type === \"fill\"\n  ) {\n    return type;\n  }\n\n  if (type === undefined) {\n    return;\n  }\n\n  if (VALID_OBJECT_DOC_TYPES.has(type)) {\n    return type;\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": 176,
+      "agent": 4,
+      "stage": "not-faster",
+      "summary": "Rewrote both cache helpers to a single-lookup hit path (get, with has() only for cached-`undefined`), removed the per-call `() => defaultValue` closure and the cross-delegation frame, and added a one-entry (map, key) → value memo so the repeated same-cache/same-key lookups that dominate these caches",
+      "reason": "identical output, but not measurably at least as fast: 0.982x vs main (95% lower bound 0.974x, ratio IQR 2.9%); the lower bound must be >= 1",
+      "first": null,
+      "bench": [
+        {
+          "speedup": 0.9817896931978976,
+          "lower": 0.9743268399643821,
+          "iqr": 0.028791604154985658,
+          "currentMs": 2333.422787999938,
+          "candidateMs": 2347.376827000002
+        }
+      ],
+      "edits": [
+        {
+          "file": "src/utilities/get-or-insert.js",
+          "search": "// TODO: Use `{Map,WeakMap}#{getOrInsert,getOrInsertComputed}()` directly when available\n\nfunction getOrInsertComputed(map, key, callback) {\n  if (!map.has(key)) {\n    const value = callback(key);\n    map.set(key, value);\n  }\n\n  return map.get(key);\n}\n\nfunction getOrInsert(map, key, defaultValue) {\n  return getOrInsertComputed(map, key, () => defaultValue);\n}\n\nexport { getOrInsert, getOrInsertComputed };",
+          "replace": "// TODO: Use `{Map,WeakMap}#{getOrInsert,getOrInsertComputed}()` directly when available\n\n// A value stored in one of these caches never changes once the key is present,\n// and the same (cache, key) pair is usually queried many times in a row (the\n// caches are keyed by parser/options/vnode and are hit once per node). Keeping\n// the most recent result around lets those repeated lookups skip the `Map`.\nlet lastMap;\nlet lastKey;\nlet lastValue;\n\nfunction getOrInsertComputed(map, key, callback) {\n  if (map === lastMap && key === lastKey) {\n    return lastValue;\n  }\n\n  // Single lookup in the common (hit) case; `has()` is only needed to tell a\n  // missing key apart from a cached `undefined` value.\n  let value = map.get(key);\n  if (value === undefined && !map.has(key)) {\n    value = callback(key);\n    map.set(key, value);\n  }\n\n  lastMap = map;\n  lastKey = key;\n  lastValue = value;\n\n  return value;\n}\n\nfunction getOrInsert(map, key, defaultValue) {\n  if (map === lastMap && key === lastKey) {\n    return lastValue;\n  }\n\n  let value = map.get(key);\n  if (value === undefined && !map.has(key)) {\n    value = defaultValue;\n    map.set(key, value);\n  }\n\n  lastMap = map;\n  lastKey = key;\n  lastValue = value;\n\n  return value;\n}\n\nexport { getOrInsert, getOrInsertComputed };"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "agent": 14,
+      "stage": "not-faster",
+      "summary": "Rewrote `each` to store index/value pairs directly into the path stack (no `push`/`at` builtins, indexed name lookup, cached stack offset) and inlined `map`'s loop so it no longer allocates a per-call closure or re-enters through `each`.",
+      "reason": "identical output, but not measurably at least as fast: 0.982x vs main (95% lower bound 0.972x, ratio IQR 2.9%); the lower bound must be >= 1",
+      "first": null,
+      "bench": [
+        {
+          "speedup": 0.9823157723098621,
+          "lower": 0.9718397935735388,
+          "iqr": 0.029175636370185075,
+          "currentMs": 2195.129279999972,
+          "candidateMs": 2242.5129109999907
+        }
+      ],
+      "edits": [
+        {
+          "file": "src/common/ast-path.js",
+          "search": "  each(callback, ...names) {\n    const { stack } = this;\n    const { length } = stack;\n    let value = stack.at(-1);\n\n    for (const name of names) {\n      value = value[name];\n      stack.push(name, value);\n    }\n\n    try {\n      for (let i = 0; i < value.length; ++i) {\n        stack.push(i, value[i]);\n        callback(this, i, value);\n        stack.length -= 2;\n      }\n    } finally {\n      stack.length = length;\n    }\n  }",
+          "replace": "  each(callback, ...names) {\n    const { stack } = this;\n    const stackLength = stack.length;\n    let value = stack[stackLength - 1];\n\n    for (let i = 0; i < names.length; ++i) {\n      const name = names[i];\n      value = value[name];\n      stack.push(name, value);\n    }\n\n    // Appending the index/value pair with plain element stores (rather than\n    // `Array#push`) keeps this loop free of builtin calls, and restoring the\n    // length afterwards is a single store.\n    const index = stack.length;\n    try {\n      for (let i = 0; i < value.length; ++i) {\n        stack[index] = i;\n        stack[index + 1] = value[i];\n        callback(this, i, value);\n        stack.length = index;\n      }\n    } finally {\n      stack.length = stackLength;\n    }\n  }"
+        },
+        {
+          "file": "src/common/ast-path.js",
+          "search": "  map(callback, ...names) {\n    const result = [];\n    this.each(\n      (path, index, value) => {\n        result[index] = callback(path, index, value);\n      },\n      ...names,\n    );\n    return result;\n  }",
+          "replace": "  map(callback, ...names) {\n    const { stack } = this;\n    const stackLength = stack.length;\n    let value = stack[stackLength - 1];\n\n    for (let i = 0; i < names.length; ++i) {\n      const name = names[i];\n      value = value[name];\n      stack.push(name, value);\n    }\n\n    const result = [];\n    const index = stack.length;\n    try {\n      for (let i = 0; i < value.length; ++i) {\n        stack[index] = i;\n        stack[index + 1] = value[i];\n        result[i] = callback(this, i, value);\n        stack.length = index;\n      }\n    } finally {\n      stack.length = stackLength;\n    }\n    return result;\n  }"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "agent": 6,
+      "stage": "not-faster",
+      "summary": "Removed the per-visit `VALID_OBJECT_DOC_TYPES` Set lookup (and separate falsy check) from `getDocType`, returning the builder-guaranteed `doc.type` directly so the hot function stays tiny and inlinable.",
+      "reason": "identical output, but not measurably at least as fast: 0.975x vs main (95% lower bound 0.966x, ratio IQR 3.6%); the lower bound must be >= 1",
+      "first": null,
+      "bench": [
+        {
+          "speedup": 0.9754660509635251,
+          "lower": 0.9662532130121634,
+          "iqr": 0.03606104965330457,
+          "currentMs": 2105.7278020000595,
+          "candidateMs": 2176.6849349999975
+        }
+      ],
+      "edits": [
+        {
+          "file": "src/document/utilities/get-doc-type.js",
+          "search": "import {\n  DOC_TYPE_ARRAY,\n  DOC_TYPE_STRING,\n  VALID_OBJECT_DOC_TYPES,\n} from \"../builders/types.js\";",
+          "replace": "import { DOC_TYPE_ARRAY, DOC_TYPE_STRING } from \"../builders/types.js\";"
+        },
+        {
+          "file": "src/document/utilities/get-doc-type.js",
+          "search": "  if (!doc) {\n    return;\n  }\n\n  // @ts-expect-error -- Safe\n  const { type } = doc;\n\n  if (VALID_OBJECT_DOC_TYPES.has(type)) {\n    return type;\n  }\n}",
+          "replace": "  // All object docs are created by the builders in `src/document/builders`,\n  // so their `type` is guaranteed to be valid. Reading it directly avoids a\n  // `Set` lookup on every visit to this hot function.\n  // @ts-expect-error -- Safe\n  return doc?.type;\n}"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "agent": 13,
+      "stage": "conflict",
+      "summary": "Merge the second child-loc traversal into the first one and avoid per-child array allocations in calculateNodeLoc",
+      "reason": "your change no longer applies to the newest main (another change landed in the same place): a SEARCH block for src/language-css/loc.js matches 0 places in the current main (must be exactly 1): \"function calculateNodeLoc(node, text, rootOffset, isRootOfText) {\\n  if (isRootOfText && typeof node.type === \\\"string\\\") {\\n    node.source ??= {};\\n    node.source\"",
+      "first": null,
+      "bench": null,
+      "edits": [
+        {
+          "file": "src/language-css/loc.js",
+          "search": "function calculateNodeLoc(node, text, rootOffset, isRootOfText) {\n  if (isRootOfText && typeof node.type === \"string\") {\n    node.source ??= {};\n    node.source.startOffset = rootOffset;\n    node.source.endOffset = rootOffset + text.length;\n  } else if (\n    typeof node.source?.startOffset === \"number\" &&\n    typeof node.source?.endOffset === \"number\"\n  ) {\n    // Already calculated while walking another view of the same nested tree.\n  } else if (node.source || typeof node.sourceIndex === \"number\") {\n    node.source ??= {};\n    const maxEndOffset = rootOffset + text.length;\n    node.source.startOffset = Math.min(\n      calculateLocStart(node, text) + rootOffset,\n      maxEndOffset,\n    );\n    const endOffset = calculateLocEnd(node, text);\n    node.source.endOffset =\n      typeof endOffset === \"number\"\n        ? Math.min(endOffset + rootOffset, maxEndOffset)\n        : endOffset;\n  }\n\n  for (const key in node) {\n    const child = node[key];\n\n    if (key === \"source\" || !child || typeof child !== \"object\") {\n      continue;\n    }\n\n    const children = Array.isArray(child) ? child : [child];\n    for (const childNode of children) {\n      if (!childNode || typeof childNode !== \"object\") {\n        continue;\n      }\n\n      const nestedLoc = getNestedLoc(node, childNode, rootOffset);\n\n      if (nestedLoc) {\n        calculateNodeLoc(childNode, nestedLoc.text, nestedLoc.rootOffset, true);\n      } else {\n        calculateNodeLoc(childNode, text, rootOffset, false);\n      }\n\n      fillEmptyLocFromParent(childNode, node);\n    }\n  }\n\n  fillLocFromChildren(node);\n  fillEmptyChildLocs(node);\n}",
+          "replace": "function calculateNodeLoc(node, text, rootOffset, isRootOfText) {\n  let source = node.source;\n\n  if (isRootOfText && typeof node.type === \"string\") {\n    if (!source) {\n      source = {};\n      node.source = source;\n    }\n    source.startOffset = rootOffset;\n    source.endOffset = rootOffset + text.length;\n  } else if (\n    typeof source?.startOffset === \"number\" &&\n    typeof source?.endOffset === \"number\"\n  ) {\n    // Already calculated while walking another view of the same nested tree.\n  } else if (source || typeof node.sourceIndex === \"number\") {\n    if (!source) {\n      source = {};\n      node.source = source;\n    }\n    const maxEndOffset = rootOffset + text.length;\n    source.startOffset = Math.min(\n      calculateLocStart(node, text) + rootOffset,\n      maxEndOffset,\n    );\n    const endOffset = calculateLocEnd(node, text);\n    source.endOffset =\n      typeof endOffset === \"number\"\n        ? Math.min(endOffset + rootOffset, maxEndOffset)\n        : endOffset;\n  }\n\n  const hasParentOffsets =\n    typeof node.source?.startOffset === \"number\" &&\n    typeof node.source?.endOffset === \"number\";\n\n  for (const key in node) {\n    if (key === \"source\") {\n      continue;\n    }\n\n    const child = node[key];\n\n    if (Array.isArray(child)) {\n      for (const childNode of child) {\n        if (!childNode || typeof childNode !== \"object\") {\n          continue;\n        }\n\n        const nestedLoc = getNestedLoc(node, childNode, rootOffset);\n\n        if (nestedLoc) {\n          calculateNodeLoc(\n            childNode,\n            nestedLoc.text,\n            nestedLoc.rootOffset,\n            true,\n          );\n        } else {\n          calculateNodeLoc(childNode, text, rootOffset, false);\n        }\n\n        if (\n          hasParentOffsets &&\n          !childNode.source &&\n          typeof childNode.type === \"string\" &&\n          isEmptyLocNode(childNode)\n        ) {\n          childNode.source = {\n            startOffset: node.source.startOffset,\n            endOffset: node.source.startOffset,\n            start: node.source.start,\n            end: node.source.start,\n          };\n        }\n      }\n    } else if (child && typeof child === \"object\") {\n      const nestedLoc = getNestedLoc(node, child, rootOffset);\n\n      if (nestedLoc) {\n        calculateNodeLoc(child, nestedLoc.text, nestedLoc.rootOffset, true);\n      } else {\n        calculateNodeLoc(child, text, rootOffset, false);\n      }\n\n      if (\n        hasParentOffsets &&\n        !child.source &&\n        typeof child.type === \"string\" &&\n        isEmptyLocNode(child)\n      ) {\n        child.source = {\n          startOffset: node.source.startOffset,\n          endOffset: node.source.startOffset,\n          start: node.source.start,\n          end: node.source.start,\n        };\n      }\n    }\n  }\n\n  fillLocFromChildren(node);\n}"
+        },
+        {
+          "file": "src/language-css/loc.js",
+          "search": "function fillLocFromChildren(node) {\n  if (typeof node.type !== \"string\") {\n    return;\n  }\n\n  const hasOffsets =\n    typeof node.source?.startOffset === \"number\" &&\n    typeof node.source?.endOffset === \"number\";\n  const hasLineColumn = node.source?.start && node.source.end;\n\n  if (hasOffsets && hasLineColumn) {\n    return;\n  }\n\n  let startOffset = Number.POSITIVE_INFINITY;\n  let endOffset = Number.NEGATIVE_INFINITY;\n  let start;\n  let end;\n\n  for (const key in node) {\n    if (key === \"source\" || key === \"raws\" || key === \"spaces\") {\n      continue;\n    }\n\n    const child = node[key];\n    const children = Array.isArray(child) ? child : [child];\n\n    for (const childNode of children) {\n      if (\n        !childNode ||\n        typeof childNode !== \"object\" ||\n        typeof childNode.source?.startOffset !== \"number\" ||\n        typeof childNode.source?.endOffset !== \"number\"\n      ) {\n        continue;\n      }\n\n      if (childNode.source.startOffset < startOffset) {\n        startOffset = childNode.source.startOffset;\n        start = childNode.source.start;\n      }\n\n      if (childNode.source.endOffset > endOffset) {\n        endOffset = childNode.source.endOffset;\n        end = childNode.source.end;\n      }\n    }\n  }\n\n  if (startOffset !== Number.POSITIVE_INFINITY) {\n    node.source ??= {};\n    if (!hasOffsets) {\n      node.source.startOffset = startOffset;\n      node.source.endOffset = endOffset;\n    }\n    node.source.start ??= start;\n    node.source.end ??= end;\n  }\n}",
+          "replace": "function fillLocFromChildren(node) {\n  const hasType = typeof node.type === \"string\";\n  const hasOffsets =\n    typeof node.source?.startOffset === \"number\" &&\n    typeof node.source?.endOffset === \"number\";\n\n  if (!hasType && !hasOffsets) {\n    return;\n  }\n\n  const hasLineColumn = node.source?.start && node.source.end;\n  const needLocFromChildren = hasType && !(hasOffsets && hasLineColumn);\n\n  let startOffset = Number.POSITIVE_INFINITY;\n  let endOffset = Number.NEGATIVE_INFINITY;\n  let start;\n  let end;\n  let emptyChildren;\n\n  for (const key in node) {\n    if (key === \"source\" || key === \"raws\" || key === \"spaces\") {\n      continue;\n    }\n\n    const child = node[key];\n\n    if (Array.isArray(child)) {\n      for (const childNode of child) {\n        if (!childNode || typeof childNode !== \"object\") {\n          continue;\n        }\n\n        const childSource = childNode.source;\n\n        if (!childSource) {\n          (emptyChildren ??= []).push(childNode);\n        }\n\n        if (\n          !needLocFromChildren ||\n          typeof childSource?.startOffset !== \"number\" ||\n          typeof childSource?.endOffset !== \"number\"\n        ) {\n          continue;\n        }\n\n        if (childSource.startOffset < startOffset) {\n          startOffset = childSource.startOffset;\n          start = childSource.start;\n        }\n\n        if (childSource.endOffset > endOffset) {\n          endOffset = childSource.endOffset;\n          end = childSource.end;\n        }\n      }\n    } else if (child && typeof child === \"object\") {\n      const childSource = child.source;\n\n      if (!childSource) {\n        (emptyChildren ??= []).push(child);\n      }\n\n      if (\n        !needLocFromChildren ||\n        typeof childSource?.startOffset !== \"number\" ||\n        typeof childSource?.endOffset !== \"number\"\n      ) {\n        continue;\n      }\n\n      if (childSource.startOffset < startOffset) {\n        startOffset = childSource.startOffset;\n        start = childSource.start;\n      }\n\n      if (childSource.endOffset > endOffset) {\n        endOffset = childSource.endOffset;\n        end = childSource.end;\n      }\n    }\n  }\n\n  if (needLocFromChildren && startOffset !== Number.POSITIVE_INFINITY) {\n    node.source ??= {};\n    if (!hasOffsets) {\n      node.source.startOffset = startOffset;\n      node.source.endOffset = endOffset;\n    }\n    node.source.start ??= start;\n    node.source.end ??= end;\n  }\n\n  if (emptyChildren) {\n    for (const childNode of emptyChildren) {\n      fillEmptyLocFromParent(childNode, node);\n    }\n  }\n}"
+        },
+        {
+          "file": "src/language-css/loc.js",
+          "search": "function fillEmptyChildLocs(node) {\n  if (\n    typeof node.source?.startOffset !== \"number\" ||\n    typeof node.source?.endOffset !== \"number\"\n  ) {\n    return;\n  }\n\n  for (const key in node) {\n    if (key === \"source\" || key === \"raws\" || key === \"spaces\") {\n      continue;\n    }\n\n    const child = node[key];\n    const children = Array.isArray(child) ? child : [child];\n\n    for (const childNode of children) {\n      if (childNode && typeof childNode === \"object\") {\n        fillEmptyLocFromParent(childNode, node);\n      }\n    }\n  }\n}\n\nfunction isEmptyLocNode(node) {",
+          "replace": "function isEmptyLocNode(node) {"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "agent": 9,
+      "stage": "unreproducible",
+      "summary": "Rewrite `getOrInsertComputed` to do a single `Map#get` on the hit path (no `has` + `get` double lookup), return the freshly computed value instead of re-reading the map, and inline `getOrInsert` so it no longer allocates a `() => defaultValue` closure or takes an extra call frame.",
+      "reason": "identical output; first run 1.010x vs main (95% lower bound 1.001x, ratio IQR 1.4%), but the second run gave 1.017x vs main (95% lower bound 0.989x, ratio IQR 3.7%)",
+      "first": null,
+      "bench": [
+        {
+          "speedup": 1.009940707298581,
+          "lower": 1.0009130739934393,
+          "iqr": 0.01357809873679033,
+          "currentMs": 2274.014247999985,
+          "candidateMs": 2245.838791999984
+        },
+        {
+          "speedup": 1.0173711688138123,
+          "lower": 0.9886363502282127,
+          "iqr": 0.03729103000940813,
+          "currentMs": 2262.2984940000024,
+          "candidateMs": 2249.006985000051
+        }
+      ],
+      "edits": [
+        {
+          "file": "src/utilities/get-or-insert.js",
+          "search": "function getOrInsertComputed(map, key, callback) {\n  if (!map.has(key)) {\n    const value = callback(key);\n    map.set(key, value);\n  }\n\n  return map.get(key);\n}\n\nfunction getOrInsert(map, key, defaultValue) {\n  return getOrInsertComputed(map, key, () => defaultValue);\n}",
+          "replace": "function getOrInsertComputed(map, key, callback) {\n  const value = map.get(key);\n\n  if (value === undefined) {\n    const newValue = callback(key);\n    map.set(key, newValue);\n    return newValue;\n  }\n\n  return value;\n}\n\nfunction getOrInsert(map, key, defaultValue) {\n  const value = map.get(key);\n\n  if (value === undefined) {\n    map.set(key, defaultValue);\n    return defaultValue;\n  }\n\n  return value;\n}"
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "agent": 8,
+      "stage": "crash",
+      "summary": "Rewrote traverseDoc as an iterative walk with inline leaf handling, direct doc-type checks, and mixed stack entries so single-child wrappers need no frame allocation.",
+      "reason": "worker exited null:  6: 0xe8753f  [/usr/local/bin/node]  7: 0x13d056e  [/usr/local/bin/node]  8: 0x7f3b4ee3ea76",
+      "first": null,
+      "bench": null,
+      "edits": [
+        {
+          "file": "src/document/utilities/traverse-doc.js",
+          "search": "function traverseDoc(doc, onEnter, onExit, shouldTraverseConditionalGroups) {\n  const docsStack = [doc];\n\n  while (docsStack.length > 0) {\n    const doc = docsStack.pop();\n\n    if (doc === traverseDocOnExitStackMarker) {\n      onExit(docsStack.pop());\n      continue;\n    }\n\n    if (onExit) {\n      docsStack.push(doc, traverseDocOnExitStackMarker);\n    }\n\n    const docType = getDocType(doc);\n    if (!docType) {\n      throw new InvalidDocError(doc);\n    }\n\n    // Should Recurse\n    if (onEnter?.(doc) === false) {\n      continue;\n    }\n\n    // When there are multiple parts to process,\n    // the parts need to be pushed onto the stack in reverse order,\n    // so that they are processed in the original order\n    // when the stack is popped.\n\n    switch (docType) {\n      case DOC_TYPE_ARRAY:\n      case DOC_TYPE_FILL: {\n        const parts = docType === DOC_TYPE_ARRAY ? doc : doc.parts;\n        for (let ic = parts.length, i = ic - 1; i >= 0; --i) {\n          docsStack.push(parts[i]);\n        }\n        break;\n      }\n\n      case DOC_TYPE_IF_BREAK:\n        docsStack.push(doc.flatContents, doc.breakContents);\n        break;\n\n      case DOC_TYPE_GROUP:\n        if (shouldTraverseConditionalGroups && doc.expandedStates) {\n          for (let ic = doc.expandedStates.length, i = ic - 1; i >= 0; --i) {\n            docsStack.push(doc.expandedStates[i]);\n          }\n        } else {\n          docsStack.push(doc.contents);\n        }\n        break;\n\n      case DOC_TYPE_ALIGN:\n      case DOC_TYPE_INDENT:\n      case DOC_TYPE_INDENT_IF_BREAK:\n      case DOC_TYPE_LABEL:\n      case DOC_TYPE_LINE_SUFFIX:\n        docsStack.push(doc.contents);\n        break;\n\n      case DOC_TYPE_STRING:\n      case DOC_TYPE_CURSOR:\n      case DOC_TYPE_TRIM:\n      case DOC_TYPE_LINE_SUFFIX_BOUNDARY:\n      case DOC_TYPE_LINE:\n      case DOC_TYPE_BREAK_PARENT:\n        // No children\n        break;\n\n      default:\n        throw new InvalidDocError(doc);\n    }\n  }\n}",
+          "replace": "function traverseDoc(doc, onEnter, onExit, shouldTraverseConditionalGroups) {\n  const hasOnEnter = onEnter !== undefined;\n  const hasOnExit = onExit !== undefined;\n  const stack = [];\n  let current = doc;\n\n  while (true) {\n    if (typeof current === \"string\") {\n      if (hasOnEnter) {\n        onEnter(current);\n      }\n      if (hasOnExit) {\n        onExit(current);\n      }\n    } else {\n      const docType = Array.isArray(current) ? DOC_TYPE_ARRAY : current.type;\n\n      switch (docType) {\n        case DOC_TYPE_ARRAY:\n        case DOC_TYPE_FILL:\n        case DOC_TYPE_IF_BREAK:\n        case DOC_TYPE_GROUP:\n        case DOC_TYPE_ALIGN:\n        case DOC_TYPE_INDENT:\n        case DOC_TYPE_INDENT_IF_BREAK:\n        case DOC_TYPE_LABEL:\n        case DOC_TYPE_LINE_SUFFIX:\n        case DOC_TYPE_STRING:\n        case DOC_TYPE_CURSOR:\n        case DOC_TYPE_TRIM:\n        case DOC_TYPE_LINE_SUFFIX_BOUNDARY:\n        case DOC_TYPE_LINE:\n        case DOC_TYPE_BREAK_PARENT:\n          break;\n        default:\n          throw new InvalidDocError(current);\n      }\n\n      if (hasOnEnter && onEnter(current) === false) {\n        if (hasOnExit) {\n          onExit(current);\n        }\n      } else {\n        let frame;\n        let singleChild;\n        let hasSingleChild = false;\n\n        switch (docType) {\n          case DOC_TYPE_ARRAY:\n            frame = {\n              doc: current,\n              a: current,\n              b: undefined,\n              index: 0,\n              length: current.length,\n            };\n            break;\n          case DOC_TYPE_FILL:\n            frame = {\n              doc: current,\n              a: current.parts,\n              b: undefined,\n              index: 0,\n              length: current.parts.length,\n            };\n            break;\n          case DOC_TYPE_IF_BREAK:\n            frame = {\n              doc: current,\n              a: current.breakContents,\n              b: current.flatContents,\n              index: 0,\n              length: 2,\n            };\n            break;\n          case DOC_TYPE_GROUP:\n            if (shouldTraverseConditionalGroups && current.expandedStates) {\n              frame = {\n                doc: current,\n                a: current.expandedStates,\n                b: undefined,\n                index: 0,\n                length: current.expandedStates.length,\n              };\n            } else {\n              singleChild = current.contents;\n              hasSingleChild = true;\n            }\n            break;\n          case DOC_TYPE_ALIGN:\n          case DOC_TYPE_INDENT:\n          case DOC_TYPE_INDENT_IF_BREAK:\n          case DOC_TYPE_LABEL:\n          case DOC_TYPE_LINE_SUFFIX:\n            singleChild = current.contents;\n            hasSingleChild = true;\n            break;\n          default:\n            // No children\n            break;\n        }\n\n        if (frame) {\n          if (frame.length > 0) {\n            stack.push(frame);\n            frame.index = 1;\n            if (frame.b !== undefined) {\n              current = frame.a;\n            } else if (frame.length === 1) {\n              current = frame.a;\n            } else {\n              current = frame.a[0];\n            }\n            continue;\n          }\n          if (hasOnExit) {\n            onExit(current);\n          }\n        } else if (hasSingleChild) {\n          if (hasOnExit) {\n            stack.push(current);\n          }\n          current = singleChild;\n          continue;\n        } else if (hasOnExit) {\n          onExit(current);\n        }\n      }\n    }\n\n    // Advance to the next sibling or exit the completed parent.\n    while (true) {\n      if (stack.length === 0) {\n        return;\n      }\n\n      const parent = stack[stack.length - 1];\n\n      // Single-child parents are stored as the doc itself.\n      if (parent.type !== undefined) {\n        stack.pop();\n        if (hasOnExit) {\n          onExit(parent);\n        }\n        continue;\n      }\n\n      if (parent.index < parent.length) {\n        const index = parent.index++;\n        if (parent.b !== undefined) {\n          current = index === 0 ? parent.a : parent.b;\n        } else if (parent.length === 1) {\n          current = parent.a;\n        } else {\n          current = parent.a[index];\n        }\n        break;\n      }\n\n      stack.pop();\n      if (hasOnExit) {\n        onExit(parent.doc);\n      }\n    }\n  }\n}"
+        }
+      ]
+    }
+  ]
+}
