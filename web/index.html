@@ -124,7 +124,8 @@
       }
       .sound:hover, .sound:focus-visible { opacity: 1; }
       .sound:focus-visible { outline: 2px solid #0000EE; outline-offset: 3px; }
-      .sound svg { width: 19px; height: 19px; display: block; }
+      .sound { display: flex; gap: 7px; width: auto; padding: 0 10px; font: inherit; font-size: 12px; letter-spacing: .14em; }
+      .sound svg { width: 17px; height: 17px; display: block; }
       .sound .quiet { display: none; }
       .sound[aria-pressed="false"] .loud { display: none; }
       .sound[aria-pressed="false"] .quiet { display: block; }
@@ -155,6 +156,7 @@
     <button class="sound" type="button" aria-pressed="true" aria-label="Turn typing sound off">
       <svg class="loud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3l4-4v14l-4-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
       <svg class="quiet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3l4-4v14l-4-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      <span>sound</span>
     </button>
     <script>
       const measure = document.querySelector('.measure');
@@ -196,23 +198,32 @@
         const source = context.createBufferSource();
         const filter = context.createBiquadFilter();
         const gain = context.createGain();
+        const body = context.createOscillator();
+        const bodyGain = context.createGain();
         source.buffer = noise;
         filter.type = 'bandpass';
         filter.frequency.value = 1500 + Math.random() * 1300;
         filter.Q.value = 1.1;
-        gain.gain.value = 0.16 + Math.random() * 0.1;
+        gain.gain.value = 0.55 + Math.random() * 0.15;
+        body.type = 'sine';
+        body.frequency.value = 175 + Math.random() * 40;
+        bodyGain.gain.setValueAtTime(0.22, at);
+        bodyGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
         source.connect(filter).connect(gain).connect(context.destination);
+        body.connect(bodyGain).connect(context.destination);
         source.start(at);
+        body.start(at);
+        body.stop(at + 0.06);
       }
       function listen() {
         if (context) return context.state;
         const Audio = window.AudioContext || window.webkitAudioContext;
         if (!Audio) return 'unavailable';
         context = new Audio();
-        const frames = Math.floor(context.sampleRate * 0.04);
+        const frames = Math.floor(context.sampleRate * 0.06);
         noise = context.createBuffer(1, frames, context.sampleRate);
         const channel = noise.getChannelData(0);
-        for (let i = 0; i < frames; i++) channel[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / frames, 7);
+        for (let i = 0; i < frames; i++) channel[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / frames, 3.5);
         return context.state;
       }
       function type(n) {
