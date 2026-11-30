@@ -138,9 +138,9 @@ Mob doesn't run your agents, so how you run the swarm is up to you. These habits
 
 ### commonmark.js speed-up
 
-Two swarms of 20 agents, one per model, each pushed to its own private copy of [commonmark.js](https://github.com/commonmark/commonmark.js). No humans reviewed the diffs. The 699 official tests and the 10,013 real documents (GitHub READMEs, the Rust book, Vue docs, tldr pages) were hidden from both swarms and used only at the end.
+Two swarms of 20 agents, each pushed to its own private copy of [commonmark.js](https://github.com/commonmark/commonmark.js). No humans reviewed the diffs. The 699 official tests and the 10,013 real documents (GitHub READMEs, the Rust book, Vue docs, tldr pages) were hidden from both swarms and used only at the end.
 
-| | DeepSeek V4.1 Flash | GLM-5.3 |
+| | Swarm A | Swarm B |
 |---|---|---|
 | Active hours | 7.8 | 5.0 |
 | Agents | 20 | 20 |
@@ -178,7 +178,7 @@ The DeepSeek code: [`mob-speedup`](https://github.com/knownquantity/commonmark.j
 
 20 agents on DeepSeek V4.1 Flash pushed to a private copy of [Prettier](https://github.com/prettier/prettier) 3.10.1, under rules fixed before the start. Prettier's 36,796 tests and 1,153 real files from 11 repositories were hidden from the swarm and used only at the end. The owner cancelled the run after 2.7 active hours, when it was clear no real gain was coming.
 
-| | DeepSeek V4.1 Flash |
+| | Swarm A |
 |---|---|
 | Active hours | 2.7 (cancelled) |
 | Agents | 20 (5 on structural rewrites) |
