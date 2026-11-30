@@ -233,10 +233,12 @@ Mob/
 │   ├── prettier/               # Prettier speed-up harness
 │   ├── stockfish/              # Plan for a Stockfish-to-TypeScript port
 │   ├── chardet/                # chardet (Python) to Rust port: setup and judge
+│   ├── semver-hermes/          # 10 Hermes sub-agents on semver: setup and checks
 │   └── provider.mjs            # Calls the model API for experiment swarms
 ├── results/
 │   ├── commonmark-speedup/     # DeepSeek and GLM-5.3 runs: data, charts, analysis
 │   ├── prettier-speedup/       # DeepSeek run: data, chart, setup
+│   ├── semver-hermes/          # Hermes swarm on semver: 2.29×, 0 tests broken
 │   ├── chardet-rewrite/        # How good the chardet port's inputs are
 │   ├── stockfish-rewrite/      # Results after the run
 │   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it

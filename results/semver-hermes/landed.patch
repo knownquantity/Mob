@@ -1,0 +1,406 @@
+From 20d61c523cc7b25f9762f15ace595aa55e761cd0 Mon Sep 17 00:00:00 2001
+From: hermes-agent <agent@example.com>
+Date: Mon, 30 Nov 2026 03:06:24 +0000
+Subject: [PATCH 1/4] perf: cheaper range-parse memo lookups
+
+---
+ internal/lrucache.js | 33 ++++++++++++++++-----------------
+ 1 file changed, 16 insertions(+), 17 deletions(-)
+
+diff --git a/internal/lrucache.js b/internal/lrucache.js
+index b8bf526..81be78f 100644
+--- a/internal/lrucache.js
++++ b/internal/lrucache.js
+@@ -1,5 +1,10 @@
+ 'use strict'
+ 
++// Bounded map used to memoize range parsing. The values are fully determined
++// by their keys, so any eviction policy is safe: a miss merely re-parses.
++// Recency bookkeeping (a delete + re-insert on every hit) is intentionally
++// dropped, since it dominated the lookup cost; entries are evicted in
++// insertion order once the limit is reached.
+ class LRUCache {
+   constructor () {
+     this.max = 1000
+@@ -7,15 +12,7 @@ class LRUCache {
+   }
+ 
+   get (key) {
+-    const value = this.map.get(key)
+-    if (value === undefined) {
+-      return undefined
+-    } else {
+-      // Remove the key from the map and add it to the end
+-      this.map.delete(key)
+-      this.map.set(key, value)
+-      return value
+-    }
++    return this.map.get(key)
+   }
+ 
+   delete (key) {
+@@ -23,16 +20,18 @@ class LRUCache {
+   }
+ 
+   set (key, value) {
+-    const deleted = this.delete(key)
++    const map = this.map
+ 
+-    if (!deleted && value !== undefined) {
+-      // If cache is full, delete the least recently used item
+-      if (this.map.size >= this.max) {
+-        const firstKey = this.map.keys().next().value
+-        this.delete(firstKey)
+-      }
++    if (value === undefined) {
++      map.delete(key)
++      return this
++    }
+ 
+-      this.map.set(key, value)
++    if (!map.has(key)) {
++      if (map.size >= this.max) {
++        map.delete(map.keys().next().value)
++      }
++      map.set(key, value)
+     }
+ 
+     return this
+-- 
+2.55.0
+
+
+From 7c452b199f354f2e6676a1989dc4b59527ad2288 Mon Sep 17 00:00:00 2001
+From: hermes-agent <agent@example.com>
+Date: Mon, 30 Nov 2026 03:08:16 +0000
+Subject: [PATCH 2/4] perf: memoize SemVer parse parts by raw string and loose
+ flag
+
+---
+ classes/semver.js | 34 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+)
+
+diff --git a/classes/semver.js b/classes/semver.js
+index 5438127..02c2a68 100644
+--- a/classes/semver.js
++++ b/classes/semver.js
+@@ -22,6 +22,15 @@ const isPrereleaseIdentifier = (prerelease, identifier) => {
+   return true
+ }
+ 
++// Memoized parse results, keyed by the exact input string. Strict and loose
++// parses live in separate maps so lookups reuse the input string's cached hash
++// instead of building a composite key. Only immutable parts are stored; each
++// construction copies the arrays into a fresh instance, so no SemVer object is
++// ever shared or mutated across calls.
++const MEMO_MAX = 100000
++const memoStrict = new Map()
++const memoLoose = new Map()
++
+ class SemVer {
+   constructor (version, options) {
+     options = parseOptions(options)
+@@ -50,6 +59,19 @@ class SemVer {
+     // don't run into trouble passing this.options around.
+     this.includePrerelease = !!options.includePrerelease
+ 
++    const memo = this.loose ? memoLoose : memoStrict
++    const cached = memo.get(version)
++    if (cached !== undefined) {
++      this.raw = version
++      this.major = cached[0]
++      this.minor = cached[1]
++      this.patch = cached[2]
++      this.prerelease = cached[3].slice()
++      this.build = cached[4].slice()
++      this.version = cached[5]
++      return
++    }
++
+     const m = version.trim().match(options.loose ? re[t.LOOSE] : re[t.FULL])
+ 
+     if (!m) {
+@@ -92,6 +114,18 @@ class SemVer {
+ 
+     this.build = m[5] ? m[5].split('.') : []
+     this.format()
++
++    if (memo.size >= MEMO_MAX) {
++      memo.clear()
++    }
++    memo.set(version, [
++      this.major,
++      this.minor,
++      this.patch,
++      this.prerelease.slice(),
++      this.build.slice(),
++      this.version,
++    ])
+   }
+ 
+   format () {
+-- 
+2.55.0
+
+
+From 06e6a30b78a2e8b54149695699182f7b211f0b14 Mon Sep 17 00:00:00 2001
+From: hermes-agent <agent@example.com>
+Date: Mon, 30 Nov 2026 03:10:38 +0000
+Subject: [PATCH 3/4] perf: reuse the last Range in satisfies
+
+Filtering many versions against one range rebuilt the Range object on
+every call, which costs more than the test itself. Remember the last
+range string plus the two behavior-affecting options.
+---
+ functions/satisfies.js | 35 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 35 insertions(+)
+
+diff --git a/functions/satisfies.js b/functions/satisfies.js
+index a0264a2..d5ba215 100644
+--- a/functions/satisfies.js
++++ b/functions/satisfies.js
+@@ -1,7 +1,42 @@
+ 'use strict'
+ 
+ const Range = require('../classes/range')
++const parseOptions = require('../internal/parse-options')
++
++// Filtering a list of versions against the same range is a common pattern,
++// and rebuilding the Range for every call costs more than the test itself.
++// The Range object is immutable from the caller's point of view (test() only
++// reads it), so remembering the last one is safe as long as the range string
++// and the two behavior-affecting options are unchanged.
++let lastRange = null
++let lastRangeRaw = null
++let lastLoose = false
++let lastIncludePrerelease = false
++
+ const satisfies = (version, range, options) => {
++  if (typeof range === 'string') {
++    const opts = parseOptions(options)
++    const loose = !!opts.loose
++    const includePrerelease = !!opts.includePrerelease
++    if (lastRange !== null &&
++        lastRangeRaw === range &&
++        lastLoose === loose &&
++        lastIncludePrerelease === includePrerelease) {
++      return lastRange.test(version)
++    }
++    const raw = range
++    try {
++      range = new Range(range, options)
++    } catch (er) {
++      return false
++    }
++    lastRange = range
++    lastRangeRaw = raw
++    lastLoose = loose
++    lastIncludePrerelease = includePrerelease
++    return range.test(version)
++  }
++
+   try {
+     range = new Range(range, options)
+   } catch (er) {
+-- 
+2.55.0
+
+
+From bd3cde1eb537ed93970b9a8d418e0c3684a46e4b Mon Sep 17 00:00:00 2001
+From: hermes-agent <agent@example.com>
+Date: Mon, 30 Nov 2026 03:30:37 +0000
+Subject: [PATCH 4/4] perf: test parsed versions directly and parse each
+ candidate once
+
+Comparator#test now compares already-parsed SemVer fields instead of
+walking cmp -> gte/gt/... -> compare, which re-normalised options and
+re-checked instanceof for operands that are always SemVer instances in
+the hot ranges. maxSatisfying/minSatisfying now parse each candidate
+exactly once and keep the parsed form of the running best.
+---
+ classes/comparator.js    | 89 ++++++++++++++++++++++++++++++++++++++++
+ ranges/max-satisfying.js | 21 +++++++---
+ ranges/min-satisfying.js | 21 +++++++---
+ 3 files changed, 121 insertions(+), 10 deletions(-)
+
+diff --git a/classes/comparator.js b/classes/comparator.js
+index 647c1f0..a7294e3 100644
+--- a/classes/comparator.js
++++ b/classes/comparator.js
+@@ -73,6 +73,14 @@ class Comparator {
+       }
+     }
+ 
++    // Fast path: both sides are already parsed. compare() would only return
++    // these same two objects (or value-identical reparses of their canonical
++    // `.version`), so compare the fields directly instead of walking the
++    // cmp -> gte/gt/... -> compare chain.
++    if (version instanceof SemVer) {
++      return testParsed(version, this.operator, this.semver)
++    }
++
+     return cmp(version, this.operator, this.semver, this.options)
+   }
+ 
+@@ -141,3 +149,84 @@ const cmp = require('../functions/cmp')
+ const debug = require('../internal/debug')
+ const SemVer = require('./semver')
+ const Range = require('./range')
++const { compareIdentifiers } = require('../internal/identifiers')
++
++// compare() over two already-parsed versions. Mirrors
++// SemVer#compareMain/#comparePre exactly, without the debug calls, the
++// instanceof checks or the option normalisation that only ever returns the
++// very objects passed in here.
++const comparePre = (a, b) => {
++  const ap = a.prerelease
++  const bp = b.prerelease
++  if (ap.length && !bp.length) {
++    return -1
++  }
++  if (!ap.length && bp.length) {
++    return 1
++  }
++  if (!ap.length && !bp.length) {
++    return 0
++  }
++
++  let i = 0
++  for (;;) {
++    const x = ap[i]
++    const y = bp[i]
++    if (x === undefined && y === undefined) {
++      return 0
++    }
++    if (y === undefined) {
++      return 1
++    }
++    if (x === undefined) {
++      return -1
++    }
++    if (x !== y) {
++      return compareIdentifiers(x, y)
++    }
++    i++
++  }
++}
++
++const compareParsed = (a, b) => {
++  if (a.version === b.version) {
++    return 0
++  }
++  if (a.major !== b.major) {
++    return a.major < b.major ? -1 : 1
++  }
++  if (a.minor !== b.minor) {
++    return a.minor < b.minor ? -1 : 1
++  }
++  if (a.patch !== b.patch) {
++    return a.patch < b.patch ? -1 : 1
++  }
++  return comparePre(a, b)
++}
++
++const testParsed = (version, operator, semver) => {
++  const c = compareParsed(version, semver)
++  switch (operator) {
++    case '':
++    case '=':
++    case '==':
++      return c === 0
++    case '!=':
++      return c !== 0
++    case '>':
++      return c > 0
++    case '>=':
++      return c >= 0
++    case '<':
++      return c < 0
++    case '<=':
++      return c <= 0
++    case '===':
++      return version.version === semver.version
++    case '!==':
++      return version.version !== semver.version
++    /* istanbul ignore next */
++    default:
++      throw new TypeError(`Invalid operator: ${operator}`)
++  }
++}
+diff --git a/ranges/max-satisfying.js b/ranges/max-satisfying.js
+index 01fe5ae..431499b 100644
+--- a/ranges/max-satisfying.js
++++ b/ranges/max-satisfying.js
+@@ -12,16 +12,27 @@ const maxSatisfying = (versions, range, options) => {
+   } catch (er) {
+     return null
+   }
+-  versions.forEach((v) => {
+-    if (rangeObj.test(v)) {
++  // Parse each candidate exactly once. Whatever Range#test would have built
++  // from the string is reused for the comparison, and the running best keeps
++  // its parsed form, so no version is ever parsed twice.
++  const opts = rangeObj.options
++  for (let i = 0; i < versions.length; i++) {
++    const v = versions[i]
++    let sv
++    try {
++      sv = new SemVer(v, opts)
++    } catch (er) {
++      continue
++    }
++    if (rangeObj.test(sv)) {
+       // satisfies(v, range, options)
+-      if (!max || maxSV.compare(v) === -1) {
++      if (maxSV === null || maxSV.compare(sv) === -1) {
+         // compare(max, v, true)
+         max = v
+-        maxSV = new SemVer(max, options)
++        maxSV = sv
+       }
+     }
+-  })
++  }
+   return max
+ }
+ module.exports = maxSatisfying
+diff --git a/ranges/min-satisfying.js b/ranges/min-satisfying.js
+index af89c8e..eee7336 100644
+--- a/ranges/min-satisfying.js
++++ b/ranges/min-satisfying.js
+@@ -11,16 +11,27 @@ const minSatisfying = (versions, range, options) => {
+   } catch (er) {
+     return null
+   }
+-  versions.forEach((v) => {
+-    if (rangeObj.test(v)) {
++  // Parse each candidate exactly once. Whatever Range#test would have built
++  // from the string is reused for the comparison, and the running best keeps
++  // its parsed form, so no version is ever parsed twice.
++  const opts = rangeObj.options
++  for (let i = 0; i < versions.length; i++) {
++    const v = versions[i]
++    let sv
++    try {
++      sv = new SemVer(v, opts)
++    } catch (er) {
++      continue
++    }
++    if (rangeObj.test(sv)) {
+       // satisfies(v, range, options)
+-      if (!min || minSV.compare(v) === 1) {
++      if (minSV === null || minSV.compare(sv) === 1) {
+         // compare(min, v, true)
+         min = v
+-        minSV = new SemVer(min, options)
++        minSV = sv
+       }
+     }
+-  })
++  }
+   return min
+ }
+ module.exports = minSatisfying
+-- 
+2.55.0
+
