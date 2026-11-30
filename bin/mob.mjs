@@ -103,7 +103,7 @@ Next:
   let extra = fs.existsSync(extraFile) ? JSON.parse(fs.readFileSync(extraFile, 'utf8')) : []
   let head = sh('rev-parse', 'HEAD')
   const meta = {
-    root, branch, goal, language, python: config.python ?? null, sandbox: config.sandbox !== false, original: head, inputs: 0, protect: config.protect ?? [], docs: config.docs ?? [], build: config.build ?? null,
+    root, branch, goal, language, python: config.python ?? null, sandbox: config.sandbox !== false, original: head, inputs: 0, protect: config.protect ?? [], docs: config.docs ?? [], build: config.build ?? null, unrun: config.unrun ?? 'refuse',
     samples: Number(flag('samples', 11)), minMs: Number(flag('min-ms', 100)), alpha: 0.05, minSpeedup: Number(flag('min-speedup', 1)),
     benchCores: process.env.MOB_BENCH_CORES ?? null, forward: flag('forward', null), createdAt: new Date().toISOString()
   }

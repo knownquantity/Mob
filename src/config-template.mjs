@@ -47,6 +47,11 @@ export default {
   // bubblewrap on Linux (built in on macOS). sandbox: false turns it off; do
   // that only for code you trust.
 
+  // A change to code that no recorded input runs is refused, because no
+  // recorded output could show it is wrong. unrun: 'allow' turns that off.
+  // (Only for the project's own language: Rust and other built code have no
+  // coverage, so they are not checked this way.)
+
   // Optional: more files or folders (ending in /) that are documentation.
   // Commits that change only documentation land without a speed test.
   // Markdown, .txt, LICENSE and CHANGELOG files always count.

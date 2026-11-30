@@ -131,6 +131,17 @@ test('a crash keeps its whole error and the refusal names the file', () => {
   assert.match(fs.readFileSync(file, 'utf8'), /line 0\n/)
 })
 
+test('a change to code no recorded input runs is refused, even with identical outputs', () => {
+  const k = clone('k')
+  edit(path.join(k, 'index.js'), 'export function topWords(text, n) {\n', "export function topWords(text, n) {\n  if (text === 'never recorded') {\n    return missingFunction(text)\n  }\n")
+  git(k, 'commit', '-qam', 'unrun branch')
+  const r = push(k)
+  assert.equal(r.ok, false)
+  assert.match(r.out, /REFUSED \(not-run\)/)
+  assert.match(r.out, /index\.js:6 +return missingFunction/)
+  assert.doesNotMatch(r.out, /index\.js:5 /)
+})
+
 test('init self-test finds the input a weak contract misses, and --fix adds it', () => {
   const dir = path.join(tmp, 'weak')
   fs.mkdirSync(dir)
@@ -188,6 +199,13 @@ test('a Python project: the self-test plants bugs, a changed output is refused, 
   edit(path.join(a, 'wordfreq.py'), 'key=lambda p: (-p[1], p[0])', 'key=lambda p: -p[1]')
   git(a, 'commit', '-qam', 'drop tie-break')
   assert.match(push(a).out, /REFUSED \(changed-output\)/)
+  // The chardet bug: a branch no recorded input reaches calls code that does not exist.
+  git(a, 'reset', '-q', '--hard', 'mob/main')
+  edit(path.join(a, 'wordfreq.py'), '    seen = []\n', "    if text == 'never recorded':\n        return _rs.missing(text)\n    seen = []\n")
+  git(a, 'commit', '-qam', 'unrun branch')
+  const unrun = push(a).out
+  assert.match(unrun, /REFUSED \(not-run\)/)
+  assert.match(unrun, /wordfreq\.py:\d+ +return _rs\.missing/)
   const b = path.join(tmp, 'py-b')
   git(tmp, 'clone', '-q', '-o', 'mob', path.join(dir, '.mob/gate.git'), b)
   edit(path.join(b, 'wordfreq.py'), `    seen = []

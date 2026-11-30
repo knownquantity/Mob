@@ -321,7 +321,15 @@ async function probe() {
   return { ok: true, caught: false, found: false, tries }
 }
 
-const modes = { record, check, bench, probe }
+// Runs every input once with coverage on, for the gate's check that each
+// changed line of code is run by some recorded input. Outputs are not kept.
+async function cover() {
+  const lib = await load(job.lib, { coverage: job.coverage })
+  for (const input of inputs) await outputOf(lib, input)
+  return { ok: true }
+}
+
+const modes = { record, check, bench, probe, cover }
 const result = await modes[job.mode]()
 await Promise.all(runners.map((r) => r.close()))
 process.stdout.write(JSON.stringify(result) + '\n')

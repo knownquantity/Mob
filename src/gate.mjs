@@ -7,6 +7,7 @@ import path from 'node:path'
 import { execFileSync, spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { pythonPaths, sandboxed, sandboxEnv } from './sandbox.mjs'
+import { ranAt, readCoverage } from './selftest.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const WORKER = path.join(HERE, 'worker.mjs')
@@ -115,11 +116,11 @@ export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096 } = {
   if (job.mode === 'record') flags.push(`--allow-fs-write=${job.out}`)
   // Python code runs in runner.py processes the worker starts.
   if (meta.language === 'python') flags.push('--allow-child-process')
-  // Coverage is only for recording main at init, which runs the repo owner's
-  // own committed code; V8 writes it through the inspector. Node 24+ allows
-  // that with --allow-inspector. Node 22 has no such flag and writes no
-  // coverage under --permission, so there this one job runs without Node's
-  // permission model (still inside the OS sandbox).
+  // Coverage (recording at init, and the gate's check that changed code is
+  // run) is written by V8 through the inspector. Node 24+ allows that with
+  // --allow-inspector. Node 22 has no such flag and writes no coverage under
+  // --permission, so there those jobs run without Node's permission model
+  // (still inside the OS sandbox).
   const inspector = process.allowedNodeEnvironmentFlags.has('--allow-inspector')
   if (job.coverage) flags.push(...(inspector ? ['--allow-inspector'] : []), `--allow-fs-write=${job.coverage}`)
   const node = [process.execPath, ...(job.coverage && !inspector ? flags.filter((f) => !/^--(permission|allow-)/.test(f)) : flags), WORKER, file]
@@ -183,6 +184,16 @@ export async function judge(p, { gitDir, baseSha, newSha, log = () => {} }) {
   log('checking recorded outputs…')
   const checked = await runJob(p, meta, { mode: 'check', lib: cand })
   if (!checked.ok) return { landed: false, reason: checked.reason, detail: checked.detail, first: checked.first }
+  // Recorded outputs only vouch for code the recorded inputs run. A changed
+  // line no input runs could be wrong without any output showing it.
+  if (meta.unrun !== 'allow') {
+    const unrun = await unrunChanges(p, meta, gitDir, baseSha, newSha, cand)
+    if (unrun.error) return { landed: false, reason: unrun.error.reason, detail: unrun.error.detail }
+    if (unrun.length) {
+      const where = unrun.slice(0, 8).map((u) => `${u.file}:${u.line}${u.code ? `  ${u.code}` : ''}`).join('\n')
+      return { landed: false, reason: 'not-run', detail: `no recorded input runs this changed code, so the gate cannot check it:\n${where}${unrun.length > 8 ? `\n… and ${unrun.length - 8} more lines` : ''}\nChange only code the recorded inputs run.` }
+    }
+  }
   // Documentation cannot make code faster or slower, so it lands untimed.
   if (changed.every((file) => isDocs(file, meta.docs ?? []))) return { landed: true, reason: 'docs-only', detail: `only documentation changed; all ${meta.inputs} recorded outputs identical` }
   if (meta.goal !== 'faster') return { landed: true, reason: 'identical', detail: `all ${meta.inputs} recorded outputs identical` }
@@ -200,6 +211,54 @@ export async function judge(p, { gitDir, baseSha, newSha, log = () => {} }) {
   }
   const speedup = Math.min(...timings.map((t) => t.speedup))
   return { landed: true, reason: 'faster', detail: `${speedup.toFixed(3)}× faster than main, all ${meta.inputs} recorded outputs identical`, speedup, lower: Math.min(...timings.map((t) => t.lower)) }
+}
+
+// The lines of code a commit adds or changes that no recorded input runs.
+// Lines in files of the project's language only (no coverage for others,
+// such as Rust); blank lines and comments do not count. A file no input
+// loads counts as not run at all, unless the project has a build step: then
+// sources may be compiled into other files, and only loaded files are judged.
+async function unrunChanges(p, meta, gitDir, baseSha, newSha, cand) {
+  const ownCode = meta.language === 'python' ? /\.py$/ : /\.[cm]?js$/
+  const added = new Map()
+  let file = null
+  for (const line of git(gitDir, ['diff', '-U0', '--no-color', '--no-ext-diff', baseSha, newSha]).split('\n')) {
+    if (line.startsWith('+++ ')) { file = line.startsWith('+++ b/') ? line.slice(6) : null; continue }
+    const hunk = line.match(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/)
+    if (!hunk || !file || !ownCode.test(file) || isDocs(file, meta.docs ?? [])) continue
+    const start = Number(hunk[1])
+    const count = hunk[2] === undefined ? 1 : Number(hunk[2])
+    for (let n = start; n < start + count; n++) added.set(file, [...(added.get(file) ?? []), n])
+  }
+  if (added.size === 0) return []
+  const tree = fs.realpathSync(cand)
+  const dir = path.join(p.jobs, `cover-${process.pid}`)
+  fs.rmSync(dir, { recursive: true, force: true })
+  fs.mkdirSync(dir, { recursive: true })
+  try {
+    const ran = await runJob(p, meta, { mode: 'cover', lib: tree, coverage: dir })
+    if (!ran.ok) return Object.assign([], { error: ran })
+    const coverage = readCoverage(dir, tree)
+    const out = []
+    for (const [rel, lines] of added) {
+      const source = fs.readFileSync(path.join(tree, rel), 'utf8').split('\n')
+      const cov = coverage.get(rel)
+      if (!cov && meta.build) continue
+      const starts = [0]
+      for (const text of source) starts.push(starts.at(-1) + text.length + 1)
+      for (const n of lines) {
+        const text = source[n - 1] ?? ''
+        const code = text.trim()
+        if (!code || (meta.language === 'python' ? code.startsWith('#') : /^(\/\/|\*|\/\*)/.test(code))) continue
+        // Python: only lines that hold a statement start (not continuation
+        // lines, or text inside a multi-line string).
+        if (cov?.python && !cov.code.has(n)) continue
+        if (cov && ranAt(cov, starts[n - 1] + text.search(/\S/), n)) continue
+        out.push({ file: rel, line: n, code: code.slice(0, 100) })
+      }
+    }
+    return out
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 }
 
 // Serializes gate runs: one check at a time, so timings never overlap.

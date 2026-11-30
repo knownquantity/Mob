@@ -32,7 +32,7 @@ const PY_KEYWORDS = /^(return|raise|def|class|import|from|if|elif|else|for|while
 // Coverage from the recording run, reduced to the tree's own source files.
 // JavaScript: V8 ranges and their counts. Python: the lines that ran (from
 // runner.py) and each function with whether it ran.
-function readCoverage(dir, tree) {
+export function readCoverage(dir, tree) {
   const files = new Map()
   for (const name of fs.readdirSync(dir)) {
     const data = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'))
@@ -62,7 +62,7 @@ function countAt(functions, offset) {
   return best ? best.count : 0
 }
 
-const ranAt = (cov, offset, line) => (cov.python ? cov.lines.has(line) : countAt(cov.functions, offset) > 0)
+export const ranAt = (cov, offset, line) => (cov.python ? cov.lines.has(line) : countAt(cov.functions, offset) > 0)
 
 const lineOf = (source, offset) => source.slice(0, offset).split('\n').length
 

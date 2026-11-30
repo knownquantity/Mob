@@ -84,6 +84,7 @@ Goal: <make X faster | rewrite X in Y | remove dependency Z>, without changing a
 Work in <dir>. Land each improvement with `git push mob HEAD:main`; read the AGENTS.md Mob section first.
 A refused push prints why. Fix it or try another idea; never work around the gate.
 If refused as stale, run `git pull --rebase mob main` and push again.
+If refused as not-run, the change touched code no recorded input runs; change only code the inputs run.
 Keep pushing small improvements until you run out of ideas.
 ```
 
