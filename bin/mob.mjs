@@ -246,8 +246,16 @@ function writeAgentsSection(root, goal) {
   return true
 }
 
+// The repo where `mob init` ran has .mob/; an agent's clone finds it through
+// its `mob` remote, which points at <repo>/.mob/gate.git.
 function mobDirHere() {
-  const p = mobPaths(path.join(repoRoot(), '.mob'))
+  const root = repoRoot()
+  let p = mobPaths(path.join(root, '.mob'))
+  if (!fs.existsSync(p.meta)) {
+    let url = ''
+    try { url = execFileSync('git', ['-C', root, 'remote', 'get-url', 'mob'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch {}
+    if (url.replace(/\/+$/, '').endsWith('gate.git')) p = mobPaths(path.dirname(path.resolve(root, url.replace(/^file:\/\//, ''))))
+  }
   if (!fs.existsSync(p.meta)) fail('Mob is not set up here; run `mob init`')
   return p
 }
@@ -295,7 +303,7 @@ function postReceive(mobDir) {
 async function check() {
   const p = mobDirHere()
   const meta = readMeta(p)
-  const root = meta.root
+  const root = repoRoot()
   const rev = process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : 'HEAD'
   const sh = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
   sh('fetch', '--quiet', 'mob')

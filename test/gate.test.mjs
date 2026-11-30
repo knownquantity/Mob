@@ -38,6 +38,16 @@ test('a change to any output is refused, with the first difference', () => {
   assert.match(r.out, /first difference: input #/)
 })
 
+test('mob check works in an agent\'s clone and lands nothing', () => {
+  const c = clone('check')
+  edit(path.join(c, 'index.js'), '`${word} ${count}`', '`${word}:${count}`')
+  git(c, 'commit', '-qam', 'wrong output')
+  const r = run(c, process.execPath, [MOB, 'check', 'HEAD'])
+  assert.equal(r.status, 1, r.stderr)
+  assert.match(r.stdout, /WOULD BE REFUSED \(changed-output\)/)
+  assert.notEqual(git(gate, 'rev-parse', 'main'), git(c, 'rev-parse', 'HEAD'))
+})
+
 test('a change to the contract is refused', () => {
   const b = clone('b')
   fs.appendFileSync(path.join(b, 'mob.config.mjs'), '\n// harmless\n')
