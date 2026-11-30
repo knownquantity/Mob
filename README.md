@@ -108,7 +108,7 @@ git pull mob main   # landed changes live in the gate; this brings them into the
    - Code that must be compiled first, such as a Rust extension: a `build` command (see [`experiments/chardet`](experiments/chardet)).
 3. **Commit both files:** `git add mob.config.mjs AGENTS.md && git commit -m "Mob contract"`.
 4. **Run `mob init` again.** It records every output, checks that the code repeats them, and turns on the gate.
-5. **Read the self-test.** `mob init` then plants small bugs in your code, one at a time, and reports how many the recorded outputs caught. This tells you how far to trust the gate.
+5. **Read the self-test.** `mob init` then plants small bugs in your code, one at a time, and reports how many the recorded outputs caught. This tells you how far to trust the gate. With a `build` command it plants bugs in Rust files too, compiles each one, and leaves out those that no longer compile.
    - **Good result:** most planted bugs refused, and no line saying Mob found inputs that show a bug.
    - **If Mob found inputs that show a bug,** run `mob init --force --fix`. It adds those inputs, commits them, and records again. On js-yaml this found 175 missing inputs, and a real bug that had slipped through is now refused ([details](results/js-yaml-trial.md)).
    - **"Never run" functions** are ones no input reaches, so the swarm could break them unnoticed. Add inputs that reach them, commit, and run `mob init --force`.

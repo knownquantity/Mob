@@ -3,19 +3,30 @@
 // every place in the code where one fits, and runs the normal output check on
 // each. For each bug the recorded outputs miss, it searches for an input that
 // shows the bug, so the report can say which inputs to add. Which code the
-// inputs ran comes from V8 coverage of the recording run.
+// inputs ran comes from V8 coverage of the recording run. Rust files are
+// planted too when the project has a build step: each such bug is compiled
+// with that step before it is checked, and one that no longer compiles is left
+// out (the gate would refuse it as build-failed, which says nothing about the
+// inputs). There is no Rust coverage, so every Rust place counts as run.
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { runJob } from './gate.mjs'
+import { buildTree, runJob } from './gate.mjs'
 
 const SWAPS = [[' === ', ' !== '], [' !== ', ' === '], [' == ', ' != '], [' != ', ' == '], [' < ', ' <= '], [' > ', ' >= '], [' <= ', ' < '], [' >= ', ' > '],
   [' && ', ' || '], [' || ', ' && '], [' + ', ' - '], [' - ', ' + '], ['true', 'false'], ['false', 'true']]
 
 const PY_SWAPS = [[' == ', ' != '], [' != ', ' == '], [' < ', ' <= '], [' > ', ' >= '], [' <= ', ' < '], [' >= ', ' > '],
   [' and ', ' or '], [' or ', ' and '], [' + ', ' - '], [' - ', ' + '], [' is not ', ' is '], [' not in ', ' in '], ['True', 'False'], ['False', 'True']]
+const RS_SWAPS = [[' == ', ' != '], [' != ', ' == '], [' < ', ' <= '], [' > ', ' >= '], [' <= ', ' < '], [' >= ', ' > '],
+  [' && ', ' || '], [' || ', ' && '], [' + ', ' - '], [' - ', ' + '], ['true', 'false'], ['false', 'true']]
+// Statements whose deletion would only stop the code compiling (or that are
+// not statements): bindings, items, returns, jumps and attributes.
+const RS_KEEP = /^(let|return|break|continue|use|mod|pub|fn|const|static|type|struct|enum|impl|trait|extern|macro_rules!|#|unsafe\s+(fn|impl))\b|^#/
+const isRust = (file) => file.endsWith('.rs')
+
 const PY_KEYWORDS = /^(return|raise|def|class|import|from|if|elif|else|for|while|with|try|except|finally|pass|break|continue|global|nonlocal|yield|async|await|match|case|lambda)\b|^@/
 
 // Coverage from the recording run, reduced to the tree's own source files.
@@ -103,6 +114,53 @@ function findSites(tree, coverage) {
         }
       }
       offset += text.length + 1
+    })
+  }
+  return sites
+}
+
+// Rust source files in a tree: every .rs file outside build output (target/)
+// and hidden folders.
+function rustFiles(tree, dir = '') {
+  const out = []
+  for (const entry of fs.readdirSync(path.join(tree, dir), { withFileTypes: true })) {
+    const rel = path.join(dir, entry.name)
+    if (entry.isDirectory()) { if (!entry.name.startsWith('.') && entry.name !== 'target' && entry.name !== 'node_modules') out.push(...rustFiles(tree, rel)) } else if (isRust(entry.name)) out.push(rel)
+  }
+  return out
+}
+
+// A Rust line with string and character literals and the trailing // comment
+// blanked out (same length), so swaps never land inside them. Lifetimes ('a)
+// are left alone: they are not literals.
+function rustCode(line) {
+  let code = line.replace(/'(?:\\.|[^'\\])'/g, (m) => ' '.repeat(m.length))
+  code = code.replace(/"(?:\\.|[^"\\])*"/g, (m) => '"' + ' '.repeat(m.length - 2) + '"')
+  const comment = code.indexOf('//')
+  return comment === -1 ? code : code.slice(0, comment)
+}
+
+function rustSites(tree) {
+  const sites = []
+  for (const file of rustFiles(tree)) {
+    let block = false
+    fs.readFileSync(path.join(tree, file), 'utf8').split('\n').forEach((text, i) => {
+      const line = i + 1
+      if (block) { if (text.includes('*/')) block = false; return }
+      if (/^\s*\/\*/.test(text)) { block = !text.includes('*/'); return }
+      const code = rustCode(text)
+      if (!code.trim()) return
+      const add = (col, from, to) => sites.push({ file, line, col, from, to, code: text.trim().slice(0, 100), reached: true })
+      const body = code.trim()
+      const col = text.search(/\S/)
+      // Delete one simple statement: a whole line ending in ';' with no braces.
+      if (/;\s*$/.test(code) && !/[{}]/.test(code) && !RS_KEEP.test(body) && balanced(body)) add(col, text.slice(col).trimEnd(), '')
+      for (const [from, to] of RS_SWAPS) {
+        for (let c = code.indexOf(from); c !== -1; c = code.indexOf(from, c + 1)) {
+          if (/^\w/.test(from) && (/\w/.test(code[c - 1] ?? '') || /\w/.test(code[c + from.length] ?? ''))) continue
+          add(c, from, to)
+        }
+      }
     })
   }
   return sites
@@ -207,6 +265,12 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
   const pool = []
   let next = 0
   let done = 0
+  // Back to the unplanted build after a Rust bug, so the next check runs the original.
+  const rebuild = async (dir) => {
+    fs.rmSync(path.join(dir, '.mob-built'), { force: true })
+    const r = await buildTree(meta, dir)
+    if (!r.ok) throw new Error(`the original no longer builds in the self-test copy: ${r.detail}`)
+  }
   const slot = async (k) => {
     const dir = path.join(work, String(k))
     fs.cpSync(tree, dir, { recursive: true, verbatimSymlinks: true })
@@ -217,6 +281,19 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
       const source = fs.readFileSync(file, 'utf8')
       if (!words.has(site.file)) words.set(site.file, literals(source))
       fs.writeFileSync(file, plant(source, site))
+      // A Rust bug is compiled first, incrementally in this slot's copy. One
+      // that does not compile is left out of the counts.
+      if (isRust(site.file)) {
+        fs.rmSync(path.join(dir, '.mob-built'), { force: true })
+        const built = await buildTree(meta, dir)
+        if (!built.ok) {
+          results[i] = { ...site, noBuild: true }
+          fs.writeFileSync(file, source)
+          await rebuild(dir)
+          if (++done % every === 0 || done === sites.length) log(`  ${done} of ${sites.length} checked`)
+          continue
+        }
+      }
       // Code no input ran cannot change a recorded output; skip to the search.
       const check = site.reached || !hunt
       const order = [...hits].sort((a, b) => b[1] - a[1]).slice(0, 64).map(([n]) => n)
@@ -236,6 +313,7 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
       } else result = { caught: false }
       results[i] = { ...site, ...result }
       fs.writeFileSync(file, source)
+      if (isRust(site.file)) await rebuild(dir)
       if (++done % every === 0 || done === sites.length) log(`  ${done} of ${sites.length} checked`)
     }
   }
@@ -248,9 +326,14 @@ const brief = ({ file, line, col, from, to, code }) => ({ file, line, col, from,
 
 export async function selfTest(p, meta, { tree, coverageDir, count, huntMs, log = () => {} }) {
   const found = findSites(tree, readCoverage(coverageDir, tree))
-  const sites = meta.language === 'python' ? parsesInPython(tree, found, meta.python) : found
+  const own = meta.language === 'python' ? parsesInPython(tree, found, meta.python) : found
+  // Rust only when it is compiled before checking; otherwise it never runs.
+  const sites = [...own, ...(meta.build ? rustSites(tree) : [])]
   const planted = sample(sites, count)
-  const results = await plantAll(p, meta, tree, planted, { hunt: true, huntMs, log })
+  const all = await plantAll(p, meta, tree, planted, { hunt: true, huntMs, log })
+  const noBuild = all.filter((r) => r.noBuild).map(brief)
+  const results = all.filter((r) => !r.noBuild)
+  const rust = results.filter((r) => isRust(r.file))
   const exposed = results.filter((r) => !r.caught && 'input' in r).map((r) => ({ ...brief(r), input: r.input, expected: r.expected, got: r.got }))
   const seen = new Set()
   const inputsToAdd = []
@@ -262,6 +345,7 @@ export async function selfTest(p, meta, { tree, coverageDir, count, huntMs, log 
     exposed,
     unresolved: results.filter((r) => !r.caught && !('input' in r)).map((r) => ({ ...brief(r), reached: r.reached, ...(r.hung ? { hung: true } : {}) })),
     inputsToAdd,
-    neverRun: neverRun(tree, coverageDir)
+    neverRun: neverRun(tree, coverageDir),
+    ...(meta.build && { rust: { sites: sites.filter((s) => isRust(s.file)).length, planted: rust.length, caught: rust.filter((r) => r.caught).length, exposed: rust.filter((r) => !r.caught && 'input' in r).length, noBuild: noBuild.length }, noBuild })
   }
 }

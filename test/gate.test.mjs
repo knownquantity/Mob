@@ -196,6 +196,46 @@ test('a project with a build step: each push is built first, and one that does n
   assert.match(landed.out, /LANDED: all 305 recorded outputs identical/)
 })
 
+const rustc = spawnSync('rustc', ['--print', 'sysroot'], { encoding: 'utf8' })
+test('the self-test plants bugs in Rust files, builds each one, and leaves out those that do not compile', { skip: rustc.status !== 0 && 'rustc is not installed' }, () => {
+  const sysroot = rustc.stdout.trim()
+  const dir = path.join(tmp, 'rust')
+  fs.mkdirSync(dir)
+  // The Rust program writes the table the Python entry answers from.
+  fs.writeFileSync(path.join(dir, 'gen.rs'), `fn classify(n: i64) -> i64 {
+    let bonus: i64;
+    bonus = 2;
+    let mut score = n * 3;
+    if n % 7 == 0 {
+        score = score + bonus;
+    }
+    if n > 50 && n < 80 {
+        return score - 2;
+    }
+    score
+}
+
+fn main() {
+    let v: Vec<String> = (0..100).map(|n| classify(n).to_string()).collect();
+    println!("TABLE = [{}]  # a + b < c", v.join(", "));
+}
+`)
+  fs.writeFileSync(path.join(dir, 'build.sh'), 'rustc -O -o gen gen.rs && ./gen > table.py\n')
+  fs.writeFileSync(path.join(dir, 'entry.py'), 'from table import TABLE\n\n\ndef check(n):\n    return TABLE[n]\n')
+  fs.writeFileSync(path.join(dir, '.gitignore'), 'gen\ntable.py\n')
+  fs.writeFileSync(path.join(dir, 'mob.config.mjs'), `export default { language: 'python', entry: 'entry.py', function: 'check', goal: 'same', inputs: () => Array.from({ length: 100 }, (_, i) => i),
+  build: { command: ['sh', 'build.sh'], reads: [${JSON.stringify(sysroot)}], env: { PATH: ${JSON.stringify(sysroot + '/bin:/usr/bin:/bin')} } }, protect: ['build.sh'] }\n`)
+  git(dir, 'init', '-q', '-b', 'main'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'rust table')
+  const r = run(dir, process.execPath, [MOB, 'init', '--hunt-ms=200'])
+  assert.equal(r.status, 0, r.stderr + r.stdout)
+  const t = JSON.parse(fs.readFileSync(path.join(dir, '.mob/selftest.json'), 'utf8'))
+  // 8 bugs that compile and change the table; deleting `bonus = 2;` does not compile.
+  // Nothing is planted inside the string literal.
+  assert.deepEqual(t.rust, { sites: 9, planted: 8, caught: 8, exposed: 0, noBuild: 1 }, JSON.stringify(t.rust))
+  assert.deepEqual(t.noBuild.map((s) => s.code), ['bonus = 2;'])
+  assert.match(r.stdout, /Rust: 8 of 8 planted bugs refused; 1 more did not compile/)
+})
+
 test('outputs that mention the code\'s own folder do not count as a difference', () => {
   const dir = path.join(tmp, 'paths')
   fs.mkdirSync(dir)
