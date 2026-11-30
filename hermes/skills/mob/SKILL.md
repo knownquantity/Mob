@@ -123,9 +123,11 @@ Do steps 1 to 5 yourself, then run the swarm as `delegate_task` children. Mob's 
    - `delegation.oneshot_max_children`: the swarm size too, for a one-shot run (`hermes chat -q`). The default is 2.
    - `delegation.model` (and `delegation.provider`): an inexpensive model for the children; your own session can stay on a stronger one.
    - `delegation.worktree_isolation`: leave it `false`. Each child works in its own clone of the gate instead.
+   - `lsp.enabled`: `false` for more than a few children; each child's folder otherwise gets its own TypeScript server, which can run the machine out of memory.
 2. **Clones:** one per child, outside the repo: `git clone -q -o mob <repo>/.mob/gate.git <repo>-agents/<n>`.
 3. **Dispatch:** one `delegate_task` call with a `tasks` list, one task per child. Children know nothing of this conversation, so each task's `context` holds the full brief from step 6, the absolute path of its clone, its role, and for goal `faster` a fresh profile of current main. Tell each child to run every command in its clone and to keep pushing until it runs out of ideas.
-4. **Ride it:** end your turn while the children work; results come back as a new message. Then call `mob_status` (with `repo` set to the repo where `mob init` ran), check the stop rules, and dispatch the next round: re-brief children that ran out of ideas, and move roles where the wins are. Before a new round, each clone runs `git pull --rebase mob main`.
-5. **Finish:** `git pull mob main` in the repo, then report `mob status` to the user.
+4. **Ride it:** end your turn while the children work; results come back as a new message. Then call the `mob_status` tool (with `repo` set to the repo where `mob init` ran), check the stop rules, and dispatch the next round: re-brief children that ran out of ideas, and move roles where the wins are. Before a new round, each clone runs `git pull --rebase mob main`.
+5. **Hands off:** never write or push code yourself, during the run or after it, including changes a child left unpushed. Give them to a child in the next round instead.
+6. **Finish:** `git pull mob main` in the repo, then report `mob status` to the user.
 
 `/mob status` shows the same summary to the user.

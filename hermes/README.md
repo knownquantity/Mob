@@ -21,6 +21,12 @@ hermes config set delegation.max_concurrent_children 20
 hermes config set delegation.oneshot_max_children 20   # only for one-shot runs
 ```
 
+For swarms of more than a few agents, also turn off Hermes's code checker: it starts a TypeScript server for each agent's folder, and 10 of them ran a 3 GB machine out of memory. The gate checks every push anyway.
+
+```sh
+hermes config set lsp.enabled false
+```
+
 ## What it adds
 
 - **Skill `mob:mob`:** Mob's [`SKILL.md`](../SKILL.md), plus how to run the swarm as `delegate_task` sub-agents.
