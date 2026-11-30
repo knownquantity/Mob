@@ -9,17 +9,11 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
 </h1>
 
-## Fuck it, push to main
+## Mob
 
 Mob is a merge gate for agent swarms, built around a checker that runs your code. Point a swarm at one repo and let it push straight to main: no pull requests, code review or CI queue. Mob checks every push against a recording of what your code does today, and lands it only if the recorded behavior stays exactly the same (and, if you choose, only if it gets faster). It removes the friction for swarms without giving up correctness, and without a human checking every diff. Bring your own model keys and agents. Mob is not an orchestrator, planner or harness.
 
-## Why
-
-Pull requests, code review and CI queues were built for a few humans making a few careful changes a day. Agents now write code faster than developers can review it. Review is now the bottleneck.
-
-We think the answer isn't better review, but no review. Write down once what "correct" means, in a form a machine can check in seconds, and let that check decide. Every push is judged by running the code, never by a model's opinion or a human reviewing the diff. Wrong changes can't land unnoticed on anything you recorded, so agents can work in parallel, push straight to main, and fail cheaply.
-
-In the swarm era, progress should be a function of tokens, ambition and the quality of the check. Mob is the check, and it lets developers set their swarms free. Its answer key is a recording of what your code does today, and Mob tests that answer key before trusting it. It plants bugs in your code and reports which ones your recording would miss, so you know how much it covers. Humans stop reading diffs and do the one job left: choosing the goal.
+Agents now write code faster than developers can review it, so review becomes the bottleneck. We think the answer isn't better review, but no review. Write down once what "correct" means, in a form a machine can check in seconds, and let that check decide. Every push is judged by running the code, never by a model's opinion or a human reviewing the diff. Wrong changes can't land unnoticed on anything you recorded, so agents can work in parallel, push straight to main, and fail cheaply.
 
 ## Use cases
 
