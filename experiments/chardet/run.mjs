@@ -250,6 +250,16 @@ function generateLib(dir) {
   }
   const out = `${hand}${GENERATED}\n${mods.map((m) => `mod ${m};\n`).join('')}\n#[pymodule]\nfn _rs(m: &Bound<'_, PyModule>) -> PyResult<()> {\n${register.map((f) => `    m.add_function(wrap_pyfunction!(${f}, m)?)?;\n`).join('')}    Ok(())\n}\n`
   if (out !== lib) { fs.writeFileSync(libFile, out); changed.push('rust/src/lib.rs') }
+  // Python that calls an _rs function no #[pyfunction] defines would crash
+  // only on inputs that reach the call, which the recorded ones may not do
+  // (the overnight run landed one: chardet crashed on 5 hidden files).
+  const missing = new Map()
+  for (const file of fs.readdirSync(path.join(dir, 'chardet'), { recursive: true }).filter((f) => f.endsWith('.py'))) {
+    for (const m of fs.readFileSync(path.join(dir, 'chardet', file), 'utf8').matchAll(/\b_rs\.([A-Za-z_]\w*)/g)) {
+      if (!names.has(m[1]) && !m[1].startsWith('__')) missing.set(m[1], `chardet/${file}`)
+    }
+  }
+  if (missing.size) return { ok: false, reason: `the Python calls Rust that does not exist: ${[...missing].map(([name, file]) => `_rs.${name} (in ${file})`).join(', ')}; no #[pyfunction] in rust/src has that name. Write the Rust, in a file under rust/src/, in the same reply` }
   return { ok: true, changed }
 }
 
