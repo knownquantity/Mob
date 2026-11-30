@@ -90,5 +90,5 @@ It will not fit in one night. Estimate: **3–6 nights** for 20 agents on a chea
 
 ## 7. Not ready yet
 
-- **The swarm driver** is written (`run.mjs`, see the README) and tested with a scripted model only. No real model call has been made.
+- **The swarm driver** is written (`run.mjs`, see the README). A 1.5-hour trial with 8 agents ran on 2026-11-30 (58 landings, 2,736 → 1,956 Python statements, hidden and holdout still identical); its saved state can be continued with `--continue=<name>`.
 - **Speed phase settings** (M5), decided once the port is done.
