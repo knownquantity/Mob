@@ -23,6 +23,8 @@ export function mobPaths(mobDir) {
     trees: path.join(mobDir, 'trees'),
     jobs: path.join(mobDir, 'jobs'),
     lock: path.join(mobDir, 'lock'),
+    pending: path.join(mobDir, 'pending'),
+    crashes: path.join(mobDir, 'crashes'),
     selftest: path.join(mobDir, 'selftest.json')
   }
 }
@@ -139,9 +141,19 @@ export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096 } = {
       fs.rmSync(file, { force: true })
       try { return resolve(JSON.parse(out.trim().split('\n').at(-1))) } catch {}
       if (signal === 'SIGKILL') return resolve({ ok: false, reason: 'timeout', detail: `no result within ${timeoutMs / 1000}s`, partial: out })
-      resolve({ ok: false, reason: 'crash', detail: `exited ${code}: ${err.trim().split('\n').slice(-3).join(' ').slice(0, 300)}` })
+      resolve({ ok: false, reason: 'crash', detail: crashDetail(p, job, code ?? signal, err, out) })
     })
   })
+}
+
+// A crash keeps its whole error in .mob/crashes/, and the refusal shows the
+// last lines and names that file.
+function crashDetail(p, job, how, err, out) {
+  fs.mkdirSync(p.crashes, { recursive: true })
+  const name = `${new Date().toISOString().replace(/[:.]/g, '-')}-${path.basename(job.lib ?? 'job').slice(0, 12)}-${job.mode}.log`
+  fs.writeFileSync(path.join(p.crashes, name), `exited ${how}\n\n--- stderr ---\n${err}\n--- stdout ---\n${out}`)
+  const tail = err.trim().split('\n').slice(-20).join('\n').slice(-2000)
+  return `exited ${how}${tail ? `:\n${tail}` : ' with no error output'}\nfull error: ${path.join(p.crashes, name)}`
 }
 
 const PROTECTED = ['mob.config.mjs', 'mob.inputs.json', '.mob/']
@@ -191,7 +203,10 @@ export async function judge(p, { gitDir, baseSha, newSha, log = () => {} }) {
 }
 
 // Serializes gate runs: one check at a time, so timings never overlap.
-export async function withLock(p, fn) {
+// When handOff(result) is true, the lock passes to the parent process instead
+// of being freed: the pre-receive hook hands it to git's receive-pack, so no
+// other push is judged until git has moved main (or failed to) and exited.
+export async function withLock(p, fn, { handOff } = {}) {
   for (;;) {
     try {
       fs.writeFileSync(p.lock, String(process.pid), { flag: 'wx' })
@@ -204,7 +219,12 @@ export async function withLock(p, fn) {
       await new Promise((resolve) => setTimeout(resolve, 250))
     }
   }
-  try { return await fn() } finally { fs.rmSync(p.lock, { force: true }) }
+  let kept = false
+  try {
+    const result = await fn()
+    if (handOff?.(result)) { fs.writeFileSync(p.lock, String(process.ppid)); kept = true }
+    return result
+  } finally { if (!kept) fs.rmSync(p.lock, { force: true }) }
 }
 
 export function appendLog(p, entry) {

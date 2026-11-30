@@ -269,6 +269,9 @@ function mobDirHere() {
 
 // git calls pre-receive with "<old> <new> <ref>" lines on stdin. Checks run one
 // at a time under a lock; a refused push prints the reason back to the pusher.
+// A change that passes is only "LANDED" once git has really moved main: the
+// lock passes to git's receive-pack until it exits, and post-receive (which
+// git runs only after the update) logs the landing and tells the pusher.
 async function preReceive(mobDir) {
   const p = mobPaths(mobDir)
   const meta = readMeta(p)
@@ -277,34 +280,70 @@ async function preReceive(mobDir) {
   for (const line of lines) {
     const [oldSha, newSha, ref] = line.split(' ')
     if (ref !== `refs/heads/${meta.branch}`) { tell(`only ${meta.branch} can be pushed here`); process.exit(1) }
+    const subject = (() => { try { return git(p.gate, ['log', '-1', '--format=%s', newSha]) } catch { return '' } })()
+    const author = (() => { try { return git(p.gate, ['log', '-1', '--format=%an', newSha]) } catch { return '' } })()
     const result = await withLock(p, async () => {
+      settlePending(p, meta)
       const main = git(p.gate, ['rev-parse', `refs/heads/${meta.branch}`])
       if (oldSha !== main) return { landed: false, reason: 'stale', detail: 'another change landed first; git pull --rebase mob main, then push again' }
       tell(`checking ${newSha.slice(0, 7)}…`)
-      return judge(p, { gitDir: p.gate, baseSha: main, newSha, log: tell })
-    })
-    const subject = (() => { try { return git(p.gate, ['log', '-1', '--format=%s', newSha]) } catch { return '' } })()
-    const author = (() => { try { return git(p.gate, ['log', '-1', '--format=%an', newSha]) } catch { return '' } })()
-    appendLog(p, { event: result.landed ? 'landed' : 'refused', sha: newSha, base: oldSha, subject, author, ...result })
+      let judged
+      try { judged = await judge(p, { gitDir: p.gate, baseSha: main, newSha, log: tell }) } catch (error) {
+        judged = { landed: false, reason: 'gate-error', detail: `the gate itself failed: ${String(error?.stack ?? error).split('\n').slice(0, 12).join('\n')}` }
+      }
+      if (judged.landed) {
+        fs.mkdirSync(p.pending, { recursive: true })
+        fs.writeFileSync(path.join(p.pending, `${newSha}.json`), JSON.stringify({ event: 'landed', sha: newSha, base: oldSha, subject, author, ...judged }))
+      }
+      return judged
+    }, { handOff: (r) => r.landed })
     if (!result.landed) {
+      appendLog(p, { event: 'refused', sha: newSha, base: oldSha, subject, author, ...result })
       fs.rmSync(path.join(p.trees, newSha), { recursive: true, force: true })
       tell(`REFUSED (${result.reason}): ${result.detail}`)
       if (result.first) tell(`first difference: input #${result.first.input} ${result.first.given}\n  expected: ${result.first.expected}\n  got:      ${result.first.got}`)
       process.exit(1)
     }
-    fs.rmSync(path.join(p.trees, oldSha), { recursive: true, force: true })
-    tell(`LANDED: ${result.detail}`)
+    tell('passed every check; updating main…')
+  }
+}
+
+// A change still pending once receive-pack has exited passed the gate, but git
+// never moved main to it; it is logged as refused, not landed.
+function settlePending(p, meta) {
+  if (!fs.existsSync(p.pending)) return
+  const main = git(p.gate, ['rev-parse', `refs/heads/${meta.branch}`])
+  for (const file of fs.readdirSync(p.pending)) {
+    const entry = JSON.parse(fs.readFileSync(path.join(p.pending, file), 'utf8'))
+    fs.rmSync(path.join(p.pending, file), { force: true })
+    let onMain = true
+    try { git(p.gate, ['merge-base', '--is-ancestor', entry.sha, main]) } catch { onMain = false }
+    if (onMain) { appendLog(p, entry); continue }
+    appendLog(p, { ...entry, event: 'refused', reason: 'not-applied', detail: 'passed the gate, but git did not move main to it' })
   }
 }
 
 function postReceive(mobDir) {
   const p = mobPaths(mobDir)
   const meta = readMeta(p)
-  fs.readFileSync(0, 'utf8')
-  if (!meta.forward) return
-  try { git(p.gate, ['push', '--quiet', meta.forward, `refs/heads/${meta.branch}:refs/heads/${meta.branch}`]) } catch (error) {
-    console.error(`mob: landed, but forwarding to ${meta.forward} failed: ${String(error.message).split('\n')[0]}`)
+  const tell = (msg) => console.error(`mob: ${msg}`)
+  for (const line of fs.readFileSync(0, 'utf8').trim().split('\n').filter(Boolean)) {
+    const [oldSha, newSha] = line.split(' ')
+    const file = path.join(p.pending, `${newSha}.json`)
+    if (!fs.existsSync(file)) continue
+    const entry = JSON.parse(fs.readFileSync(file, 'utf8'))
+    appendLog(p, entry)
+    fs.rmSync(file, { force: true })
+    fs.rmSync(path.join(p.trees, oldSha), { recursive: true, force: true })
+    tell(`LANDED: ${entry.detail}`)
   }
+  if (meta.forward) {
+    try { git(p.gate, ['push', '--quiet', meta.forward, `refs/heads/${meta.branch}:refs/heads/${meta.branch}`]) } catch (error) {
+      tell(`landed, but forwarding to ${meta.forward} failed: ${String(error.message).split('\n')[0]}`)
+    }
+  }
+  // The lock was handed to this receive-pack; free it now rather than when it exits.
+  try { if (Number(fs.readFileSync(p.lock, 'utf8')) === process.ppid) fs.rmSync(p.lock, { force: true }) } catch {}
 }
 
 async function check() {

@@ -101,6 +101,36 @@ test('a real speed-up lands; a push built on old main is refused as stale', () =
   assert.ok(status.speedup > 1)
 })
 
+test('a change that passes but that git does not apply is not reported or counted as landed', () => {
+  const hook = path.join(gate, 'hooks/update')
+  fs.writeFileSync(hook, '#!/bin/sh\nexit 1\n', { mode: 0o755 })
+  const f = clone('f')
+  fs.writeFileSync(path.join(f, 'MORE.md'), 'more\n')
+  git(f, 'add', 'MORE.md'); git(f, 'commit', '-qm', 'more')
+  const r = push(f)
+  fs.rmSync(hook)
+  assert.equal(r.ok, false)
+  assert.doesNotMatch(r.out, /LANDED/)
+  const g = clone('g')
+  fs.writeFileSync(path.join(g, 'OTHER.md'), 'other\n')
+  git(g, 'add', 'OTHER.md'); git(g, 'commit', '-qm', 'other')
+  assert.match(push(g).out, /LANDED/)
+  const status = JSON.parse(run(repo, process.execPath, [MOB, 'status', '--json']).stdout)
+  assert.equal(status.landed, 3)
+  assert.equal(status.reasons['not-applied'], 1)
+})
+
+test('a crash keeps its whole error and the refusal names the file', () => {
+  const h = clone('h')
+  edit(path.join(h, 'index.js'), 'export function', "process.stderr.write(Array.from({ length: 40 }, (_, i) => `line ${i}`).join('\\n') + '\\n'); process.exit(7)\nexport function")
+  git(h, 'commit', '-qam', 'crash')
+  const r = push(h)
+  assert.match(r.out, /REFUSED \(crash\): exited 7/)
+  assert.match(r.out, /line 39/)
+  const file = r.out.match(/full error: (\S+)/)[1]
+  assert.match(fs.readFileSync(file, 'utf8'), /line 0\n/)
+})
+
 test('init self-test finds the input a weak contract misses, and --fix adds it', () => {
   const dir = path.join(tmp, 'weak')
   fs.mkdirSync(dir)
