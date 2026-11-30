@@ -19,7 +19,7 @@ const CONFIG = {
   agentsStart: Number(process.env.PUSHMAIN_AGENTS ?? 20), agentsMin: 10, agentsMax: 30,
   checkWorkers: 4, samples: 11, threshold: 1.0,
   stallMs: Number(process.env.PUSHMAIN_STALL_HOURS ?? 4) * 3600e3, resetMin: Number(process.env.PUSHMAIN_RESET_MIN ?? 1.03),
-  // Owner-approved for the DeepSeek run only (set by env on its service):
+  // Owner-approved for the Swarm A run only (set by env on its service):
   // a speedup floor (no stall stop until it is reached; then the normal stall
   // rule), and agents 1..N reserved for big structural rewrites.
   floorSpeedup: Number(process.env.PUSHMAIN_FLOOR_SPEEDUP ?? 0), floorDeadline: process.env.PUSHMAIN_FLOOR_DEADLINE ?? null, structuralAgents: Number(process.env.PUSHMAIN_STRUCTURAL_AGENTS ?? 0), ceilingMs: 16 * 3600e3, adjustEveryMs: 10 * 60e3,
@@ -109,7 +109,7 @@ function applyEdits(sha, edits) {
     const text = files.get(edit.file) ?? readMain(sha, edit.file)
     const count = edit.search ? text.split(edit.search).length - 1 : 0
     if (count !== 1) return { ok: false, stage: 'bad-edit', reason: `a SEARCH block for ${edit.file} matches ${count} places in the current main (must be exactly 1): ${JSON.stringify(edit.search.slice(0, 160))}` }
-    // Whole-line comments are prose, not code: the DeepSeek run wrongly refused
+    // Whole-line comments are prose, not code: the Swarm A run wrongly refused
     // 7 changes for the word "process" in a comment, so they are ignored here.
     const code = (text) => text.split('\n').filter((line) => !/^\s*(\/\/|\/\*|\*)/.test(line)).join('\n')
     for (const re of FORBIDDEN) if (re.test(code(edit.replace)) && !re.test(code(edit.search))) return { ok: false, stage: 'forbidden', reason: `the replacement uses ${re.source}, which is not allowed (no new imports, globals, I/O, timers or eval)` }
@@ -246,7 +246,7 @@ function thinkingEffort() {
   }
   return effort
 }
-// Provider concurrency cap (PUSHMAIN_MODEL_CONCURRENCY, 0 = none): GLM-5.3 on
+// Provider concurrency cap (PUSHMAIN_MODEL_CONCURRENCY, 0 = none): Swarm B on
 // OpenCode Go allows 8 calls at once per workspace, so extra agents wait for a
 // free slot instead of failing with HTTP 429.
 const MODEL_SLOTS = Number(process.env.PUSHMAIN_MODEL_CONCURRENCY ?? 0)

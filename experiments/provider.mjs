@@ -2,7 +2,7 @@
 // Mob itself never calls a model: bring your own agents. Only the experiment
 // harnesses in this folder use this file to run their swarms.
 // Env: MOB_MODEL_BASE_URL, MOB_MODEL_API_KEY, MOB_MODEL_NAME, or MOB_API_KEY as
-// a shorthand for an OpenCode Go key with deepseek-v4.1-flash.
+// a shorthand for an OpenCode Go key with Swarm A's model.
 export function providerConfig(env = process.env) {
   const goKey = env.MOB_API_KEY ?? ''
   return {

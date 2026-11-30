@@ -4,7 +4,7 @@
 
 | rule | setting |
 | --- | --- |
-| Model | DeepSeek V4.1 Flash (`--model=deepseek-v4.1-flash`) |
+| Model | Swarm A's model (`--model=<model>`) |
 | Agents | 20; agents 1-5 are assigned to big structural rewrites from the start, the other 15 are split across the profile's hot spots |
 | Thinking | capped at low effort from the start (`reasoning_effort: low` on every call) |
 | What lands | every recorded output byte-identical, and faster than main in two paired timing runs (95% lower bound ≥ 1.0) |
@@ -74,6 +74,6 @@ The run re-profiles each new main and splits agents across the top 10 functions 
 
 ## Start
 ```
-amp orb service start pushmain-prettier --cwd /home/user/workspace/repo --command 'exec taskset -c 0-5 node bench/pushmain-prettier/run.mjs --model=deepseek-v4.1-flash >> /tmp/pushmain-prettier.log 2>&1'
+amp orb service start pushmain-prettier --cwd /home/user/workspace/repo --command 'exec taskset -c 0-5 node bench/pushmain-prettier/run.mjs --model=<model> >> /tmp/pushmain-prettier.log 2>&1'
 ```
 Model: `--model=` or MOB_MODEL_NAME. Key: MOB_API_KEY. Endpoint: OpenCode Go by default (MOB_MODEL_BASE_URL overrides); the x-opencode-session header is sent per agent. `--agents=N` (default 20). `--ping` makes one test call. Stops after 4 active hours (`PUSHMAIN_STALL_HOURS`, default 4) without a landing at least 3% faster than main (`PUSHMAIN_RESET_MIN`, default 1.03), as in the commonmark.js harness; smaller gains still land but do not extend the run, and paused orb time does not count or 16 h total, then runs `finish.mjs` (curve, hidden judge, holdout) and writes `results/pushmain-prettier.json` and `.svg`.

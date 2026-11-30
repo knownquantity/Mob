@@ -2,7 +2,7 @@
 // and the same recorded outputs, hidden spec tests and real-world holdout as
 // the first run, starting from the ORIGINAL commonmark.js. Prints the command
 // that starts it as a supervised service. Never touches the first run's data.
-// Usage: node experiments/commonmark/fresh.mjs --model=glm-5.3
+// Usage: node experiments/commonmark/fresh.mjs --model=<model>
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'

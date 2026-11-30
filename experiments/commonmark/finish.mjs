@@ -76,7 +76,7 @@ for (const stage of Object.keys(byStage)) {
 
 const result = {
   experiment: 'let your swarm push to main (commonmark.js 0.31.2)',
-  model: process.env.MOB_MODEL_NAME ?? 'deepseek-v4.1-flash',
+  model: process.env.MOB_SWARM_NAME ?? 'Swarm A',
   startedAt: state.startedAt, stopped: state.stopped, activeHours: h(state.activeMs),
   gate: 'byte-identical output on 6,094 generated documents x 4 option modes (forward and backward), and the 95% lower bound on the paired speedup vs main >= 1.0 in two runs of 11 samples on dedicated cores 6-7',
   finalSpeedup: points.at(-1).speedup, finalBest: points.at(-1).best, milestones, curve: points,

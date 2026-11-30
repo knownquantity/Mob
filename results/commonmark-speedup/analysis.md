@@ -1,6 +1,6 @@
-# Push-to-main (DeepSeek and GLM-5.3 runs): follow-up analyses
+# Push-to-main (Swarm A and Swarm B runs): follow-up analyses
 
-Both analyses ran after the DeepSeek run ended. They used the non-timing cores 0–4 only and made no model calls. The GLM-5.3 run was running at the same time and was not changed. Scripts: `bench/pushmain/analysis-tests.mjs` and `bench/pushmain/analysis-speed.mjs`. Data: `deepseek-v4.1-flash.json` under `followUpAnalysis`.
+Both analyses ran after the Swarm A run ended. They used the non-timing cores 0–4 only and made no model calls. The Swarm B run was running at the same time and was not changed. Scripts: `bench/pushmain/analysis-tests.mjs` and `bench/pushmain/analysis-speed.mjs`. Data: `swarm-a.json` under `followUpAnalysis`.
 
 ## 1. Would the project's own tests have caught Mob's refusals?
 
@@ -30,7 +30,7 @@ The reverse direction: none of the 122 refusals was caught by the official tests
 
 ## 2. Speed context
 
-The parsers are the original commonmark.js 0.31.2, the DeepSeek final main, markdown-it 15.0.3 (commonmark preset) and marked 18.3.0 (defaults). markdown-it and marked were downloaded into their own new folder and run under Node's file sandbox. Their HTML output differs from commonmark.js, so this compares speed only.
+The parsers are the original commonmark.js 0.31.2, the Swarm A final main, markdown-it 15.0.3 (commonmark preset) and marked 18.3.0 (defaults). markdown-it and marked were downloaded into their own new folder and run under Node's file sandbox. Their HTML output differs from commonmark.js, so this compares speed only.
 
 Method: the same noise-aware method as the gate. In each of 11 samples, every document is rendered by all four parsers, with the order rotated per document. The table reports the median of the paired speed ratios against the original, with a 95% lower bound, from two runs per set. The runs used the shared cores 0–4, not the dedicated timing cores, so treat the numbers as about ±3%. Timing each parser on its own gave the same picture.
 
@@ -39,7 +39,7 @@ Speed relative to the original commonmark.js (higher is faster):
 | Parser | Recorded set (1,016 generated docs) | Real-world holdout (10,013 docs) |
 |---|---:|---:|
 | commonmark.js, original | 1.00× | 1.00× |
-| **commonmark.js, DeepSeek final** | **2.39–2.43×** | **2.00–2.02×** |
+| **commonmark.js, Swarm A final** | **2.39–2.43×** | **2.00–2.02×** |
 | markdown-it 15.0.3 | 0.53× | 0.51× |
 | marked 18.3.0 | 0.43× | 0.54× |
 
@@ -48,17 +48,17 @@ Timed alone on the holdout (best of 7 passes):
 | Parser | Time |
 |---|---:|
 | original | 2,027 ms |
-| DeepSeek final | 1,011 ms |
+| Swarm A final | 1,011 ms |
 | markdown-it | 4,520 ms |
 | marked | 4,311 ms |
 
 In this setup the original commonmark.js was already about twice as fast as markdown-it and marked. Section 4 checks this again and explains the markdown-it part: it holds for the markdown-it package people install today (15.x), but not for markdown-it's own code. The swarm's version is about 4 times as fast as either on real documents. These figures are for this machine, Node 26, and these documents and settings. Published benchmarks on other inputs may differ.
 
-## 3. GLM-5.3 run: would the official tests have caught Mob's refusals?
+## 3. Swarm B run: would the official tests have caught Mob's refusals?
 
-This ran while the GLM run was paused at 69 landed changes. It used the same method as section 1, on cores 0–4, with no model calls. The GLM run's state, gate, data and scheduled resume were not changed. Data: `followUpAnalysis.officialTestsVsRecordedGlm` in `deepseek-v4.1-flash.json`.
+This ran while the Swarm B run was paused at 69 landed changes. It used the same method as section 1, on cores 0–4, with no model calls. The Swarm B run's state, gate, data and scheduled resume were not changed. Data: `followUpAnalysis.officialTestsVsRecordedSwarmB` in `swarm-a.json`.
 
-| | DeepSeek | GLM-5.3 |
+| | Swarm A | Swarm B |
 |---|---:|---:|
 | Refused for changing output | 122 | 197 |
 | No longer apply (skipped) | 0 | 0 |
@@ -70,7 +70,7 @@ This ran while the GLM run was paused at 69 landed changes. It used the same met
 | …and change nothing on real documents | 3 | 5 |
 | Landed mains that fail an official test | 0 of 41 | 0 of 69 |
 
-So 39 of GLM's 197 bad changes (20%) would have passed the official tests. Examples from real READMEs that the official tests missed:
+So 39 of Swarm B's 197 bad changes (20%) would have passed the official tests. Examples from real READMEs that the official tests missed:
 
 - **Change 853 (bold text).** In `msitarzewski/agency-agents`, the original turns `**🎭 The Agency: Your AI Dream Team Awaits 🎭**` into bold text. The change leaves the two stars as plain text. It changes 147 real documents.
 - **Change 109 (links inside tables).** In `public-apis/public-apis`, the original makes `[Numverify](https://numverify.com/...)` a link. The change leaves it as raw text with the brackets. It changes 27 documents.
@@ -81,7 +81,7 @@ So 39 of GLM's 197 bad changes (20%) would have passed the official tests. Examp
 
 The question here is whether two changes are the same bug. I counted them as the same when they produce exactly the same wrong output on every real document and setting. Changes that differ only on generated documents were compared by their wrong output on the first differing generated document.
 
-- 68 changes passed every official test: 29 from DeepSeek and 39 from GLM.
+- 68 changes passed every official test: 29 from Swarm A and 39 from Swarm B.
 - Counting a bug once when both models made it, that is **66**. Two bugs were made by both models: a line-ending rewrite that breaks lone carriage-return line endings, and merging text pieces in the XML output. Under a looser rule (same affected documents), one more is shared: wrong source positions on text in the XML output. That makes 65.
 - Each model also repeated some of its own bugs. Merging every repeat, the 68 changes are **48 different bugs**: 13 change ordinary HTML, 29 change only XML or source positions, and 6 change nothing on real documents. None of the bugs both models made change ordinary HTML.
 
@@ -95,14 +95,14 @@ The worry was that "the original commonmark.js is 2× faster than markdown-it" g
 - the full preset with html, linkify and typographer;
 - `marked(text)`.
 
-Each sample is rendered over and over, as in its `benchmark.mjs`. This ran on the timing cores 6–7, which are idle while GLM is paused. Script: `bench/pushmain/analysis-mdit.mjs`. Data: `followUpAnalysis.speedDoubleCheck`.
+Each sample is rendered over and over, as in its `benchmark.mjs`. This ran on the timing cores 6–7, which are idle while Swarm B is paused. Script: `bench/pushmain/analysis-mdit.mjs`. Data: `followUpAnalysis.speedDoubleCheck`.
 
 Speed relative to the original commonmark.js (higher is faster):
 
 | Parser | markdown-it's own samples | Real-world holdout, each parser alone |
 |---|---:|---:|
 | commonmark.js, original | 1.00× | 1.00× |
-| commonmark.js, DeepSeek final | 1.92–1.98× | 2.04–2.07× |
+| commonmark.js, Swarm A final | 1.92–1.98× | 2.04–2.07× |
 | markdown-it 15.0.3 (npm), commonmark preset | 0.47–0.48× | 0.44–0.48× |
 | markdown-it 15.0.3 (npm), simple URLs | 0.48–0.49× | 0.50–0.60× |
 | markdown-it 15.0.3 (npm), full preset | 0.39–0.40× | 0.31–0.33× |
@@ -122,6 +122,6 @@ What this shows:
 
 - For "how fast is what people install today", trust our earlier numbers. They are confirmed here: markdown-it 15.0.3 from npm runs at about 0.45–0.5× the original commonmark.js.
 - For "how fast is markdown-it's code", the fair figure is about 0.95–1.08× the original, so roughly even with commonmark.js.
-- Either way, the DeepSeek final is about 2× the original. That makes it about 2× markdown-it's code and about 4× the markdown-it package.
+- Either way, the Swarm A final is about 2× the original. That makes it about 2× markdown-it's code and about 4× the markdown-it package.
 
 All of this is on this machine with Node 26.13.1.

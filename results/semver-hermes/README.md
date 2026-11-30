@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Model | DeepSeek V4.1 Flash, for the main Hermes agent and its sub-agents |
+| Model | Swarm A's model, for the main Hermes agent and its sub-agents |
 | Agents | 10 sub-agents, 2 rounds of up to 60 steps each |
 | Active time | 36 minutes (03:01 to 03:37 UTC) |
 | Speed vs the original, recorded inputs | **2.29×** |

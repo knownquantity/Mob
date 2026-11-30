@@ -1,7 +1,7 @@
 // Speed-over-time graph for a push-to-main run, from the run state and the
 // re-timed curve. finish.mjs calls it; it can also redraw a finished run's
 // graph without re-running anything:
-//   node experiments/commonmark/graph.mjs [--dir=<work dir>] [--name=deepseek-v4.1-flash]
+//   node experiments/commonmark/graph.mjs [--dir=<work dir>] [--name=swarm-a]
 // Without a work directory it redraws from results/<name>.json alone.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -79,7 +79,7 @@ export function drawGraph(state, points, milestones) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=')[1] ?? d
   const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-  const name = arg('name', 'deepseek-v4.1-flash')
+  const name = arg('name', 'swarm-a')
   const dir = arg('dir', process.env.PUSHMAIN_DIR ?? path.join(ROOT, 'experiments/.work/commonmark'))
   const result = JSON.parse(fs.readFileSync(path.join(ROOT, `results/commonmark-speedup/${name}.json`), 'utf8'))
   // Without the run's work directory, rebuild the needed state from the results.

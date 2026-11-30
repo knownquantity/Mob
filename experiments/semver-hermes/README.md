@@ -10,7 +10,7 @@ Needs Mob (`npm install -g @mobcomputing/mob`), Hermes with the Mob plugin enabl
 experiments/semver-hermes/setup.sh /tmp/semver-run      # semver 7.8.6, tests hidden, mob init
 ```
 
-Hermes settings used (`hermes config set <key> <value>`): `delegation.model deepseek-v4.1-flash`, `delegation.max_concurrent_children 10`, `delegation.oneshot_max_children 20`, `delegation.max_iterations 60`, `lsp.enabled false`. Then, in `/tmp/semver-run/semver`:
+Hermes settings used (`hermes config set <key> <value>`): `delegation.model <model>`, `delegation.max_concurrent_children 10`, `delegation.oneshot_max_children 20`, `delegation.max_iterations 60`, `lsp.enabled false`. Then, in `/tmp/semver-run/semver`:
 
 ```sh
 hermes chat -Q -q "Load the skill mob:mob. Mob is already set up in /tmp/semver-run/semver (the semver library, goal: faster). Run a swarm of 10 sub-agents on it, following the skill's Hermes section, to make semver faster. Run 2 rounds. Then report mob status."

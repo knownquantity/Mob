@@ -18,7 +18,7 @@
 // resumes. Orb pauses do not count toward active hours.
 // Usage: node experiments/chardet/run.mjs [--agents=20] [--hours=16] [--model=<name>] [--fake=<module>] [--no-judge]
 //   key:   MOB_API_KEY (or MOB_MODEL_API_KEY, MOB_MODEL_BASE_URL); model
-//          deepseek-v4.1-flash by default, thinking low (PUSHMAIN_THINKING)
+//          Swarm A's model by default, thinking low (PUSHMAIN_THINKING)
 //   --fake: a module exporting chat(messages, options, agent) used instead
 //          of the model API, for testing the runner without model calls
 //   env:   PUSHMAIN_AGENTS, PUSHMAIN_HOURS, PUSHMAIN_STALL_HOURS (4),

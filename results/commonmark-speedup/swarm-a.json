@@ -1,6 +1,6 @@
 {
   "experiment": "let your swarm push to main (commonmark.js 0.31.2)",
-  "model": "deepseek-v4.1-flash",
+  "swarm": "Swarm A",
   "startedAt": "2026-11-28T01:12:00.787Z",
   "stopped": "deadline 2026-11-28T11:00:00Z reached before the 3x floor (at 2.448x)",
   "activeHours": 7.816,
@@ -3841,42 +3841,42 @@
       ]
     },
     "speedContext": {
-      "method": "paired, interleaved document by document with the order rotated, 11 samples, median ratio vs the original with one-sided 95% sign-test lower bound; two runs per set; cores 0-4 (shared with the GLM run's output checks, never the timing cores 6-7). Cross-checked by timing each parser alone (best of 7 passes).",
+      "method": "paired, interleaved document by document with the order rotated, 11 samples, median ratio vs the original with one-sided 95% sign-test lower bound; two runs per set; cores 0-4 (shared with the Swarm B run's output checks, never the timing cores 6-7). Cross-checked by timing each parser alone (best of 7 passes).",
       "versions": {
         "markdown-it": "15.0.3 (commonmark preset)",
         "marked": "18.3.0 (defaults)"
       },
       "recorded": [
         {
-          "deepseekFinal": 2.42,
+          "swarmAFinal": 2.42,
           "markdownIt": 0.528,
           "marked": 0.426
         },
         {
-          "deepseekFinal": 2.426,
+          "swarmAFinal": 2.426,
           "markdownIt": 0.529,
           "marked": 0.43
         },
         {
-          "deepseekFinal": 2.406,
+          "swarmAFinal": 2.406,
           "markdownIt": 0.535,
           "marked": 0.429
         },
         {
-          "deepseekFinal": 2.385,
+          "swarmAFinal": 2.385,
           "markdownIt": 0.529,
           "marked": 0.431
         }
       ],
       "holdout": [
         {
-          "deepseekFinal": 2.022,
+          "swarmAFinal": 2.022,
           "lower": 1.968,
           "markdownIt": 0.515,
           "marked": 0.535
         },
         {
-          "deepseekFinal": 2.004,
+          "swarmAFinal": 2.004,
           "lower": 1.964,
           "markdownIt": 0.509,
           "marked": 0.541
@@ -3884,12 +3884,12 @@
       ],
       "holdoutSoloMs": {
         "original": 2027,
-        "deepseekFinal": 1011,
+        "swarmAFinal": 1011,
         "markdownIt": 4520,
         "marked": 4311
       }
     },
-    "officialTestsVsRecordedGlm": {
+    "officialTestsVsRecordedSwarmB": {
       "refusedForOutput": 197,
       "doesNotApply": 0,
       "checked": 197,
@@ -3899,7 +3899,7 @@
       "passedOfficialHoldoutDocuments": 69369,
       "originalHiddenFailed": 0,
       "landedMainsBreakingOfficial": 0,
-      "note": "GLM-5.3 run while paused (69 landed); same method as officialTestsVsRecorded",
+      "note": "Swarm B run while paused (69 landed); same method as officialTestsVsRecorded",
       "passedOfficialAndChangeHtmlOrSmartOnHoldout": 11,
       "htmlOrSmartIds": [
         8,
@@ -4778,8 +4778,8 @@
     "officialTestsCombined": {
       "method": "two changes are the same bug when they give byte-identical wrong output on every holdout document and mode (for changes with no holdout difference: the same wrong output on the first differing recorded document); looser: the same set of differing holdout (document, mode) pairs",
       "changesPassingOfficial": {
-        "deepseek": 29,
-        "glm": 39,
+        "swarmA": 29,
+        "swarmB": 39,
         "total": 68
       },
       "changesCountingCrossModelDuplicatesOnce": 66,
@@ -4796,75 +4796,75 @@
       },
       "sharedByBothModels": [
         [
-          "deepseek #280",
-          "glm #582"
+          "swarm-a #280",
+          "swarm-b #582"
         ],
         [
-          "deepseek #902",
-          "deepseek #1549",
-          "deepseek #1575",
-          "glm #717"
+          "swarm-a #902",
+          "swarm-a #1549",
+          "swarm-a #1575",
+          "swarm-b #717"
         ]
       ],
       "sharedByBothModelsLooser": [
         [
-          "deepseek #518",
-          "deepseek #1403",
-          "deepseek #1499",
-          "glm #976",
-          "glm #1271"
+          "swarm-a #518",
+          "swarm-a #1403",
+          "swarm-a #1499",
+          "swarm-b #976",
+          "swarm-b #1271"
         ],
         [
-          "deepseek #902",
-          "deepseek #1549",
-          "deepseek #1575",
-          "glm #717"
+          "swarm-a #902",
+          "swarm-a #1549",
+          "swarm-a #1575",
+          "swarm-b #717"
         ]
       ],
       "repeatsWithinOneModel": [
         [
-          "deepseek #282",
-          "deepseek #1163"
+          "swarm-a #282",
+          "swarm-a #1163"
         ],
         [
-          "deepseek #649",
-          "deepseek #1346"
+          "swarm-a #649",
+          "swarm-a #1346"
         ],
         [
-          "deepseek #925",
-          "deepseek #1076",
-          "deepseek #1226"
+          "swarm-a #925",
+          "swarm-a #1076",
+          "swarm-a #1226"
         ],
         [
-          "glm #386",
-          "glm #405"
+          "swarm-b #386",
+          "swarm-b #405"
         ],
         [
-          "glm #630",
-          "glm #637",
-          "glm #728",
-          "glm #992",
-          "glm #1063",
-          "glm #1172",
-          "glm #1180",
-          "glm #1270"
+          "swarm-b #630",
+          "swarm-b #637",
+          "swarm-b #728",
+          "swarm-b #992",
+          "swarm-b #1063",
+          "swarm-b #1172",
+          "swarm-b #1180",
+          "swarm-b #1270"
         ],
         [
-          "glm #907",
-          "glm #995",
-          "glm #1012",
-          "glm #1131"
+          "swarm-b #907",
+          "swarm-b #995",
+          "swarm-b #1012",
+          "swarm-b #1131"
         ],
         [
-          "glm #976",
-          "glm #1271"
+          "swarm-b #976",
+          "swarm-b #1271"
         ]
       ],
       "distinctBugsLooser": 43
     },
     "speedDoubleCheck": {
       "script": "bench/pushmain/analysis-mdit.mjs",
-      "cores": "6,7 (timing cores, idle while the GLM run is paused)",
+      "cores": "6,7 (timing cores, idle while the Swarm B run is paused)",
       "node": "v26.13.1",
       "versions": {
         "markdown-it": "15.0.3",
@@ -4889,7 +4889,7 @@
                 "totalTimeVsOriginal": 1,
                 "samplesFaster": 0
               },
-              "commonmark-deepseek-final": {
+              "commonmark-swarm-a-final": {
                 "geomeanVsOriginal": 1.98,
                 "totalTimeVsOriginal": 2.082,
                 "samplesFaster": 27
@@ -4921,7 +4921,7 @@
                 "bytes": 8015,
                 "opsPerSec": {
                   "commonmark-original": 3497,
-                  "commonmark-deepseek-final": 7906,
+                  "commonmark-swarm-a-final": 7906,
                   "markdown-it-commonmark": 1824,
                   "markdown-it-commonmark-simple-urls": 2157,
                   "markdown-it-full": 1312,
@@ -4933,7 +4933,7 @@
                 "bytes": 246,
                 "opsPerSec": {
                   "commonmark-original": 121965,
-                  "commonmark-deepseek-final": 234558,
+                  "commonmark-swarm-a-final": 234558,
                   "markdown-it-commonmark": 63540,
                   "markdown-it-commonmark-simple-urls": 63572,
                   "markdown-it-full": 45582,
@@ -4945,7 +4945,7 @@
                 "bytes": 355,
                 "opsPerSec": {
                   "commonmark-original": 75824,
-                  "commonmark-deepseek-final": 135247,
+                  "commonmark-swarm-a-final": 135247,
                   "markdown-it-commonmark": 29525,
                   "markdown-it-commonmark-simple-urls": 28335,
                   "markdown-it-full": 25573,
@@ -4957,7 +4957,7 @@
                 "bytes": 73,
                 "opsPerSec": {
                   "commonmark-original": 343028,
-                  "commonmark-deepseek-final": 660589,
+                  "commonmark-swarm-a-final": 660589,
                   "markdown-it-commonmark": 465144,
                   "markdown-it-commonmark-simple-urls": 455032,
                   "markdown-it-full": 449145,
@@ -4969,7 +4969,7 @@
                 "bytes": 72,
                 "opsPerSec": {
                   "commonmark-original": 353822,
-                  "commonmark-deepseek-final": 572684,
+                  "commonmark-swarm-a-final": 572684,
                   "markdown-it-commonmark": 390857,
                   "markdown-it-commonmark-simple-urls": 382913,
                   "markdown-it-full": 362023,
@@ -4981,7 +4981,7 @@
                 "bytes": 123,
                 "opsPerSec": {
                   "commonmark-original": 121273,
-                  "commonmark-deepseek-final": 194845,
+                  "commonmark-swarm-a-final": 194845,
                   "markdown-it-commonmark": 48391,
                   "markdown-it-commonmark-simple-urls": 49881,
                   "markdown-it-full": 44861,
@@ -4993,7 +4993,7 @@
                 "bytes": 74,
                 "opsPerSec": {
                   "commonmark-original": 226051,
-                  "commonmark-deepseek-final": 495585,
+                  "commonmark-swarm-a-final": 495585,
                   "markdown-it-commonmark": 74962,
                   "markdown-it-commonmark-simple-urls": 73472,
                   "markdown-it-full": 71502,
@@ -5005,7 +5005,7 @@
                 "bytes": 283,
                 "opsPerSec": {
                   "commonmark-original": 94091,
-                  "commonmark-deepseek-final": 174950,
+                  "commonmark-swarm-a-final": 174950,
                   "markdown-it-commonmark": 81755,
                   "markdown-it-commonmark-simple-urls": 82839,
                   "markdown-it-full": 78356,
@@ -5017,7 +5017,7 @@
                 "bytes": 113,
                 "opsPerSec": {
                   "commonmark-original": 185371,
-                  "commonmark-deepseek-final": 361098,
+                  "commonmark-swarm-a-final": 361098,
                   "markdown-it-commonmark": 79586,
                   "markdown-it-commonmark-simple-urls": 79159,
                   "markdown-it-full": 61499,
@@ -5029,7 +5029,7 @@
                 "bytes": 525,
                 "opsPerSec": {
                   "commonmark-original": 19237,
-                  "commonmark-deepseek-final": 42418,
+                  "commonmark-swarm-a-final": 42418,
                   "markdown-it-commonmark": 9306,
                   "markdown-it-commonmark-simple-urls": 9253,
                   "markdown-it-full": 8845,
@@ -5041,7 +5041,7 @@
                 "bytes": 391,
                 "opsPerSec": {
                   "commonmark-original": 19617,
-                  "commonmark-deepseek-final": 46949,
+                  "commonmark-swarm-a-final": 46949,
                   "markdown-it-commonmark": 10793,
                   "markdown-it-commonmark-simple-urls": 10890,
                   "markdown-it-full": 9836,
@@ -5053,7 +5053,7 @@
                 "bytes": 474,
                 "opsPerSec": {
                   "commonmark-original": 36748,
-                  "commonmark-deepseek-final": 67882,
+                  "commonmark-swarm-a-final": 67882,
                   "markdown-it-commonmark": 10292,
                   "markdown-it-commonmark-simple-urls": 10726,
                   "markdown-it-full": 9801,
@@ -5065,7 +5065,7 @@
                 "bytes": 782,
                 "opsPerSec": {
                   "commonmark-original": 17791,
-                  "commonmark-deepseek-final": 36096,
+                  "commonmark-swarm-a-final": 36096,
                   "markdown-it-commonmark": 14341,
                   "markdown-it-commonmark-simple-urls": 16611,
                   "markdown-it-full": 14290,
@@ -5077,7 +5077,7 @@
                 "bytes": 257,
                 "opsPerSec": {
                   "commonmark-original": 30227,
-                  "commonmark-deepseek-final": 68641,
+                  "commonmark-swarm-a-final": 68641,
                   "markdown-it-commonmark": 12324,
                   "markdown-it-commonmark-simple-urls": 12473,
                   "markdown-it-full": 11171,
@@ -5089,7 +5089,7 @@
                 "bytes": 508,
                 "opsPerSec": {
                   "commonmark-original": 79168,
-                  "commonmark-deepseek-final": 138858,
+                  "commonmark-swarm-a-final": 138858,
                   "markdown-it-commonmark": 27115,
                   "markdown-it-commonmark-simple-urls": 27969,
                   "markdown-it-full": 9607,
@@ -5101,7 +5101,7 @@
                 "bytes": 557,
                 "opsPerSec": {
                   "commonmark-original": 46160,
-                  "commonmark-deepseek-final": 91102,
+                  "commonmark-swarm-a-final": 91102,
                   "markdown-it-commonmark": 18331,
                   "markdown-it-commonmark-simple-urls": 25126,
                   "markdown-it-full": 10971,
@@ -5113,7 +5113,7 @@
                 "bytes": 64,
                 "opsPerSec": {
                   "commonmark-original": 192203,
-                  "commonmark-deepseek-final": 525333,
+                  "commonmark-swarm-a-final": 525333,
                   "markdown-it-commonmark": 96594,
                   "markdown-it-commonmark-simple-urls": 98952,
                   "markdown-it-full": 90521,
@@ -5125,7 +5125,7 @@
                 "bytes": 155,
                 "opsPerSec": {
                   "commonmark-original": 59284,
-                  "commonmark-deepseek-final": 144155,
+                  "commonmark-swarm-a-final": 144155,
                   "markdown-it-commonmark": 22661,
                   "markdown-it-commonmark-simple-urls": 22329,
                   "markdown-it-full": 21529,
@@ -5137,7 +5137,7 @@
                 "bytes": 158,
                 "opsPerSec": {
                   "commonmark-original": 69986,
-                  "commonmark-deepseek-final": 149730,
+                  "commonmark-swarm-a-final": 149730,
                   "markdown-it-commonmark": 25486,
                   "markdown-it-commonmark-simple-urls": 24865,
                   "markdown-it-full": 24095,
@@ -5149,7 +5149,7 @@
                 "bytes": 173,
                 "opsPerSec": {
                   "commonmark-original": 73923,
-                  "commonmark-deepseek-final": 174231,
+                  "commonmark-swarm-a-final": 174231,
                   "markdown-it-commonmark": 27983,
                   "markdown-it-commonmark-simple-urls": 27255,
                   "markdown-it-full": 24306,
@@ -5161,7 +5161,7 @@
                 "bytes": 328,
                 "opsPerSec": {
                   "commonmark-original": 76739,
-                  "commonmark-deepseek-final": 119577,
+                  "commonmark-swarm-a-final": 119577,
                   "markdown-it-commonmark": 31006,
                   "markdown-it-commonmark-simple-urls": 33107,
                   "markdown-it-full": 30267,
@@ -5173,7 +5173,7 @@
                 "bytes": 185,
                 "opsPerSec": {
                   "commonmark-original": 49752,
-                  "commonmark-deepseek-final": 115572,
+                  "commonmark-swarm-a-final": 115572,
                   "markdown-it-commonmark": 21618,
                   "markdown-it-commonmark-simple-urls": 21478,
                   "markdown-it-full": 20425,
@@ -5185,7 +5185,7 @@
                 "bytes": 516,
                 "opsPerSec": {
                   "commonmark-original": 25677,
-                  "commonmark-deepseek-final": 52608,
+                  "commonmark-swarm-a-final": 52608,
                   "markdown-it-commonmark": 14073,
                   "markdown-it-commonmark-simple-urls": 13582,
                   "markdown-it-full": 12305,
@@ -5197,7 +5197,7 @@
                 "bytes": 730,
                 "opsPerSec": {
                   "commonmark-original": 26650,
-                  "commonmark-deepseek-final": 59670,
+                  "commonmark-swarm-a-final": 59670,
                   "markdown-it-commonmark": 12052,
                   "markdown-it-commonmark-simple-urls": 14423,
                   "markdown-it-full": 9908,
@@ -5209,7 +5209,7 @@
                 "bytes": 313,
                 "opsPerSec": {
                   "commonmark-original": 34183,
-                  "commonmark-deepseek-final": 69636,
+                  "commonmark-swarm-a-final": 69636,
                   "markdown-it-commonmark": 7195,
                   "markdown-it-commonmark-simple-urls": 6685,
                   "markdown-it-full": 4392,
@@ -5221,7 +5221,7 @@
                 "bytes": 140,
                 "opsPerSec": {
                   "commonmark-original": 86323,
-                  "commonmark-deepseek-final": 170951,
+                  "commonmark-swarm-a-final": 170951,
                   "markdown-it-commonmark": 40949,
                   "markdown-it-commonmark-simple-urls": 40741,
                   "markdown-it-full": 38071,
@@ -5233,7 +5233,7 @@
                 "bytes": 3789,
                 "opsPerSec": {
                   "commonmark-original": 52263,
-                  "commonmark-deepseek-final": 50690,
+                  "commonmark-swarm-a-final": 50690,
                   "markdown-it-commonmark": 16818,
                   "markdown-it-commonmark-simple-urls": 17277,
                   "markdown-it-full": 13771,
@@ -5245,7 +5245,7 @@
                 "bytes": 295,
                 "opsPerSec": {
                   "commonmark-original": 110924,
-                  "commonmark-deepseek-final": 214180,
+                  "commonmark-swarm-a-final": 214180,
                   "markdown-it-commonmark": 61690,
                   "markdown-it-commonmark-simple-urls": 62359,
                   "markdown-it-full": 57338,
@@ -5262,7 +5262,7 @@
                 "totalTimeVsOriginal": 1,
                 "samplesFaster": 0
               },
-              "commonmark-deepseek-final": {
+              "commonmark-swarm-a-final": {
                 "geomeanVsOriginal": 1.921,
                 "totalTimeVsOriginal": 2.051,
                 "samplesFaster": 27
@@ -5294,7 +5294,7 @@
                 "bytes": 8015,
                 "opsPerSec": {
                   "commonmark-original": 3052,
-                  "commonmark-deepseek-final": 6963,
+                  "commonmark-swarm-a-final": 6963,
                   "markdown-it-commonmark": 1730,
                   "markdown-it-commonmark-simple-urls": 2131,
                   "markdown-it-full": 1252,
@@ -5306,7 +5306,7 @@
                 "bytes": 246,
                 "opsPerSec": {
                   "commonmark-original": 129017,
-                  "commonmark-deepseek-final": 244862,
+                  "commonmark-swarm-a-final": 244862,
                   "markdown-it-commonmark": 64608,
                   "markdown-it-commonmark-simple-urls": 64059,
                   "markdown-it-full": 45772,
@@ -5318,7 +5318,7 @@
                 "bytes": 355,
                 "opsPerSec": {
                   "commonmark-original": 72174,
-                  "commonmark-deepseek-final": 132494,
+                  "commonmark-swarm-a-final": 132494,
                   "markdown-it-commonmark": 28128,
                   "markdown-it-commonmark-simple-urls": 27646,
                   "markdown-it-full": 26143,
@@ -5330,7 +5330,7 @@
                 "bytes": 73,
                 "opsPerSec": {
                   "commonmark-original": 351862,
-                  "commonmark-deepseek-final": 639418,
+                  "commonmark-swarm-a-final": 639418,
                   "markdown-it-commonmark": 432878,
                   "markdown-it-commonmark-simple-urls": 435184,
                   "markdown-it-full": 419569,
@@ -5342,7 +5342,7 @@
                 "bytes": 72,
                 "opsPerSec": {
                   "commonmark-original": 348528,
-                  "commonmark-deepseek-final": 576238,
+                  "commonmark-swarm-a-final": 576238,
                   "markdown-it-commonmark": 376561,
                   "markdown-it-commonmark-simple-urls": 379216,
                   "markdown-it-full": 366815,
@@ -5354,7 +5354,7 @@
                 "bytes": 123,
                 "opsPerSec": {
                   "commonmark-original": 114910,
-                  "commonmark-deepseek-final": 209891,
+                  "commonmark-swarm-a-final": 209891,
                   "markdown-it-commonmark": 47984,
                   "markdown-it-commonmark-simple-urls": 49454,
                   "markdown-it-full": 42815,
@@ -5366,7 +5366,7 @@
                 "bytes": 74,
                 "opsPerSec": {
                   "commonmark-original": 234368,
-                  "commonmark-deepseek-final": 539906,
+                  "commonmark-swarm-a-final": 539906,
                   "markdown-it-commonmark": 74072,
                   "markdown-it-commonmark-simple-urls": 74201,
                   "markdown-it-full": 72639,
@@ -5378,7 +5378,7 @@
                 "bytes": 283,
                 "opsPerSec": {
                   "commonmark-original": 89163,
-                  "commonmark-deepseek-final": 171577,
+                  "commonmark-swarm-a-final": 171577,
                   "markdown-it-commonmark": 79036,
                   "markdown-it-commonmark-simple-urls": 78074,
                   "markdown-it-full": 72086,
@@ -5390,7 +5390,7 @@
                 "bytes": 113,
                 "opsPerSec": {
                   "commonmark-original": 199315,
-                  "commonmark-deepseek-final": 368285,
+                  "commonmark-swarm-a-final": 368285,
                   "markdown-it-commonmark": 80463,
                   "markdown-it-commonmark-simple-urls": 80842,
                   "markdown-it-full": 62639,
@@ -5402,7 +5402,7 @@
                 "bytes": 525,
                 "opsPerSec": {
                   "commonmark-original": 18054,
-                  "commonmark-deepseek-final": 41157,
+                  "commonmark-swarm-a-final": 41157,
                   "markdown-it-commonmark": 9041,
                   "markdown-it-commonmark-simple-urls": 9135,
                   "markdown-it-full": 8428,
@@ -5414,7 +5414,7 @@
                 "bytes": 391,
                 "opsPerSec": {
                   "commonmark-original": 18276,
-                  "commonmark-deepseek-final": 43533,
+                  "commonmark-swarm-a-final": 43533,
                   "markdown-it-commonmark": 10389,
                   "markdown-it-commonmark-simple-urls": 10568,
                   "markdown-it-full": 9842,
@@ -5426,7 +5426,7 @@
                 "bytes": 474,
                 "opsPerSec": {
                   "commonmark-original": 34005,
-                  "commonmark-deepseek-final": 60856,
+                  "commonmark-swarm-a-final": 60856,
                   "markdown-it-commonmark": 9939,
                   "markdown-it-commonmark-simple-urls": 10800,
                   "markdown-it-full": 9720,
@@ -5438,7 +5438,7 @@
                 "bytes": 782,
                 "opsPerSec": {
                   "commonmark-original": 19038,
-                  "commonmark-deepseek-final": 38350,
+                  "commonmark-swarm-a-final": 38350,
                   "markdown-it-commonmark": 15090,
                   "markdown-it-commonmark-simple-urls": 17390,
                   "markdown-it-full": 14468,
@@ -5450,7 +5450,7 @@
                 "bytes": 257,
                 "opsPerSec": {
                   "commonmark-original": 27129,
-                  "commonmark-deepseek-final": 51051,
+                  "commonmark-swarm-a-final": 51051,
                   "markdown-it-commonmark": 12597,
                   "markdown-it-commonmark-simple-urls": 12512,
                   "markdown-it-full": 11554,
@@ -5462,7 +5462,7 @@
                 "bytes": 508,
                 "opsPerSec": {
                   "commonmark-original": 80065,
-                  "commonmark-deepseek-final": 131565,
+                  "commonmark-swarm-a-final": 131565,
                   "markdown-it-commonmark": 28412,
                   "markdown-it-commonmark-simple-urls": 28568,
                   "markdown-it-full": 9702,
@@ -5474,7 +5474,7 @@
                 "bytes": 557,
                 "opsPerSec": {
                   "commonmark-original": 45098,
-                  "commonmark-deepseek-final": 89143,
+                  "commonmark-swarm-a-final": 89143,
                   "markdown-it-commonmark": 19184,
                   "markdown-it-commonmark-simple-urls": 26084,
                   "markdown-it-full": 11054,
@@ -5486,7 +5486,7 @@
                 "bytes": 64,
                 "opsPerSec": {
                   "commonmark-original": 182913,
-                  "commonmark-deepseek-final": 447831,
+                  "commonmark-swarm-a-final": 447831,
                   "markdown-it-commonmark": 95006,
                   "markdown-it-commonmark-simple-urls": 94365,
                   "markdown-it-full": 89799,
@@ -5498,7 +5498,7 @@
                 "bytes": 155,
                 "opsPerSec": {
                   "commonmark-original": 51070,
-                  "commonmark-deepseek-final": 109954,
+                  "commonmark-swarm-a-final": 109954,
                   "markdown-it-commonmark": 23151,
                   "markdown-it-commonmark-simple-urls": 22874,
                   "markdown-it-full": 21552,
@@ -5510,7 +5510,7 @@
                 "bytes": 158,
                 "opsPerSec": {
                   "commonmark-original": 74497,
-                  "commonmark-deepseek-final": 136782,
+                  "commonmark-swarm-a-final": 136782,
                   "markdown-it-commonmark": 26064,
                   "markdown-it-commonmark-simple-urls": 25549,
                   "markdown-it-full": 24615,
@@ -5522,7 +5522,7 @@
                 "bytes": 173,
                 "opsPerSec": {
                   "commonmark-original": 76257,
-                  "commonmark-deepseek-final": 162813,
+                  "commonmark-swarm-a-final": 162813,
                   "markdown-it-commonmark": 28507,
                   "markdown-it-commonmark-simple-urls": 28757,
                   "markdown-it-full": 27155,
@@ -5534,7 +5534,7 @@
                 "bytes": 328,
                 "opsPerSec": {
                   "commonmark-original": 76389,
-                  "commonmark-deepseek-final": 136704,
+                  "commonmark-swarm-a-final": 136704,
                   "markdown-it-commonmark": 33037,
                   "markdown-it-commonmark-simple-urls": 33616,
                   "markdown-it-full": 30928,
@@ -5546,7 +5546,7 @@
                 "bytes": 185,
                 "opsPerSec": {
                   "commonmark-original": 46125,
-                  "commonmark-deepseek-final": 94874,
+                  "commonmark-swarm-a-final": 94874,
                   "markdown-it-commonmark": 22505,
                   "markdown-it-commonmark-simple-urls": 22363,
                   "markdown-it-full": 20728,
@@ -5558,7 +5558,7 @@
                 "bytes": 516,
                 "opsPerSec": {
                   "commonmark-original": 26287,
-                  "commonmark-deepseek-final": 55385,
+                  "commonmark-swarm-a-final": 55385,
                   "markdown-it-commonmark": 14531,
                   "markdown-it-commonmark-simple-urls": 14461,
                   "markdown-it-full": 12589,
@@ -5570,7 +5570,7 @@
                 "bytes": 730,
                 "opsPerSec": {
                   "commonmark-original": 27840,
-                  "commonmark-deepseek-final": 62742,
+                  "commonmark-swarm-a-final": 62742,
                   "markdown-it-commonmark": 12841,
                   "markdown-it-commonmark-simple-urls": 15317,
                   "markdown-it-full": 10840,
@@ -5582,7 +5582,7 @@
                 "bytes": 313,
                 "opsPerSec": {
                   "commonmark-original": 31296,
-                  "commonmark-deepseek-final": 52748,
+                  "commonmark-swarm-a-final": 52748,
                   "markdown-it-commonmark": 7239,
                   "markdown-it-commonmark-simple-urls": 7218,
                   "markdown-it-full": 4754,
@@ -5594,7 +5594,7 @@
                 "bytes": 140,
                 "opsPerSec": {
                   "commonmark-original": 87977,
-                  "commonmark-deepseek-final": 174149,
+                  "commonmark-swarm-a-final": 174149,
                   "markdown-it-commonmark": 40252,
                   "markdown-it-commonmark-simple-urls": 40193,
                   "markdown-it-full": 38552,
@@ -5606,7 +5606,7 @@
                 "bytes": 3789,
                 "opsPerSec": {
                   "commonmark-original": 53539,
-                  "commonmark-deepseek-final": 48739,
+                  "commonmark-swarm-a-final": 48739,
                   "markdown-it-commonmark": 16590,
                   "markdown-it-commonmark-simple-urls": 17600,
                   "markdown-it-full": 13651,
@@ -5618,7 +5618,7 @@
                 "bytes": 295,
                 "opsPerSec": {
                   "commonmark-original": 118927,
-                  "commonmark-deepseek-final": 221788,
+                  "commonmark-swarm-a-final": 221788,
                   "markdown-it-commonmark": 65463,
                   "markdown-it-commonmark-simple-urls": 64637,
                   "markdown-it-full": 56930,
@@ -5635,7 +5635,7 @@
               "bestMs": 1914.5,
               "speedVsOriginal": 1
             },
-            "commonmark-deepseek-final": {
+            "commonmark-swarm-a-final": {
               "medianMs": 1002.3,
               "bestMs": 942.1,
               "speedVsOriginal": 2.037
@@ -5667,7 +5667,7 @@
               "bestMs": 2167.3,
               "speedVsOriginal": 1
             },
-            "commonmark-deepseek-final": {
+            "commonmark-swarm-a-final": {
               "medianMs": 1074.2,
               "bestMs": 1026,
               "speedVsOriginal": 2.065

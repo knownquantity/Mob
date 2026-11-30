@@ -8,7 +8,7 @@
 // The markdown-it repo (tag 15.0.3) is untrusted data: only its benchmark/samples
 // are read; its code is not run. markdown-it itself is the released npm 15.0.3
 // build, the same code as the tag's src/. Makes no model calls.
-// Parent: node experiments/commonmark/analysis-mdit.mjs <samplesDir> <deepseekFinalDir> [cores]
+// Parent: node experiments/commonmark/analysis-mdit.mjs <samplesDir> <swarmAFinalDir> [cores]
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -24,7 +24,7 @@ const OTHERS = path.join(WORK, 'others')
 // its "current-commonmark"). Pick a subset with --only=a,b (the original is always timed).
 const OLD = path.join(WORK, 'mdit-old/v14.3.3')
 const SRC = path.join(WORK, 'mdit-repo/src')
-const ALL = ['commonmark-original', 'commonmark-deepseek-final', 'markdown-it-commonmark', 'markdown-it-commonmark-simple-urls', 'markdown-it-full', 'marked', 'markdown-it-14.3.3-commonmark', 'markdown-it-15.0.3-from-sources-simple-urls']
+const ALL = ['commonmark-original', 'commonmark-swarm-a-final', 'markdown-it-commonmark', 'markdown-it-commonmark-simple-urls', 'markdown-it-full', 'marked', 'markdown-it-14.3.3-commonmark', 'markdown-it-15.0.3-from-sources-simple-urls']
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',')
 const IMPLS = only ? ['commonmark-original', ...only] : ALL.slice(0, 6)
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] }
@@ -32,7 +32,7 @@ const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.
 async function load(name, finalDir) {
   const cm = async (dir) => { const m = await import(pathToFileURL(path.join(dir, 'lib/index.js')).href); const p = new m.Parser(); const r = new m.HtmlRenderer(); return (s) => r.render(p.parse(s)) }
   if (name === 'commonmark-original') return cm(path.join(WORK, 'original'))
-  if (name === 'commonmark-deepseek-final') return cm(finalDir)
+  if (name === 'commonmark-swarm-a-final') return cm(finalDir)
   if (name === 'markdown-it-14.3.3-commonmark') { const md = (await import(pathToFileURL(path.join(OLD, 'node_modules/markdown-it/index.mjs')).href)).default('commonmark'); return (s) => md.render(s) }
   if (name === 'markdown-it-15.0.3-from-sources-simple-urls') { const md = (await import(pathToFileURL(path.join(SRC, 'src/index.ts')).href)).default('commonmark'); const encode = md.utils.lib.mdurl.encode; md.normalizeLink = (url) => encode(url); md.normalizeLinkText = (str) => str; return (s) => md.render(s) }
   if (name === 'marked') { const { marked } = await import(pathToFileURL(path.join(OTHERS, 'node_modules/marked/lib/marked.esm.js')).href); return (s) => marked(s) }

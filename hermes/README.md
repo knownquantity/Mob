@@ -2,7 +2,7 @@
 
 Hermes runs the swarm, Mob decides what lands. This [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin lets a swarm of Hermes sub-agents push straight to main through [Mob](https://mob.computer): a push lands only if every recorded output stays byte-identical (and, for goal `faster`, the code gets faster).
 
-**Result:** 10 Hermes sub-agents on DeepSeek V4.1 Flash made [semver](https://github.com/npm/node-semver) 2.29× faster in 36 minutes, with 0 of its 23,452 hidden official test checks broken and 0 differences on 47,760 unseen inputs ([details](https://github.com/mobcomputing/Mob/blob/main/results/semver-hermes/README.md)).
+**Result:** 10 Hermes sub-agents made [semver](https://github.com/npm/node-semver) 2.29× faster in 36 minutes, with 0 of its 23,452 hidden official test checks broken and 0 differences on 47,760 unseen inputs ([details](https://github.com/mobcomputing/Mob/blob/main/results/semver-hermes/README.md)).
 
 ## Install
 

@@ -1,4 +1,4 @@
-// Speed context (owner-requested): the original commonmark.js, the DeepSeek
+// Speed context (owner-requested): the original commonmark.js, the Swarm A
 // final main, and the latest markdown-it and marked, timed on the recorded set
 // (the gate's workload, every 6th document) and the real-world holdout. Their
 // output differs from commonmark.js, so this is speed only. Same noise-aware
@@ -42,7 +42,7 @@ if (process.argv[2] !== '--child') {
   const MarkdownIt = (await import(pathToFileURL(path.join(OTHERS, 'node_modules/markdown-it/dist/markdown-it.mjs')).href)).default
   const { marked } = await import(pathToFileURL(path.join(OTHERS, 'node_modules/marked/lib/marked.esm.js')).href)
   const mdit = new MarkdownIt('commonmark')
-  const libs = { original: await cm(path.join(WORK, 'original')), deepseekFinal: await cm(finalDir), 'markdown-it': (s) => mdit.render(s), marked: (s) => marked.parse(s) }
+  const libs = { original: await cm(path.join(WORK, 'original')), swarmAFinal: await cm(finalDir), 'markdown-it': (s) => mdit.render(s), marked: (s) => marked.parse(s) }
   const names = Object.keys(libs)
   let passNo = 0
   const pass = () => {

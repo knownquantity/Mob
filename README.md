@@ -170,13 +170,13 @@ Two swarms of 20 agents, each pushed to its own private copy of [commonmark.js](
 
 Without Mob, the wrong-output changes that passed every official test would have reached main. Examples from real READMEs: `<proto` rendered as raw `<`, bullet lists rendered as plain text, quotes left unescaped.
 
-Full reports, with each run's speed-over-time chart, are in [`results/commonmark-speedup/`](results/commonmark-speedup/): DeepSeek ([data](results/commonmark-speedup/deepseek-v4.1-flash.json), [chart](results/commonmark-speedup/deepseek-v4.1-flash.svg)), GLM-5.3 ([data](results/commonmark-speedup/glm-5.3.json), [chart](results/commonmark-speedup/glm-5.3.svg)), and the [analysis](results/commonmark-speedup/analysis.md).
+Full reports, with each run's speed-over-time chart, are in [`results/commonmark-speedup/`](results/commonmark-speedup/): Swarm A ([data](results/commonmark-speedup/swarm-a.json), [chart](results/commonmark-speedup/swarm-a.svg)), Swarm B ([data](results/commonmark-speedup/swarm-b.json), [chart](results/commonmark-speedup/swarm-b.svg)), and the [analysis](results/commonmark-speedup/analysis.md).
 
-The DeepSeek code: [`mob-speedup`](https://github.com/knownquantity/commonmark.js/tree/mob-speedup), the original 0.31.2 plus the 41 landed changes, one commit each, as the gate let them in.
+The Swarm A code: [`mob-speedup`](https://github.com/knownquantity/commonmark.js/tree/mob-speedup), the original 0.31.2 plus the 41 landed changes, one commit each, as the gate let them in.
 
 ### Prettier speed-up
 
-20 agents on DeepSeek V4.1 Flash pushed to a private copy of [Prettier](https://github.com/prettier/prettier) 3.10.1, under rules fixed before the start. Prettier's 36,796 tests and 1,153 real files from 11 repositories were hidden from the swarm and used only at the end. The owner cancelled the run after 2.7 active hours, when it was clear no real gain was coming.
+20 agents (Swarm A) pushed to a private copy of [Prettier](https://github.com/prettier/prettier) 3.10.1, under rules fixed before the start. Prettier's 36,796 tests and 1,153 real files from 11 repositories were hidden from the swarm and used only at the end. The owner cancelled the run after 2.7 active hours, when it was clear no real gain was coming.
 
 | | Swarm A |
 |---|---|
@@ -201,7 +201,7 @@ The DeepSeek code: [`mob-speedup`](https://github.com/knownquantity/commonmark.j
 
 The swarm found no real speed-up: its one landing measured 1.026× during the run, and within noise in the final re-timing. The gate still did its job: all 11 changes that altered Prettier's output were refused, and nothing broke.
 
-Full report in [`results/prettier-speedup/`](results/prettier-speedup/): [data](results/prettier-speedup/deepseek-v4.1-flash.json), [chart](results/prettier-speedup/deepseek-v4.1-flash.svg), [setup and fixed rules](results/prettier-speedup/setup.md).
+Full report in [`results/prettier-speedup/`](results/prettier-speedup/): [data](results/prettier-speedup/swarm-a.json), [chart](results/prettier-speedup/swarm-a.svg), [setup and fixed rules](results/prettier-speedup/setup.md).
 
 ## Layout
 
@@ -230,8 +230,8 @@ Mob/
 │   ├── semver-hermes/          # 10 Hermes sub-agents on semver: setup and checks
 │   └── provider.mjs            # Calls the model API for experiment swarms
 ├── results/
-│   ├── commonmark-speedup/     # DeepSeek and GLM-5.3 runs: data, charts, analysis
-│   ├── prettier-speedup/       # DeepSeek run: data, chart, setup
+│   ├── commonmark-speedup/     # Swarm A and Swarm B runs: data, charts, analysis
+│   ├── prettier-speedup/       # Swarm A run: data, chart, setup
 │   ├── semver-hermes/          # Hermes swarm on semver: 2.29×, 0 tests broken
 │   ├── chardet-rewrite/        # How good the chardet port's inputs are
 │   ├── stockfish-rewrite/      # Results after the run

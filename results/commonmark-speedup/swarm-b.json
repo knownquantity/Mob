@@ -1,6 +1,6 @@
 {
   "experiment": "let your swarm push to main (commonmark.js 0.31.2)",
-  "model": "glm-5.3",
+  "swarm": "Swarm B",
   "startedAt": "2026-11-28T11:41:52.748Z",
   "stopped": "cancelled by the owner after 5.0 active hours",
   "activeHours": 4.997,

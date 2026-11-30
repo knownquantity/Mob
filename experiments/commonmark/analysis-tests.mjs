@@ -1,4 +1,4 @@
-// Follow-up analysis of a push-to-main run (DeepSeek, then GLM-5.3; pick it with PUSHMAIN_DIR) (owner-requested): would the
+// Follow-up analysis of a push-to-main run (Swarm A, then Swarm B; pick it with PUSHMAIN_DIR) (owner-requested): would the
 // project's own official tests have caught the changes Mob refused for
 // changing recorded output? For every such refusal, rebuild the candidate on
 // the main it was checked against, run the hidden official suite, and for the

@@ -15,7 +15,7 @@ taskset -c 0-4 node experiments/prettier/collect.mjs --set=holdout
 taskset -c 0-4 node experiments/prettier/record.mjs
 node experiments/prettier/judge.mjs <work dir>/original    # optional: the baseline passes all 36,796 official tests
 
-MOB_API_KEY=... taskset -c 0-5 node experiments/prettier/run.mjs --model=deepseek-v4.1-flash
+MOB_API_KEY=... taskset -c 0-5 node experiments/prettier/run.mjs --model=<model>
 ```
 
 `collect.mjs` downloads each repository at its current commit and writes the pins to `<set>/sources.json`; a rerun on a later day gets newer files than the published run unless you start from that run's `sources.json`.

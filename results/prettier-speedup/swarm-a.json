@@ -2,7 +2,7 @@
   "experiment": "let your swarm push to main (Prettier 3.10.1)",
   "fixedRules": {
     "recordedAt": "2026-11-30T00:05:48.323Z",
-    "model": "deepseek-v4.1-flash",
+    "swarm": "Swarm A",
     "agents": 20,
     "structuralAgents": 5,
     "thinking": "low",

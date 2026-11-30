@@ -14,7 +14,7 @@ node experiments/commonmark/record.mjs       # generate the corpus and record th
 taskset -c 0-4 node experiments/commonmark/collect-holdout.mjs   # 10,013 real documents, never shown to the swarm
 
 MOB_MODEL_BASE_URL=https://opencode.ai/inference/go/openai/v1 \
-MOB_MODEL_API_KEY=... MOB_MODEL_NAME=deepseek-v4.1-flash \
+MOB_MODEL_API_KEY=... MOB_MODEL_NAME=<model> \
 taskset -c 0-5 node experiments/commonmark/run.mjs
 ```
 
@@ -29,11 +29,11 @@ taskset -c 0-5 node experiments/commonmark/run.mjs
 
 ## Other scripts
 
-- `fresh.mjs --model=<name>`: a second run for another model, from the original code, with the same recording, hidden tests and holdout (the GLM-5.3 run).
+- `fresh.mjs --model=<name>`: a second run for another model, from the original code, with the same recording, hidden tests and holdout (the Swarm B run).
 - `interim.mjs`: mid-run holdout check; reports only, feeds nothing back.
 - `analysis-tests.mjs`: would the official tests have caught the changes Mob refused?
 - `analysis-speed.mjs`, `analysis-mdit.mjs`: speed next to markdown-it and marked. `analysis-mdit.mjs` also needs markdown-it's repository (tag 15.0.3) in `<work dir>/mdit-repo/src` and markdown-it 14.3.3 installed in `<work dir>/mdit-old/v14.3.3`.
-- `graph.mjs`: redraws the graph from `results/commonmark-speedup/deepseek-v4.1-flash.json`.
+- `graph.mjs`: redraws the graph from `results/commonmark-speedup/swarm-a.json`.
 - `selftest.mjs`: reruns `mob init`'s self-test on the run's exact inputs ([results](../../results/commonmark-speedup/selftest.md)), using `mob.config.mjs` here. After `setup.mjs` and `record.mjs`. Takes about 26 minutes on 4 cores; `--bugs=40` gives a quick sample.
 
 ## Checked
