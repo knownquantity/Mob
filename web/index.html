@@ -64,6 +64,8 @@
         background: currentColor;
       }
       .measuring .cursor { display: none; }
+      /* On load only the quote shows; the rest appears after it is typed. */
+      .hold { visibility: hidden; }
       /* Now and then the M flickers, like a push landing. */
       .mark.flicker { opacity: 0; }
       .credit {
@@ -154,12 +156,18 @@
       function type(n) {
         show(n);
         if (n < text.length) setTimeout(() => type(n + 1), 60 + Math.random() * 50);
-        else cursor.remove();
+        else { cursor.remove(); reveal(); }
+      }
+      // Then the credit appears, then the M, then the links one by one.
+      const mark = document.querySelector('.mark');
+      const later = [credit, mark, ...document.querySelectorAll('.links > *')];
+      if (!still) for (const element of later) element.classList.add('hold');
+      function reveal() {
+        later.forEach((element, i) => setTimeout(() => element.classList.remove('hold'), 300 + 400 * Math.min(i, 2) + 200 * Math.max(0, i - 2)));
       }
       if (still) cursor.remove();
       else document.fonts.ready.then(() => setTimeout(() => type(1), 350));
       // Every 40-80 seconds, the M goes out twice for a split second.
-      const mark = document.querySelector('.mark');
       function flicker() {
         const blip = (at, ms) => setTimeout(() => { mark.classList.add('flicker'); setTimeout(() => mark.classList.remove('flicker'), ms) }, at);
         blip(0, 90); blip(160, 60);
