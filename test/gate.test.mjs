@@ -48,6 +48,17 @@ test('mob check works in an agent\'s clone and lands nothing', () => {
   assert.notEqual(git(gate, 'rev-parse', 'main'), git(c, 'rev-parse', 'HEAD'))
 })
 
+test('init stops when .gitignore hides the contract', () => {
+  const dir = path.join(tmp, 'ignored')
+  fs.cpSync(path.join(ROOT, 'examples/wordfreq'), dir, { recursive: true })
+  fs.writeFileSync(path.join(dir, '.gitignore'), '/*\n!/.gitignore\n!/index.js\n!/README.md\n')
+  git(dir, 'init', '-q', '-b', 'main'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'w')
+  const r = run(dir, process.execPath, [MOB, 'init'])
+  assert.equal(r.status, 1)
+  assert.match(r.stderr, /\.gitignore hides mob\.config\.mjs.*!\/mob\.config\.mjs/)
+  assert.equal(fs.existsSync(path.join(dir, '.mob')), false)
+})
+
 test('a change to the contract is refused', () => {
   const b = clone('b')
   fs.appendFileSync(path.join(b, 'mob.config.mjs'), '\n// harmless\n')

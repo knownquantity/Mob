@@ -58,6 +58,11 @@ Next:
   const branch = flag('branch', 'main')
   try { sh('rev-parse', '--verify', '--quiet', 'HEAD') } catch { fail('this repository has no commits yet; commit your code and mob.config.mjs first') }
   if (sh('rev-parse', '--abbrev-ref', 'HEAD') !== branch) fail(`check out ${branch} first (or pass --branch=<name>)`)
+  // git status says nothing about ignored files, so an ignored contract would
+  // look committed. Agents also need AGENTS.md, and --fix commits mob.inputs.json.
+  let ignored = ''
+  try { ignored = sh('check-ignore', '--', 'mob.config.mjs', 'mob.inputs.json', 'AGENTS.md') } catch {}
+  if (ignored) fail(`.gitignore hides ${ignored.split('\n').join(', ')}; add ${ignored.split('\n').map((f) => `!/${f}`).join(', ')} to .gitignore, then commit`)
   if (sh('status', '--porcelain', '--', 'mob.config.mjs', 'mob.inputs.json')) fail('commit mob.config.mjs (and mob.inputs.json) first; the gate records from the committed version')
   // One mob init per repo at a time: a second one with --force would delete
   // the first one's work while it runs.
