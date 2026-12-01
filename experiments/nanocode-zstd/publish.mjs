@@ -12,7 +12,7 @@ import { TARGET, WORK } from './paths.mjs'
 
 const FORK = process.env.NANOCODE_FORK ?? 'https://github.com/knownquantity/nanocode.git'
 const BRANCH = process.env.MOB_BRANCH ?? 'mob-speedup'
-const AUTHOR = 'Mob swarm <swarm@mob.computer>'
+const AUTHOR = { name: process.env.MOB_AUTHOR_NAME ?? 'Noah McLaughlin', email: process.env.MOB_AUTHOR_EMAIL ?? 'noahmclaughlin12@gmail.com' }
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 30, ...opts })
 const gate = (...args) => run('git', ['--git-dir', GATE, ...args]).trim()
 const repo = (...args) => run('git', ['-C', TARGET, ...args]).trim()
@@ -43,7 +43,7 @@ for (const sha of landed) {
   // Keeping the original author date keeps the timeline, and the same replays
   // then give the same commits.
   const date = gate('log', '-1', '--format=%aI', sha)
-  execFileSync('git', ['-C', dir, '-c', 'user.name=Mob swarm', '-c', 'user.email=swarm@mob.computer', 'commit', '--amend', '--no-edit', '--reset-author', '--quiet'], { stdio: 'ignore', env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } })
+  execFileSync('git', ['-C', dir, '-c', `user.name=${AUTHOR.name}`, '-c', `user.email=${AUTHOR.email}`, 'commit', '--amend', '--no-edit', '--reset-author', '--quiet'], { stdio: 'ignore', env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } })
   applied += 1
 }
 console.log(`${applied} of ${landed.length} landed commits replayed onto ${run('git', ['-C', dir, 'rev-parse', '--short', 'origin/master']).trim()}`)
