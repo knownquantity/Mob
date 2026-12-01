@@ -1,0 +1,17 @@
+[package]
+name = "mob-nzstd"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Mob's Python view of nanocode-zstd: the gate calls the crate through this module"
+
+[lib]
+name = "nzstd"
+crate-type = ["cdylib"]
+
+[dependencies]
+nanocode-zstd = { path = "../../crates/core/zstd" }
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py310"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,6 @@
+# Cargo may use only the vendored crates and only offline: the gate's sandbox
+# has no network. setup.mjs fills in the folder.
+[source.crates-io]
+replace-with = "vendored"
+[source.vendored]
+directory = "{{vendor}}"

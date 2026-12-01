@@ -1,0 +1,31 @@
+[workspace]
+members = ["crates/core/zstd", "mob/wrapper"]
+resolver = "2"
+
+[workspace.package]
+version = "0.7.0"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/nanocodexyz/nanocode"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+missing_const_for_fn = "warn"
+use_self = "warn"
+redundant_clone = "warn"
+large_enum_variant = "allow"
+result_large_err = "allow"
+double_must_use = "allow"
+
+[profile.release]
+opt-level = 3
+lto = "off"
+debug = "none"
+strip = "symbols"
+panic = "unwind"
+codegen-units = 16
