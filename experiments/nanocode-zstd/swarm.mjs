@@ -64,14 +64,26 @@ const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) 
 const save = () => fs.writeFileSync(STATE, JSON.stringify(state, null, 1))
 const event = (entry) => fs.appendFileSync(EVENTS, JSON.stringify({ at: new Date().toISOString(), activeMs: Math.round(state.activeMs / 1000), ...entry }) + '\n')
 
-// Landings come from the gate's log, which records every push it judged.
+// Landings come from the gate's main branch: a push whose post-receive hook was
+// cut short (a killed client) moves main without writing a log line, so the
+// commits are the truth and the log only supplies each one's measured speed.
 const LOG = path.join(TARGET, '.mob/log.jsonl')
+const GATE = path.join(TARGET, '.mob/gate.git')
+const BASE = JSON.parse(fs.readFileSync(path.join(TARGET, '.mob/meta.json'), 'utf8')).original
 function newLandings() {
-  if (!fs.existsSync(LOG)) return []
-  const lines = fs.readFileSync(LOG, 'utf8').split('\n').filter(Boolean)
-  if (state.seen === null) { state.seen = lines.length; return [] }
-  const fresh = lines.slice(state.seen).map((line) => JSON.parse(line))
-  state.seen = lines.length
+  const log = fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : []
+  if (state.seen === null) { state.seen = log.length; return [] }
+  const fresh = log.slice(state.seen)
+  state.seen = log.length
+  const speedOf = new Map(log.filter((e) => e.event === 'landed').map((e) => [e.sha, e.speedup ?? null]))
+  const commits = run('git', ['--git-dir', GATE, 'log', '--format=%H%x09%aI%x09%s', `${BASE}..main`]).trim().split('\n').filter(Boolean).reverse()
+  state.landedShas ??= []
+  for (const line of commits) {
+    const [sha, at, subject] = line.split('\t')
+    if (state.landedShas.includes(sha)) continue
+    state.landedShas.push(sha)
+    fresh.push({ event: 'landed', sha, at, subject, speedup: speedOf.get(sha) ?? null, fromMain: !speedOf.has(sha) })
+  }
   return fresh
 }
 
@@ -226,7 +238,9 @@ for (;;) {
   for (const entry of newLandings()) {
     if (entry.event === 'landed') {
       state.landings.push({ at: new Date().toISOString(), sha: entry.sha, subject: entry.subject, detail: entry.detail, speedup: entry.speedup })
-      if ((entry.speedup ?? 0) >= CONFIG.goodSpeedup) state.sinceGoodMs = 0
+      // A landing the log never recorded still counts: its speed is unknown,
+      // and the stall rule should not stop the run over a missing log line.
+      if (entry.fromMain || (entry.speedup ?? 0) >= CONFIG.goodSpeedup) state.sinceGoodMs = 0
       fs.mkdirSync(BACKUP, { recursive: true })
       try {
         fs.writeFileSync(path.join(BACKUP, `${entry.sha}.patch`), run('git', ['--git-dir', path.join(TARGET, '.mob/gate.git'), 'format-patch', '-1', '--stdout', entry.sha], { maxBuffer: 1 << 28 }))
