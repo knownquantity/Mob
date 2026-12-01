@@ -247,19 +247,19 @@ Mob/
 │   ├── wordfreq/               # A small project to try Mob on
 │   └── wordfreq-py/            # The same, in Python
 ├── experiments/
-│   ├── commonmark/             # The 20-agent commonmark.js run
+│   ├── commonmark/             # The 20-agent commonmark.js runs: runner, briefs, checks
 │   ├── prettier/               # Prettier speed-up harness
-│   ├── semver/                 # 10 Hermes sub-agents on semver: setup and checks
-│   ├── nanocode/               # nanocode speed-up harness
-│   ├── mob/                    # Mob refactored behind its own gate: contract, fixtures, runner
+│   ├── semver-hermes/          # 10 Hermes sub-agents on semver: setup and checks
+│   ├── nanocode-zstd/          # The nanocode zstd speed-up harness
+│   ├── mob/                    # Planned: Mob refactored behind its own gate
 │   └── provider.mjs            # Calls the model API for experiment swarms
 ├── results/
 │   ├── commonmark-speedup/     # Swarm A and Swarm B runs: data, charts, analysis
 │   ├── prettier-speedup/       # Swarm A run: data, chart, setup
-│   ├── semver-speedup/         # Hermes swarm on semver: 2.29×, 0 tests broken
-│   ├── nanocode-zstd-speedup/  # Speeding up nanocode's zstd compresser with nanocode agents and mob
-│   ├── mob-refactor/           # Mob's own refactor: results, gate log, landed changes
+│   ├── semver-hermes/          # Hermes swarm on semver: 2.29×, 0 tests broken
+│   ├── mob-refactor/           # Planned: results of the Mob-on-Mob run
 │   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
+│   └── pdfminer-trial.md       # Mob on pdfminer.six, the first Python library
 ├── hermes/                     # Plugin for Hermes Agent (in progress)
 ├── SKILL.md                    # Setup guide for coding agents
 └── web/

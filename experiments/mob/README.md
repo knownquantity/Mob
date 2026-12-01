@@ -1,8 +1,9 @@
 # Mob, refactored behind its own gate
 
-The harness for using Mob to change Mob: a copy of this repo is the project, and
-the answer key is recorded `mob` CLI behavior plus Mob's own tests, kept hidden
-and run only at the end.
+Planned. The harness for using Mob to change Mob: a copy of this repo is the
+project, and the answer key is recorded `mob` CLI behavior plus Mob's own tests,
+kept hidden and run only at the end. The contract, fixtures and runner are not
+built yet.
 
 The contract records, for each input, the exit code and the normalized stdout
 and stderr of `node bin/mob.mjs <args>` on prepared fixture gates: `--help`,
@@ -17,4 +18,5 @@ Two settings differ from a normal project:
 - `unrun: 'allow'`: the contract runs the CLI as a subprocess, so V8 coverage
   cannot see the candidate's code.
 
-Setup and runner live here; results go in `results/mob-refactor/`.
+When built, the setup and runner live here; results go in
+`results/mob-refactor/`.
