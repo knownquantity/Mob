@@ -17,12 +17,16 @@ const flag = (name, fallback) => {
 }
 const FRAMES = Number(flag('frames', 200_000))
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 30, ...opts })
-const git = (...args) => run('git', ['-C', TARGET, ...args]).trim()
+const GATE = path.join(TARGET, '.mob/gate.git')
+// The gate's main lives in its own bare repo; the target's own main is the
+// commit the gate was recorded from.
+const gate = (...args) => run('git', ['--git-dir', GATE, ...args]).trim()
+const repo = (...args) => run('git', ['-C', TARGET, ...args]).trim()
 const PY = run('uv', ['python', 'find', '--no-project', '3.13.15']).trim()
 
 fs.mkdirSync(DATA, { recursive: true })
-const main = git('rev-parse', 'mob/main')
-const original = git('rev-parse', '--max-parents=0', 'main')
+const main = gate('rev-parse', 'main')
+const original = repo('rev-list', '--max-parents=0', 'main')
 console.log(`final main ${main.slice(0, 7)}, original ${original.slice(0, 7)}`)
 
 // 1. The two builds.
@@ -31,7 +35,7 @@ fs.rmSync(trees, { recursive: true, force: true })
 for (const [name, sha] of [['original', original], ['final', main]]) {
   const dir = path.join(trees, name)
   fs.mkdirSync(dir, { recursive: true })
-  execFileSync('tar', ['-x', '-C', dir], { input: run('git', ['-C', TARGET, 'archive', sha], { maxBuffer: 1 << 30 }) })
+  execFileSync('tar', ['-x', '-C', dir], { input: execFileSync('git', ['--git-dir', GATE, 'archive', '--format=tar', sha], { maxBuffer: 1 << 30 }) })
   execFileSync('sh', ['build.sh'], { cwd: dir, stdio: ['ignore', 'inherit', 'inherit'], env: { ...process.env, NZSTD_VENDOR: VENDOR, PYO3_PYTHON: PY } })
 }
 console.log('built the original and the final crate')
@@ -65,7 +69,7 @@ pieces.forEach((piece, i) => fs.writeFileSync(path.join(hidden, `piece-${String(
 const C_FRAMES = []
 for (const name of fs.readdirSync(hidden).filter((n) => n.endsWith('.bin')).sort()) {
   const frame = path.join(hidden, `${name}.zst`)
-  execFileSync('zstd', ['-q', '-f', '-3', frame, path.join(hidden, name)])
+  execFileSync('zstd', ['-q', '-f', '-3', path.join(hidden, name), '-o', frame])
   C_FRAMES.push(frame)
 }
 console.log(`hidden corpus: ${pieces.length} files, ${(text.length / 1e6).toFixed(1)} MB of text, ${C_FRAMES.length} C frames`)
@@ -159,16 +163,16 @@ fs.rmSync(replay, { recursive: true, force: true })
 run('git', ['clone', '-q', path.join(WORK, 'nanocode'), replay])
 run('git', ['-C', replay, 'remote', 'set-url', 'origin', 'https://github.com/nanocodexyz/nanocode'])
 run('git', ['-C', replay, 'fetch', '-q', 'origin', 'master'])
-run('git', ['-C', replay, 'checkout', '-q', '-B', 'mob-zstd', 'FETCH_HEAD'])
-const landed = git('log', '--format=%H', `${original}..${main}`).split('\n').filter(Boolean).reverse()
+run('git', ['-C', replay, 'checkout', '-q', '-B', 'mob-speedup', 'FETCH_HEAD'])
+const landed = gate('log', '--format=%H', `${original}..${main}`).split('\n').filter(Boolean).reverse()
 let applied = 0
 for (const sha of landed) {
-  const patch = run('git', ['-C', TARGET, 'format-patch', '-1', '--stdout', sha])
+  const patch = run('git', ['--git-dir', GATE, 'format-patch', '-1', '--stdout', sha])
   try {
-    execFileSync('git', ['-C', replay, 'am', '--3way'], { input: patch, stdio: ['pipe', 'pipe', 'pipe'] })
+    execFileSync('git', ['-C', replay, '-c', 'user.name=mob-judge', '-c', 'user.email=judge@mob.local', 'am', '--3way'], { input: patch, stdio: ['pipe', 'pipe', 'pipe'] })
     applied += 1
   } catch {
-    console.log(`  could not apply ${sha.slice(0, 7)} ${git('log', '-1', '--format=%s', sha)}`)
+    console.log(`  could not apply ${sha.slice(0, 7)} ${gate('log', '-1', '--format=%s', sha)}`)
     try { execFileSync('git', ['-C', replay, 'am', '--abort'], { stdio: 'ignore' }) } catch {}
   }
 }

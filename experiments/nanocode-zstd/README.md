@@ -86,6 +86,10 @@ to `nc` as `OPENCODE_API_KEY`.
 - **Replay:** the landed commits replayed onto current nanocode master, then
   nanocode's own `scripts/check` and `uphill --compare origin/master`.
 
+`publish.mjs` replays the same commits as the `mob-speedup` branch of the fork
+(`knownquantity/nanocode`), one commit each, authored by the swarm. Push it
+with `--push` when the run is over.
+
 ## Files
 
 | File | What it does |
@@ -95,6 +99,7 @@ to `nc` as `OPENCODE_API_KEY`.
 | `template/` | the target's contract, wrapper, build script, `mob/try.py`, `AGENTS.md` rules |
 | `swarm.mjs` | the agent driver: roles, restarts, stop rules, quiet hours |
 | `judge.mjs` | the checks after the run |
+| `publish.mjs` | replays the landed commits onto nanocode master as `mob-speedup` |
 
 `template/mob/wrapper/` is the only Rust Mob adds: three `#[pyfunction]`s that
 hand nanocode-zstd a slice of a corpus file and return the result, so no input
