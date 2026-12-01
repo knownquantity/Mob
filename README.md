@@ -249,18 +249,15 @@ Mob/
 ├── experiments/
 │   ├── commonmark/             # The 20-agent commonmark.js run
 │   ├── prettier/               # Prettier speed-up harness
-│   ├── stockfish/              # Plan for a Stockfish-to-TypeScript port
-│   ├── chardet/                # chardet (Python) to Rust port: setup and judge
-│   ├── semver-hermes/          # 10 Hermes sub-agents on semver: setup and checks
+│   ├── semver/                 # 10 Hermes sub-agents on semver: setup and checks
+│   ├── nanocode/               # nanocode speed-up harness
 │   └── provider.mjs            # Calls the model API for experiment swarms
 ├── results/
 │   ├── commonmark-speedup/     # Swarm A and Swarm B runs: data, charts, analysis
 │   ├── prettier-speedup/       # Swarm A run: data, chart, setup
-│   ├── semver-hermes/          # Hermes swarm on semver: 2.29×, 0 tests broken
-│   ├── chardet-rewrite/        # How good the chardet port's inputs are
-│   ├── stockfish-rewrite/      # Results after the run
+│   ├── semver-speedup/          # Hermes swarm on semver: 2.29×, 0 tests broken
+│   ├── nanocode-zstd-speedup/  # Speeding up nanocode's zstd compresser with nanocode agents and mob
 │   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
-│   └── pdfminer-trial.md       # Mob on pdfminer.six, the first Python library
 ├── hermes/                     # Plugin for Hermes Agent (in progress)
 ├── SKILL.md                    # Setup guide for coding agents
 └── web/
