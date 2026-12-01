@@ -39,7 +39,11 @@ for (const sha of landed) {
     try { execFileSync('git', ['-C', dir, 'am', '--abort'], { stdio: 'ignore' }) } catch {}
     continue
   }
-  execFileSync('git', ['-C', dir, '-c', `user.name=Mob swarm`, '-c', 'user.email=swarm@mob.computer', 'commit', '--amend', '--no-edit', '--reset-author', '--quiet'], { stdio: 'ignore' })
+  // The agents wrote these under their own names; the branch is the swarm's.
+  // Keeping the original author date keeps the timeline, and the same replays
+  // then give the same commits.
+  const date = gate('log', '-1', '--format=%aI', sha)
+  execFileSync('git', ['-C', dir, '-c', 'user.name=Mob swarm', '-c', 'user.email=swarm@mob.computer', 'commit', '--amend', '--no-edit', '--reset-author', '--quiet'], { stdio: 'ignore', env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } })
   applied += 1
 }
 console.log(`${applied} of ${landed.length} landed commits replayed onto ${run('git', ['-C', dir, 'rev-parse', '--short', 'origin/master']).trim()}`)
