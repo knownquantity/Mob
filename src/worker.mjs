@@ -34,8 +34,8 @@ const runners = []
 // name is never a difference.
 const dirs = new Map()
 
-async function load(dir, { coverage } = {}) {
-  if (PYTHON) return pythonRunner(dir, coverage)
+async function load(dir, { coverage, targets } = {}) {
+  if (PYTHON) return pythonRunner(dir, coverage, targets)
   const lib = await import(pathToFileURL(path.join(dir, config.entry)).href)
   dirs.set(lib, [dir, pathToFileURL(dir).href])
   return lib
@@ -46,12 +46,12 @@ const hideTree = (text, lib) => (dirs.get(lib) ?? []).reduce((s, d) => s.replace
 // A Python process for one tree. Calls go one at a time; if the process dies
 // (a planted bug can kill it), that call's output says so and the next call
 // starts a new one.
-function pythonRunner(dir, coverage) {
+function pythonRunner(dir, coverage, targets) {
   const lib = { python: true, child: null, pending: null, exits: [] }
   const start = () => {
     // Each process writes its own coverage file; the self-test merges them.
     const file = coverage && path.join(coverage, `python-${process.pid}-${lib.exits.length}.json`)
-    const args = ['-I', '-B', RUNNER, dir, config.entry, config.function, '--memory-mb', String(job.memoryMb ?? 4096), ...(file ? ['--coverage', file] : [])]
+    const args = ['-I', '-B', RUNNER, dir, config.entry, config.function, '--memory-mb', String(job.memoryMb ?? 4096), ...(file ? ['--coverage', file] : []), ...(file && targets ? ['--targets', JSON.stringify(targets)] : [])]
     const child = spawn(process.env.MOB_PYTHON ?? config.python ?? 'python3', args, { stdio: ['pipe', 'pipe', 'ignore'] })
     child.stdin.on('error', () => {})
     lib.exits.push(new Promise((resolve) => child.on('exit', resolve)))
@@ -321,12 +321,21 @@ async function probe() {
   return { ok: true, caught: false, found: false, tries }
 }
 
-// Runs every input once with coverage on, for the gate's check that each
-// changed line of code is run by some recorded input. Outputs are not kept.
+// Runs the inputs with coverage on, for the gate's check that each changed
+// line of code is run by some recorded input. Outputs are not kept. Python
+// stops as soon as every changed line has run (job.targets), so only a change
+// that some line of is never run needs every input; JavaScript coverage is
+// only written at exit, so it runs them all.
 async function cover() {
-  const lib = await load(job.lib, { coverage: job.coverage })
-  for (const input of inputs) await outputOf(lib, input)
-  return { ok: true }
+  const lib = await load(job.lib, { coverage: job.coverage, targets: job.targets })
+  let ran = 0
+  for (const input of inputs) {
+    ran++
+    if (!lib.python) { await outputOf(lib, input); continue }
+    // With isolate, each input has its own process, so "done" covers one input only.
+    if ((await lib.call(input)).done && !config.isolate) break
+  }
+  return { ok: true, ran }
 }
 
 const modes = { record, check, bench, probe, cover }

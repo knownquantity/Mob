@@ -236,7 +236,7 @@ async function unrunChanges(p, meta, gitDir, baseSha, newSha, cand) {
   fs.rmSync(dir, { recursive: true, force: true })
   fs.mkdirSync(dir, { recursive: true })
   try {
-    const ran = await runJob(p, meta, { mode: 'cover', lib: tree, coverage: dir })
+    const ran = await runJob(p, meta, { mode: 'cover', lib: tree, coverage: dir, targets: Object.fromEntries(added) })
     if (!ran.ok) return Object.assign([], { error: ran })
     const coverage = readCoverage(dir, tree)
     const out = []

@@ -2,12 +2,15 @@
 # one runner per version of the code and sends it inputs, one JSON line each;
 # the runner answers each with {"out": <output string>, "ns": <time of the
 # call in nanoseconds>}. It exits when its input ends.
-#   python3 -I -B runner.py <tree> <entry.py> <function> [--memory-mb N] [--coverage <file>]
+#   python3 -I -B runner.py <tree> <entry.py> <function> [--memory-mb N] [--coverage <file> [--targets <json>]]
 # The function is called with the input's items as arguments if the input is a
 # list, else with the input itself. A string result is the output as it is;
 # anything else is stored as JSON. An exception is an output too.
 # With --coverage, it writes which lines of the tree's own files ran, the lines
-# that can run, and each function with whether it ran.
+# that can run, and each function with whether it ran. With --targets
+# ({"<file relative to the tree>": [line, ...]}), each answer also says
+# whether every target line that holds code has run yet ("done"), so the
+# caller can stop early.
 #
 # Candidate code is untrusted. An audit hook refuses network access, new
 # processes and writing files once the code is loaded, so mistakes fail with a
@@ -23,6 +26,7 @@ import time
 
 tree, entry, function = os.path.realpath(sys.argv[1]), sys.argv[2], sys.argv[3]
 coverage_file = sys.argv[sys.argv.index("--coverage") + 1] if "--coverage" in sys.argv else None
+targets = json.loads(sys.argv[sys.argv.index("--targets") + 1]) if "--targets" in sys.argv else None
 memory_mb = int(sys.argv[sys.argv.index("--memory-mb") + 1]) if "--memory-mb" in sys.argv else 0
 if memory_mb:  # a planted bug can take memory without limit; it gets MemoryError instead
     try:
@@ -46,6 +50,29 @@ sys.stdout = open(os.devnull, "w")  # the project's own prints must not break th
 coverage_out = open(coverage_file, "w") if coverage_file else None
 
 ran = set()
+
+
+def code_lines_of(path):
+    source = open(path, encoding="utf-8").read()
+    lines = set()
+    stack = [compile(source, path, "exec")]
+    while stack:
+        code = stack.pop()
+        lines.update(line for _, _, line in code.co_lines() if line)
+        stack.extend(c for c in code.co_consts if hasattr(c, "co_lines"))
+    return lines
+
+
+# Target lines still to run; lines that hold no code can never run.
+remaining = set()
+for rel, lines in (targets or {}).items():
+    path = os.path.join(tree, rel)
+    try:
+        code_lines = code_lines_of(path)
+    except (OSError, SyntaxError, ValueError):
+        code_lines = set(lines)
+    remaining.update((path, n) for n in lines if n in code_lines)
+
 if coverage_out:
     def own(path):
         return path.startswith(tree + os.sep)
@@ -57,6 +84,7 @@ if coverage_out:
         def on_line(code, line):
             if own(code.co_filename):
                 ran.add((code.co_filename, line))
+                remaining.discard((code.co_filename, line))
             return mon.DISABLE
 
         mon.use_tool_id(tool, "mob")
@@ -68,6 +96,7 @@ if coverage_out:
                 return None
             if event == "line":
                 ran.add((frame.f_code.co_filename, frame.f_lineno))
+                remaining.discard((frame.f_code.co_filename, frame.f_lineno))
             return tracer
 
         sys.settrace(tracer)
@@ -122,7 +151,7 @@ def output(value):
 for line in sys.stdin:
     given = json.loads(line)
     if load_error:
-        out.write(json.dumps({"out": load_error, "ns": 0}) + "\n")
+        out.write(json.dumps({"out": load_error, "ns": 0, **({"done": False} if targets is not None else {})}) + "\n")
         out.flush()
         continue
     start = time.perf_counter_ns()
@@ -136,7 +165,7 @@ for line in sys.stdin:
     except BaseException as error:  # SystemExit too: a call must not end the runner
         ns = time.perf_counter_ns() - start
         text = hide_tree(f"THROWS: {type(error).__name__}: {error}")[:200]
-    out.write(json.dumps({"out": text, "ns": ns}, ensure_ascii=False) + "\n")
+    out.write(json.dumps({"out": text, "ns": ns, **({"done": not remaining} if targets is not None else {})}, ensure_ascii=False) + "\n")
     out.flush()
 
 if coverage_out:
@@ -145,12 +174,7 @@ if coverage_out:
         if not path.startswith(tree + os.sep) or not path.endswith(".py"):
             continue
         source = open(path, encoding="utf-8").read()
-        code_lines = set()
-        stack = [compile(source, path, "exec")]
-        while stack:
-            code = stack.pop()
-            code_lines.update(line for _, _, line in code.co_lines() if line)
-            stack.extend(c for c in code.co_consts if hasattr(c, "co_lines"))
+        code_lines = code_lines_of(path)
         lines = sorted(line for p, line in ran if p == path)
         hit = set(lines)
         functions = []
