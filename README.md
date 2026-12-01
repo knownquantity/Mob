@@ -255,7 +255,7 @@ Mob/
 ├── results/
 │   ├── commonmark-speedup/     # Swarm A and Swarm B runs: data, charts, analysis
 │   ├── prettier-speedup/       # Swarm A run: data, chart, setup
-│   ├── semver-speedup/          # Hermes swarm on semver: 2.29×, 0 tests broken
+│   ├── semver-speedup/         # Hermes swarm on semver: 2.29×, 0 tests broken
 │   ├── nanocode-zstd-speedup/  # Speeding up nanocode's zstd compresser with nanocode agents and mob
 │   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
 ├── hermes/                     # Plugin for Hermes Agent (in progress)
