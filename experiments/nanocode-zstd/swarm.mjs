@@ -62,6 +62,9 @@ const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) 
   landings: [], refused: 0, sessions: {}, agents: {}, seen: null
 }
 const save = () => fs.writeFileSync(STATE, JSON.stringify(state, null, 1))
+// A service manager may restart the driver after it exits on a stop rule; a
+// stopped run stays stopped.
+if (state.stopped) { console.log(`already stopped: ${state.stopped}`); process.exit(0) }
 const event = (entry) => fs.appendFileSync(EVENTS, JSON.stringify({ at: new Date().toISOString(), activeMs: Math.round(state.activeMs / 1000), ...entry }) + '\n')
 
 // Landings come from the gate's main branch: a push whose post-receive hook was
