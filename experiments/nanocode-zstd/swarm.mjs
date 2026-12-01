@@ -11,7 +11,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync, spawn } from 'node:child_process'
-import { AGENTS, DATA, MODEL, TARGET, WORK } from './paths.mjs'
+import { AGENTS, DATA, MODEL, ROOT, TARGET, WORK } from './paths.mjs'
 
 const flag = (name, fallback) => {
   const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`))
@@ -38,22 +38,23 @@ const CONFIG = {
 }
 
 const ROLES = [
-  ['huffman literals', 'Decode: Huffman literals. entropy/huff0.rs, literals.rs. Table build, streaming bits, literal copies.'],
-  ['FSE sequences', 'Decode: FSE sequence tables and bitstream. entropy/fse.rs, entropy/bitstream.rs, sequence.rs.'],
-  ['match copying', 'Decode: sequence execution and match copies. sequence.rs, decode_out.rs. Copy loops, overlap, offsets.'],
-  ['streaming', 'Decode: streaming and buffers. streaming.rs. Input buffering, output compaction, frame handover.'],
-  ['checksum', 'Decode: xxhash64 and checksum verification. xxhash.rs, frame.rs.'],
-  ['match finder', 'Encode: the match finder. encode/matcher.rs. Hash chains, distance search, block boundaries.'],
-  ['entropy coding', 'Encode: FSE and Huffman coding. encode/fse.rs, encode/huffman.rs, encode/bits.rs.'],
-  ['block assembly', 'Encode: literals, sequences and block assembly. encode/mod.rs, encode/sequences.rs, encode/literals.rs.'],
-  ['frame and blocks', 'Decode: frame and block parsing, decode dispatch. frame.rs, block.rs, decode.rs, decode_out.rs.'],
-  ['structural', 'Whole crate: find the biggest structural win in the decoder, then in the encoder. Free to move code between files.']
+  ['hotspots', 'Profile current main and keep a hotspot list. The gate times decode and compress on its own inputs; build a harness in output/ (never commit it) that splits that time per operation and per function, and land a short HOTSPOTS.md at the repo root: what costs time now, ranked, per role. Refresh it as main moves. Do not change the crate yourself.', true],
+  ['huffman literals', 'Decode: Huffman literals. entropy/huff0.rs, literals.rs. Table build, streaming bits, literal copies.', false],
+  ['FSE sequences', 'Decode: FSE sequence tables and bitstream. entropy/fse.rs, entropy/bitstream.rs, sequence.rs.', false],
+  ['xxhash and parsing', 'Decode: xxhash64 and frame and block parsing. xxhash.rs, frame.rs, block.rs, decode.rs.', false],
+  ['match finder', 'Encode: the match finder. encode/matcher.rs. Hash chains, distance search, block boundaries. Compressed output must stay byte-identical: the gate hashes every compressed frame.', false],
+  ['entropy coding', 'Encode: FSE and Huffman coding. encode/fse.rs, encode/huffman.rs, encode/bits.rs. Compressed output must stay byte-identical.', false],
+  ['block assembly', 'Encode: literals, sequences and block assembly. encode/mod.rs, encode/sequences.rs, encode/literals.rs. Compressed output must stay byte-identical.', false]
 ]
 
 const say = (...xs) => console.log(new Date().toISOString(), ...xs)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 fs.mkdirSync(path.join(DATA, 'agents'), { recursive: true })
 
+// The work directory is git-ignored, so an orb that is deleted takes the gate
+// with it. Every landing is copied here as a patch, which is all it takes to
+// rebuild the gate and replay the branch.
+const BACKUP = path.join(ROOT, '.amp/in/orb-backup/nanocode-zstd-state')
 const STATE = path.join(DATA, 'state.json')
 const EVENTS = path.join(DATA, 'events.jsonl')
 const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : {
@@ -90,6 +91,7 @@ Your focus: ${focus}
 Stay in it while there is room; other agents hold the other parts.
 
 How to work:
+- Before each new idea, \`git pull --rebase mob main\` and read HOTSPOTS.md at the repo root if it is there: it ranks what costs time now.
 - One small idea per commit. Build with \`sh build.sh\`, check answers with \`python3 mob/try.py\`, and time the change against main with \`python3 mob/compare.py\` before pushing.
 - Land it with \`git push mob HEAD:main\`. A refusal prints why (lines starting with \`remote: mob:\`): not faster, changed output, stale. Read it, fix it or drop the idea, and carry on.
 - Never change anything under corpus/, mob/, build.sh, mob_entry.py or the Cargo files. The gate refuses those.
@@ -126,7 +128,7 @@ class Agent {
     this.clone()
     const [role, focus] = ROLES[this.i % ROLES.length]
     const message = resume
-      ? `Continue. Your last turn ended. Land your next improvement, or take the next idea in your focus (${role}): ${focus.split('.')[0]}.`
+      ? `Continue. Your last turn ended. Pull mob main, read HOTSPOTS.md if it is there, then land your next improvement in your focus (${role}): ${focus.split('.')[0]}.`
       : brief(this.i, role, focus)
     const args = ['exec', '-m', CONFIG.model, '-t', CONFIG.thinking, '--time-limit', String(CONFIG.sessionLimit), ...(resume ? ['-c'] : []), message]
     const out = fs.openSync(this.log, 'a')
@@ -225,6 +227,12 @@ for (;;) {
     if (entry.event === 'landed') {
       state.landings.push({ at: new Date().toISOString(), sha: entry.sha, subject: entry.subject, detail: entry.detail, speedup: entry.speedup })
       if ((entry.speedup ?? 0) >= CONFIG.goodSpeedup) state.sinceGoodMs = 0
+      fs.mkdirSync(BACKUP, { recursive: true })
+      try {
+        fs.writeFileSync(path.join(BACKUP, `${entry.sha}.patch`), run('git', ['--git-dir', path.join(TARGET, '.mob/gate.git'), 'format-patch', '-1', '--stdout', entry.sha], { maxBuffer: 1 << 28 }))
+        fs.writeFileSync(path.join(BACKUP, 'landed.txt'), state.landings.map((l) => `${l.sha} ${l.speedup ? l.speedup.toFixed(3) + 'x' : 'docs'} ${l.subject}`).join('\n') + '\n')
+        fs.copyFileSync(STATE, path.join(BACKUP, 'state.json'))
+      } catch { /* the gate is still there; the branch on the fork is the other copy */ }
       event({ event: 'landed', sha: entry.sha, subject: entry.subject, speedup: entry.speedup ?? null })
       say(`LANDED ${entry.sha.slice(0, 7)} ${entry.subject} ${entry.speedup ? `${entry.speedup.toFixed(3)}x` : ''}`)
     } else if (entry.event === 'refused') {

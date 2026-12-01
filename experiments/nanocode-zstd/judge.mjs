@@ -40,22 +40,26 @@ for (const [name, sha] of [['original', original], ['final', main]]) {
 }
 console.log('built the original and the final crate')
 
-// 2. The hidden corpus: nanocode files no recorded input holds.
+// 2. The hidden corpus. Files the recorded inputs never read, and the shapes
+// nanocode really compresses: session archives with its dictionary, request
+// bodies, store pages, source, and a binary.
 const hidden = path.join(DATA, 'hidden')
 fs.rmSync(hidden, { recursive: true, force: true })
 fs.mkdirSync(hidden, { recursive: true })
+
 let text = ''
 const walk = (dir) => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (['target', 'node_modules', '.git'].includes(entry.name)) continue
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) walk(full)
-    else if (/\.(rs|md|toml|json|txt|py|sh)$/.test(entry.name)) text += fs.readFileSync(full, 'utf8') + '\n'
+    else if (/\.(rs|md|toml|json|txt|py|sh|mjs|nix)$/.test(entry.name)) text += fs.readFileSync(full, 'utf8') + '\n'
   }
 }
-for (const source of ['crates/runtime', 'crates/backends', 'docs', 'examples']) {
+// The corpus took crates/ up to 12 MB and docs/; these paths it never read.
+for (const source of ['.agents', 'bin', 'scripts', 'examples', 'install', 'crates/integrations']) {
   const dir = path.join(WORK, 'nanocode', source)
-  if (fs.existsSync(dir)) walk(dir)
+  if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) walk(dir)
 }
 text = text.slice(0, 24_000_000)
 const pieces = []
@@ -66,15 +70,36 @@ for (const size of [256, 4096, 65536, 262144, 1048576, 4194304, 12000000]) {
   }
 }
 pieces.forEach((piece, i) => fs.writeFileSync(path.join(hidden, `piece-${String(i).padStart(2, '0')}-${piece.length}.bin`), piece))
+
+// A binary from a different build than the corpus',
+// and session-like JSONL that is not the corpus's.
+const driver = path.join(process.env.HOME, '.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/lib')
+const binary = fs.readdirSync(driver).find((name) => name.startsWith('librustc_driver') && name.endsWith('.so'))
+const bytes = fs.readFileSync(path.join(driver, binary)).subarray(30_000_000, 34_000_000)
+fs.writeFileSync(path.join(hidden, 'binary-4000000.bin'), bytes)
+let seed = 7654321
+const rand = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff)
+const words = text.slice(0, 2_000_000).split(/\s+/).filter(Boolean)
+const records = []
+for (let i = 0; i < 24_000; i++) {
+  const body = Array.from({ length: 6 + Math.floor(rand() * 40) }, () => words[Math.floor(rand() * words.length)]).join(' ')
+  records.push(JSON.stringify({ record: i, session: `sess-${Math.floor(rand() * 9999)}`, role: i % 2 ? 'assistant' : 'tool', body, ok: rand() > 0.2 }))
+}
+fs.writeFileSync(path.join(hidden, 'session-9000000.bin'), records.join('\n').slice(0, 9_000_000))
+
 const C_FRAMES = []
 for (const name of fs.readdirSync(hidden).filter((n) => n.endsWith('.bin')).sort()) {
-  const frame = path.join(hidden, `${name}.zst`)
-  execFileSync('zstd', ['-q', '-f', '-3', path.join(hidden, name), '-o', frame])
-  C_FRAMES.push(frame)
+  for (const level of [1, 3, 19]) {
+    const frame = path.join(hidden, `${name}-c${level}.zst`)
+    execFileSync('zstd', ['-q', '-f', `-${level}`, path.join(hidden, name), '-o', frame])
+    C_FRAMES.push(frame)
+  }
 }
-console.log(`hidden corpus: ${pieces.length} files, ${(text.length / 1e6).toFixed(1)} MB of text, ${C_FRAMES.length} C frames`)
+console.log(`hidden corpus: ${pieces.length + 2} files, ${(text.length / 1e6).toFixed(1)} MB of text, ${C_FRAMES.length} C frames`)
 
-// 3. Speed, both builds on the same work, in alternating rounds.
+// 3. Speed, both builds on the same work, alternating rounds. The weights are
+// nanocode's use: decoding HTTP responses and archives, compressing session
+// archives with the dictionary, request bodies and store pages without one.
 const harness = path.join(DATA, 'harness.py')
 fs.writeFileSync(harness, `
 import hashlib, json, sys, time
@@ -88,17 +113,22 @@ for task in tasks:
     for _ in range(task.get("repeat", 3)):
         t0 = time.perf_counter_ns()
         if task["op"] == "decode":
-            error, result = nzstd.decode(data, 0, len(data), [], 0, -1, None, None, None, None, "")
+            error, result = nzstd.decode(data, 0, len(data), [], 0, -1, None, None, None, None, task.get("dict", ""))
         else:
-            error, result = nzstd.compress(data, 0, len(data), task["level"], "")
+            error, result = nzstd.compress(data, 0, len(data), task["level"], task.get("dict", ""))
         best = min(best, time.perf_counter_ns() - t0)
     out.append({"ns": best, "error": error, "sha": hashlib.sha256(result).hexdigest() if result is not None else None, "len": len(result) if result else 0})
 json.dump(out, open(sys.argv[3], "w"))
 `)
-const tasks = [
-  ...C_FRAMES.map((file) => ({ op: 'decode', file })),
-  ...Array.from({ length: 12 }, (_, i) => ({ op: 'encode', level: [1, 3][i % 2], file: path.join(hidden, `piece-${String(i).padStart(2, '0')}-${pieces[i].length}.bin`) }))
-]
+const tasks = []
+for (const frame of C_FRAMES) tasks.push({ op: 'decode', file: frame, kind: 'decode' })
+for (const name of fs.readdirSync(hidden).filter((n) => n.endsWith('.bin')).sort()) {
+  const file = path.join(hidden, name)
+  const size = fs.statSync(file).size
+  if (size > 12_000_000) continue
+  for (const level of [1, 2, 3]) tasks.push({ op: 'encode', level, file, kind: 'encode' })
+  if (name.startsWith('session')) tasks.push({ op: 'encode', level: 1, file, kind: 'encode-dict', dict: 'session2' })
+}
 const list = path.join(DATA, 'tasks.json')
 fs.writeFileSync(list, JSON.stringify(tasks))
 const timed = { original: [], final: [] }
@@ -111,15 +141,18 @@ for (const round of [0, 1, 2, 3]) {
     else timed[dir] = timed[dir].map((x, i) => ({ ...x, ns: Math.min(x.ns, now[i].ns) }))
   }
 }
-const sum = (dir, pred) => tasks.reduce((total, task, i) => (!pred(task) ? total : total + timed[dir][i].ns), 0) / 1e6
-const speed = {
-  decode: { originalMs: sum('original', (t) => t.op === 'decode'), finalMs: sum('final', (t) => t.op === 'decode') },
-  encode1: { originalMs: sum('original', (t) => t.op === 'encode' && t.level === 1), finalMs: sum('final', (t) => t.op === 'encode' && t.level === 1) },
-  encode3: { originalMs: sum('original', (t) => t.op === 'encode' && t.level === 3), finalMs: sum('final', (t) => t.op === 'encode' && t.level === 3) }
+const ms = (dir, pred) => tasks.reduce((total, task, i) => (pred(task) ? total + timed[dir][i].ns : total), 0) / 1e6
+const speed = {}
+for (const kind of ['decode', 'encode', 'encode-dict']) {
+  const of = (task) => task.kind === kind
+  speed[kind] = { tasks: tasks.filter(of).length, originalMs: ms('original', of), finalMs: ms('final', of) }
+  speed[kind].speedup = speed[kind].originalMs / speed[kind].finalMs
 }
-for (const key of Object.keys(speed)) speed[key].speedup = speed[key].originalMs / speed[key].finalMs
+speed.unseen = { tasks: tasks.length, originalMs: ms('original', () => true), finalMs: ms('final', () => true) }
+speed.unseen.speedup = speed.unseen.originalMs / speed.unseen.finalMs
 const changed = tasks.filter((_, i) => timed.original[i].sha !== timed.final[i].sha).length
-console.log(`hidden corpus, final vs original: decode ${speed.decode.speedup.toFixed(2)}x, encode L1 ${speed.encode1.speedup.toFixed(2)}x, L3 ${speed.encode3.speedup.toFixed(2)}x`)
+const fmt = (kind) => `${speed[kind].speedup.toFixed(2)}x (${speed[kind].tasks})`
+console.log(`UNSEEN speed: ${speed.unseen.speedup.toFixed(2)}x overall — decode ${fmt('decode')}, encode ${fmt('encode')}, encode with dictionary ${fmt('encode-dict')}`)
 console.log(`outputs differ on ${changed} of ${tasks.length} hidden tasks`)
 
 // 4. Differential: random and corrupted frames through both builds.
