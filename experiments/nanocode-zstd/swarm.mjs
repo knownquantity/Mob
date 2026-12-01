@@ -75,9 +75,10 @@ function newLandings() {
   if (state.seen === null) { state.seen = log.length; return [] }
   const fresh = log.slice(state.seen)
   state.seen = log.length
+  state.landedShas ??= []
+  for (const entry of fresh) if (entry.event === 'landed' && !state.landedShas.includes(entry.sha)) state.landedShas.push(entry.sha)
   const speedOf = new Map(log.filter((e) => e.event === 'landed').map((e) => [e.sha, e.speedup ?? null]))
   const commits = run('git', ['--git-dir', GATE, 'log', '--format=%H%x09%aI%x09%s', `${BASE}..main`]).trim().split('\n').filter(Boolean).reverse()
-  state.landedShas ??= []
   for (const line of commits) {
     const [sha, at, subject] = line.split('\t')
     if (state.landedShas.includes(sha)) continue
