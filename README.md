@@ -257,6 +257,7 @@ Mob/
 │   ├── commonmark-speedup/     # Swarm A and Swarm B runs: data, charts, analysis
 │   ├── prettier-speedup/       # Swarm A run: data, chart, setup
 │   ├── semver-hermes/          # Hermes swarm on semver: 2.29×, 0 tests broken
+│   ├── nanocode-zstd-speedup/  # nanocode's zstd speed-up: run in progress
 │   ├── mob-refactor/           # Planned: results of the Mob-on-Mob run
 │   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
 │   └── pdfminer-trial.md       # Mob on pdfminer.six, the first Python library
