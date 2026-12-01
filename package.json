@@ -1,6 +1,6 @@
 {
   "name": "@mobcomputing/mob",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Fuck it, push to main. A merge gate that lets agent swarms push straight to main and refuses anything that breaks.",
   "license": "MIT",
   "type": "module",
@@ -10,7 +10,8 @@
   "files": [
     "bin",
     "src",
-    "examples"
+    "examples",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=22.13"
