@@ -103,7 +103,8 @@ export function buildTree(meta, tree, from = null) {
 
 // Runs one worker job: read access only to the trees it names, the recording,
 // the config snapshot and the project's dependencies.
-export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096 } = {}) {
+// `signal` (an AbortSignal) stops the job early; it then gives { ok: false, reason: 'aborted' }.
+export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096, signal: abort } = {}) {
   fs.mkdirSync(p.jobs, { recursive: true })
   const file = path.join(p.jobs, `job-${process.pid}-${Math.random().toString(36).slice(2, 10)}.json`)
   // Real paths (no links), so the worker sees and hides the same folder names.
@@ -137,9 +138,13 @@ export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096 } = {
     child.stdout.on('data', (chunk) => { out += chunk })
     child.stderr.on('data', (chunk) => { err += chunk })
     const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs)
+    const stop = () => child.kill('SIGKILL')
+    abort?.addEventListener('abort', stop, { once: true })
     child.on('close', (code, signal) => {
       clearTimeout(timer)
+      abort?.removeEventListener('abort', stop)
       fs.rmSync(file, { force: true })
+      if (abort?.aborted) return resolve({ ok: false, reason: 'aborted' })
       try { return resolve(JSON.parse(out.trim().split('\n').at(-1))) } catch {}
       if (signal === 'SIGKILL') return resolve({ ok: false, reason: 'timeout', detail: `no result within ${timeoutMs / 1000}s`, partial: out })
       resolve({ ok: false, reason: 'crash', detail: crashDetail(p, job, code ?? signal, err, out) })
@@ -182,12 +187,21 @@ export async function judge(p, { gitDir, baseSha, newSha, log = () => {} }) {
     if (!built.ok) return { landed: false, reason: built.reason, detail: built.detail }
   }
   log('checking recorded outputs…')
-  const checked = await runJob(p, meta, { mode: 'check', lib: cand })
-  if (!checked.ok) return { landed: false, reason: checked.reason, detail: checked.detail, first: checked.first }
   // Recorded outputs only vouch for code the recorded inputs run. A changed
-  // line no input runs could be wrong without any output showing it.
-  if (meta.unrun !== 'allow') {
-    const unrun = await unrunChanges(p, meta, gitDir, baseSha, newSha, cand)
+  // line no input runs could be wrong without any output showing it. That
+  // coverage pass runs alongside the output check, in its own process, so it
+  // adds little time; it is stopped if the output check already refuses.
+  const stopCover = new AbortController()
+  const unrunning = meta.unrun === 'allow' ? null : unrunChanges(p, meta, gitDir, baseSha, newSha, cand, stopCover.signal)
+    .catch((error) => Object.assign([], { error: { reason: 'gate-error', detail: `the coverage check failed: ${String(error?.message ?? error).slice(0, 500)}` } }))
+  const checked = await runJob(p, meta, { mode: 'check', lib: cand })
+  if (!checked.ok) {
+    stopCover.abort()
+    await unrunning
+    return { landed: false, reason: checked.reason, detail: checked.detail, first: checked.first }
+  }
+  if (unrunning) {
+    const unrun = await unrunning
     if (unrun.error) return { landed: false, reason: unrun.error.reason, detail: unrun.error.detail }
     if (unrun.length) {
       const where = unrun.slice(0, 8).map((u) => `${u.file}:${u.line}${u.code ? `  ${u.code}` : ''}`).join('\n')
@@ -218,7 +232,7 @@ export async function judge(p, { gitDir, baseSha, newSha, log = () => {} }) {
 // such as Rust); blank lines and comments do not count. A file no input
 // loads counts as not run at all, unless the project has a build step: then
 // sources may be compiled into other files, and only loaded files are judged.
-async function unrunChanges(p, meta, gitDir, baseSha, newSha, cand) {
+async function unrunChanges(p, meta, gitDir, baseSha, newSha, cand, signal) {
   const ownCode = meta.language === 'python' ? /\.py$/ : /\.[cm]?js$/
   const added = new Map()
   let file = null
@@ -236,7 +250,7 @@ async function unrunChanges(p, meta, gitDir, baseSha, newSha, cand) {
   fs.rmSync(dir, { recursive: true, force: true })
   fs.mkdirSync(dir, { recursive: true })
   try {
-    const ran = await runJob(p, meta, { mode: 'cover', lib: tree, coverage: dir, targets: Object.fromEntries(added) })
+    const ran = await runJob(p, meta, { mode: 'cover', lib: tree, coverage: dir, targets: Object.fromEntries(added) }, { signal })
     if (!ran.ok) return Object.assign([], { error: ran })
     const coverage = readCoverage(dir, tree)
     const out = []
