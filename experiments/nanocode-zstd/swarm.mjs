@@ -142,7 +142,7 @@ class Agent {
     const [role, focus] = ROLES[this.i % ROLES.length]
     const message = resume
       ? role === 'hotspots'
-        ? 'Continue. Pull mob main. If HOTSPOTS.md is stale or 30 minutes have passed, re-time the gate sample, rewrite it and push (documentation lands without a timing run). Do not rewrite it after every landing: each rewrite moves main and forces the others to rebase. Otherwise keep ranking what costs time, per role.'
+        ? 'Continue. Pull mob main. If HOTSPOTS.md is stale or 30 minutes have passed, re-time the gate sample, rewrite it and push (documentation lands without a timing run). Do not rewrite it after every landing: each rewrite moves main and forces the others to rebase. If it is fresh, run sleep 900 in the shell and check again instead of ending the turn.'
         : `Continue. Your last turn ended. Pull mob main, read HOTSPOTS.md if it is there, then land your next improvement in your focus (${role}): ${focus.split('.')[0]}.`
       : brief(this.i, role, focus)
     const args = ['exec', '-m', CONFIG.model, '-t', CONFIG.thinking, '--time-limit', String(CONFIG.sessionLimit), ...(resume ? ['-c'] : []), message]
