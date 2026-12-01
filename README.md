@@ -260,13 +260,7 @@ Mob/
 │   ├── mob-refactor/           # Planned: results of the Mob-on-Mob run
 │   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
 │   └── pdfminer-trial.md       # Mob on pdfminer.six, the first Python library
-├── hermes/                     # Plugin for Hermes Agent (in progress)
-├── SKILL.md                    # Setup guide for coding agents
-└── web/
-    ├── index.html              # mob.computer
-    ├── llms.txt                # mob.computer/llms.txt: what agents read
-    ├── assets/                 # Logo, favicons, social cards
-    └── font/                   # Geist Mono
+└── hermes/                     # Plugin for Hermes Agent (in progress)
 ```
 
 ## License
