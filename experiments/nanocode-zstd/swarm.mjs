@@ -241,9 +241,10 @@ for (;;) {
   for (const entry of newLandings()) {
     if (entry.event === 'landed') {
       state.landings.push({ at: new Date().toISOString(), sha: entry.sha, subject: entry.subject, detail: entry.detail, speedup: entry.speedup })
-      // A landing the log never recorded still counts: its speed is unknown,
-      // and the stall rule should not stop the run over a missing log line.
-      if (entry.fromMain || (entry.speedup ?? 0) >= CONFIG.goodSpeedup) state.sinceGoodMs = 0
+      // Only a measured landing at least 3% faster resets the stall clock. A
+      // landing whose log line is missing has no measured speed, so it leaves
+      // the clock alone rather than quietly restarting it.
+      if (!entry.fromMain && (entry.speedup ?? 0) >= CONFIG.goodSpeedup) state.sinceGoodMs = 0
       fs.mkdirSync(BACKUP, { recursive: true })
       try {
         fs.writeFileSync(path.join(BACKUP, `${entry.sha}.patch`), run('git', ['--git-dir', path.join(TARGET, '.mob/gate.git'), 'format-patch', '-1', '--stdout', entry.sha], { maxBuffer: 1 << 28 }))
