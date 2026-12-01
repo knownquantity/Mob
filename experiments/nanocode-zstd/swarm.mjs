@@ -234,6 +234,12 @@ for (;;) {
   }
   if (state.sinceGoodMs > CONFIG.stallMs) { stopping = `no landing ${CONFIG.goodSpeedup}x faster for ${CONFIG.stallMs / 3600e3}h`; continue }
   if (state.activeMs > CONFIG.totalMs) { stopping = `active time reached ${CONFIG.totalMs / 3600e3}h`; continue }
+  if (!paused && Date.now() - (state.memoryAt ?? 0) > 600_000) {
+    state.memoryAt = Date.now()
+    const free = Math.round(os.freemem() / 2 ** 30)
+    event({ event: 'memory', freeGb: free, agents: agents.filter((a) => a.child).length })
+    if (free < 3) say(`low memory: ${free} GB free`)
+  }
   if (!paused) {
     for (const a of agents) {
       if (a.child) continue
