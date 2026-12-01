@@ -140,7 +140,9 @@ class Agent {
     this.clone()
     const [role, focus] = ROLES[this.i % ROLES.length]
     const message = resume
-      ? `Continue. Your last turn ended. Pull mob main, read HOTSPOTS.md if it is there, then land your next improvement in your focus (${role}): ${focus.split('.')[0]}.`
+      ? role === 'hotspots'
+        ? 'Continue. Pull mob main, re-time the gate sample and rewrite HOTSPOTS.md for the current main, then push it: documentation lands without a timing run. Keep ranking what actually costs time, per role.'
+        : `Continue. Your last turn ended. Pull mob main, read HOTSPOTS.md if it is there, then land your next improvement in your focus (${role}): ${focus.split('.')[0]}.`
       : brief(this.i, role, focus)
     const args = ['exec', '-m', CONFIG.model, '-t', CONFIG.thinking, '--time-limit', String(CONFIG.sessionLimit), ...(resume ? ['-c'] : []), message]
     const out = fs.openSync(this.log, 'a')
