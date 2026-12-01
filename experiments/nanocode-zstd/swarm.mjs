@@ -38,7 +38,7 @@ const CONFIG = {
 }
 
 const ROLES = [
-  ['hotspots', 'Profile current main and keep a hotspot list. The gate times decode and compress on its own inputs; build a harness in output/ (never commit it) that splits that time per operation and per function, and land a short HOTSPOTS.md at the repo root: what costs time now, ranked, per role. Refresh it as main moves. Do not change the crate yourself.', true],
+  ['hotspots', 'Profile current main and keep a hotspot list. The gate times decode and compress on its own inputs; build a harness in output/ (never commit it) that splits that time per operation and per function, and land a short HOTSPOTS.md at the repo root: what costs time now, ranked, per role. Refresh it at most once every 30 minutes, not after every landing: each rewrite moves main and makes the others rebase. Do not change the crate yourself.', true],
   ['huffman literals', 'Decode: Huffman literals. entropy/huff0.rs, literals.rs. Table build, streaming bits, literal copies.', false],
   ['FSE sequences', 'Decode: FSE sequence tables and bitstream. entropy/fse.rs, entropy/bitstream.rs, sequence.rs.', false],
   ['xxhash and parsing', 'Decode: xxhash64 and frame and block parsing. xxhash.rs, frame.rs, block.rs, decode.rs.', false],
@@ -142,7 +142,7 @@ class Agent {
     const [role, focus] = ROLES[this.i % ROLES.length]
     const message = resume
       ? role === 'hotspots'
-        ? 'Continue. Pull mob main, re-time the gate sample and rewrite HOTSPOTS.md for the current main, then push it: documentation lands without a timing run. Keep ranking what actually costs time, per role.'
+        ? 'Continue. Pull mob main. If HOTSPOTS.md is stale or 30 minutes have passed, re-time the gate sample, rewrite it and push (documentation lands without a timing run). Do not rewrite it after every landing: each rewrite moves main and forces the others to rebase. Otherwise keep ranking what costs time, per role.'
         : `Continue. Your last turn ended. Pull mob main, read HOTSPOTS.md if it is there, then land your next improvement in your focus (${role}): ${focus.split('.')[0]}.`
       : brief(this.i, role, focus)
     const args = ['exec', '-m', CONFIG.model, '-t', CONFIG.thinking, '--time-limit', String(CONFIG.sessionLimit), ...(resume ? ['-c'] : []), message]
