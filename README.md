@@ -227,6 +227,25 @@ The four landings cache parsed versions and ranges so semver stops redoing the s
 
 Full report in [`results/semver-hermes/`](results/semver-hermes/README.md): [the landed changes](results/semver-hermes/landed.patch), [setup and scripts](experiments/semver-hermes/).
 
+### nanocode zstd speed-up
+
+Seven [nanocode](https://github.com/nanocodexyz/nanocode) agents (Swarm A) pushed to a private copy of nanocode's `crates/core/zstd` for twelve active hours. 100 commits landed (71 code, 29 hotspot docs); 1,099 pushes were refused. The hidden checks used 42 files the swarm never saw, built to match nanocode's real use.
+
+| | Swarm A |
+|---|---:|
+| Speed vs the original, 380 hidden tasks | **1.41×** |
+| · decode, C zstd frames | 1.35× |
+| · decode, nanocode's own frames | 1.50× |
+| · encode | 1.41× |
+| · encode with the session dictionary | 1.27× |
+| Hidden outputs that differ (of 380) | **0** |
+| Fuzz differences (of 200,000) | **0** |
+| Landed commits replayed onto current master | 100 of 100 |
+| `scripts/check` | green |
+| `uphill --compare origin/master` | not run (tool not installed) |
+
+The gate's recorded score was 1.55–1.59×. Those are the inputs the swarm optimized against, so that is an upper bound; **1.41×** is the number on files it never saw. Full report in [`results/nanocode-zstd/`](results/nanocode-zstd/README.md); the code is the [`mob-speedup`](https://github.com/knownquantity/nanocode/tree/mob-speedup) branch.
+
 ## Layout
 
 ```text
@@ -257,7 +276,7 @@ Mob/
 │   ├── commonmark-speedup/     # Swarm A and Swarm B runs: data, charts, analysis
 │   ├── prettier-speedup/       # Swarm A run: data, chart, setup
 │   ├── semver-hermes/          # Hermes swarm on semver: 2.29×, 0 tests broken
-│   ├── nanocode-zstd-speedup/  # nanocode's zstd speed-up: run in progress
+│   ├── nanocode-zstd/          # nanocode's zstd speed-up: 1.41× on unseen files
 │   ├── mob-refactor/           # Planned: results of the Mob-on-Mob run
 │   ├── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
 │   └── pdfminer-trial.md       # Mob on pdfminer.six, the first Python library

@@ -72,8 +72,8 @@ without moving the hidden one.
   `nanocode_zstd::Error` variant). The crate is built in an OS sandbox from a
   fixed `Cargo.lock` and vendored pyo3; a push that breaks the native or WASM
   build is refused.
-- **Agents:** seven `nc exec` sessions, one per clone of the gate, on
-  `opencode-go/deepseek-v4.1-flash` at low thinking, 45-minute turns. Three
+- **Agents:** seven `nc exec` sessions, one per clone of the gate, on Swarm A's
+  model at low thinking, 45-minute turns. Three
   agents worked on the decoder, three on the encoder (match finder, entropy
   coding, block assembly) and one profiled main and published `HOTSPOTS.md`,
   which the others read before each idea.

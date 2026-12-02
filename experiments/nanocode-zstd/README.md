@@ -70,9 +70,8 @@ OpenCode Go (01:00 to 04:00 and 06:00 to 10:00 UTC) pause the swarm: no
 session starts in them, and a running session is left to finish its turn.
 
 Setup needs Node 22.13+, git, bubblewrap, `zstd` 1.5.7, `uv`, and `rustup`.
-`nc` is built from the pinned nanocode clone; the model is
-`opencode-go/deepseek-v4.1-flash` at `low` thinking, with `MOB_API_KEY` passed
-to `nc` as `OPENCODE_API_KEY`.
+`nc` is built from the pinned nanocode clone; the run used Swarm A's model at
+`low` thinking, with `MOB_API_KEY` passed to `nc` as `OPENCODE_API_KEY`.
 
 ## The checks after the run
 
