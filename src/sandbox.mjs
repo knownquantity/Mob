@@ -116,6 +116,7 @@ export function sandboxed(argv, { reads, writes = [], python = null }) {
   // folders and other volumes is denied except for the shown paths; looking up
   // names (metadata) stays allowed so paths still resolve.
   const q = (p) => JSON.stringify(p)
+  const subpaths = (paths) => paths.map((p) => `(subpath ${q(p)})`).join(' ')
   const hidden = unique([os.homedir(), '/Users', '/private/tmp', '/private/var/folders', '/Volumes'].map(real))
   // Python may exec itself again under another path (a framework build starts
   // Python.app inside its prefix), so its folders are allowed both as named
@@ -128,10 +129,10 @@ export function sandboxed(argv, { reads, writes = [], python = null }) {
     '(deny network*)',
     '(deny file-write*)',
     `(allow file-write* (literal "/dev/null") (regex #"^/dev/fd/")${writable.map((p) => ` (subpath ${q(p)})`).join('')})`,
-    `(deny file-read-data ${hidden.map((p) => `(subpath ${q(p)})`).join(' ')})`,
-    `(allow file-read-data ${shown.map((p) => `(subpath ${q(p)})`).join(' ')})`,
+    `(deny file-read-data ${subpaths(hidden)})`,
+    `(allow file-read-data ${subpaths(shown)})`,
     '(deny process-exec*)',
-    `(allow process-exec* ${exec.map((p) => `(subpath ${q(p)})`).join(' ')})`
+    `(allow process-exec* ${subpaths(exec)})`
   ].join('\n')
   return ['/usr/bin/sandbox-exec', ['-p', profile, ...argv]]
 }
