@@ -37,8 +37,11 @@ const flag = (name, fallback) => {
   return hit.includes('=') ? hit.slice(hit.indexOf('=') + 1) : true
 }
 
+/** Runs git with no stdin and stderr hidden; returns trimmed stdout, throws if git fails. */
+const gitQuiet = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+
 function repoRoot() {
-  try { return execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { fail('not inside a git repository') }
+  try { return gitQuiet('rev-parse', '--show-toplevel') } catch { fail('not inside a git repository') }
 }
 
 /** Runs git in `root` and returns its trimmed stdout; throws if git fails. */
@@ -281,7 +284,7 @@ function mobDirHere() {
   let p = mobPaths(path.join(root, '.mob'))
   if (!fs.existsSync(p.meta)) {
     let url = ''
-    try { url = execFileSync('git', ['-C', root, 'remote', 'get-url', 'mob'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch {}
+    try { url = gitQuiet('-C', root, 'remote', 'get-url', 'mob') } catch {}
     if (url.replace(/\/+$/, '').endsWith('gate.git')) p = mobPaths(path.dirname(path.resolve(root, url.replace(/^file:\/\//, ''))))
   }
   if (!fs.existsSync(p.meta)) fail('Mob is not set up here; run `mob init`')
