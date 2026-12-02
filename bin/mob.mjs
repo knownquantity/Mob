@@ -184,18 +184,7 @@ Next:
     noise = { speedup: aa.speedup, lower: aa.lower, msPerPass: aa.currentMs }
   }
 
-  // The gate repository: a bare copy of main whose hooks run the gate.
-  execFileSync('git', ['clone', '--bare', '--quiet', '--branch', branch, root, p.gate])
-  git(p.gate, ['config', 'receive.denyNonFastForwards', 'true'])
-  git(p.gate, ['config', 'receive.denyDeletes', 'true'])
-  git(p.gate, ['symbolic-ref', 'HEAD', `refs/heads/${branch}`])
-  for (const hook of ['pre-receive', 'post-receive']) {
-    const file = path.join(p.gate, 'hooks', hook)
-    fs.writeFileSync(file, `#!/bin/sh\nexec "${process.execPath}" "${SELF}" hook ${hook} "${p.dir}"\n`)
-    fs.chmodSync(file, 0o755)
-  }
-  sh('remote', sh('remote').split('\n').includes('mob') ? 'set-url' : 'add', 'mob', p.gate)
-  sh('fetch', '--quiet', 'mob')
+  createGate(p, root, branch)
 
   appendLog(p, { event: 'init', sha: head, inputs: meta.inputs, throws: recorded.throws, goal, noise, selftest: selftest && { planted: selftest.planted, caught: selftest.caught, exposed: selftest.exposed.length, unresolved: selftest.unresolved.length, fixed: selftest.fixed ?? null, neverRun: selftest.neverRun.length } })
   const agentsNote = writeAgentsSection(root, goal) ? '\n  AGENTS.md: added the Mob section; commit it and land it through the gate (git push mob HEAD:main) so agents see it' : ''
@@ -235,6 +224,23 @@ function lockInit(gitDir) {
     fs.writeFileSync(initLock, String(process.pid))
   }
   process.on('exit', () => { try { if (fs.readFileSync(initLock, 'utf8') === String(process.pid)) fs.rmSync(initLock) } catch {} })
+}
+
+// The gate repository: a bare copy of main whose hooks run the gate, set up
+// as this repo's `mob` remote.
+function createGate(p, root, branch) {
+  const sh = gitAt(root)
+  execFileSync('git', ['clone', '--bare', '--quiet', '--branch', branch, root, p.gate])
+  git(p.gate, ['config', 'receive.denyNonFastForwards', 'true'])
+  git(p.gate, ['config', 'receive.denyDeletes', 'true'])
+  git(p.gate, ['symbolic-ref', 'HEAD', `refs/heads/${branch}`])
+  for (const hook of ['pre-receive', 'post-receive']) {
+    const file = path.join(p.gate, 'hooks', hook)
+    fs.writeFileSync(file, `#!/bin/sh\nexec "${process.execPath}" "${SELF}" hook ${hook} "${p.dir}"\n`)
+    fs.chmodSync(file, 0o755)
+  }
+  sh('remote', sh('remote').split('\n').includes('mob') ? 'set-url' : 'add', 'mob', p.gate)
+  sh('fetch', '--quiet', 'mob')
 }
 
 /**
