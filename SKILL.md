@@ -25,7 +25,7 @@ npm install -g @mobcomputing/mob
 mob --help
 ```
 
-Run the same command again to update Mob. On Linux, install bubblewrap before `mob init`; init stops with the install command if it is missing.
+Run the same command again to update Mob. On Linux, `mob init` stops with the install command if bubblewrap is missing.
 
 If `mob` is not found, npm installed it in a folder that is not on PATH. Run `ln -s "$(npm prefix -g)/bin/mob" ~/.local/bin/mob` if `~/.local/bin` is on PATH, or use `npx @mobcomputing/mob` in place of `mob`.
 
