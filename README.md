@@ -246,7 +246,7 @@ Seven [nanocode](https://github.com/nanocodexyz/nanocode) agents (Swarm A) pushe
 
 The gate's recorded score was 1.55–1.59×. Those are the inputs the swarm optimized against, so that is an upper bound; **1.41×** is the number on files it never saw. Full report in [`results/nanocode-zstd/`](results/nanocode-zstd/README.md); the code is the [`mob-speedup`](https://github.com/knownquantity/nanocode/tree/mob-speedup) branch.
 
-### Mob on Mob (refactor)
+### Mob on Mob refactor
 
 Swarm refactoring of a private copy of Mob itself, behind Mob's own gate, with goal `same`. The gate replayed 52 recorded runs of the Mob command-line tool (help, errors, `init`, `status`, `check`, real pushes, speed-ups and slow-downs) and required every one to print exactly the same. Mob's own tests were hidden from the swarm and used only at the end.
 
