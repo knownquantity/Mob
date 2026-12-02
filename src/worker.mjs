@@ -99,9 +99,14 @@ async function record() {
   return { ok: true, inputs: inputs.length, throws: out.filter((s) => s.startsWith('THROWS: ')).length }
 }
 
+// Loads the candidate tree: { lib }, or { refused } when its code does not load.
+async function loadCandidate() {
+  try { return { lib: await load(job.lib) } } catch (error) { return { refused: { ok: false, reason: 'does-not-load', detail: String(error?.message ?? error).slice(0, 300) } } }
+}
+
 async function check() {
-  let lib
-  try { lib = await load(job.lib) } catch (error) { return { ok: false, reason: 'does-not-load', detail: String(error?.message ?? error).slice(0, 300) } }
+  const { lib, refused } = await loadCandidate()
+  if (refused) return refused
   const expected = JSON.parse(fs.readFileSync(job.expected, 'utf8'))
   let differing = 0
   let first = null
@@ -166,8 +171,8 @@ function signRank(n, alpha) {
 }
 
 async function bench() {
-  let candidate
-  try { candidate = await load(job.lib) } catch (error) { return { ok: false, reason: 'does-not-load', detail: String(error?.message ?? error).slice(0, 300) } }
+  const { lib: candidate, refused } = await loadCandidate()
+  if (refused) return refused
   const current = await load(job.current)
   const work = workload()
   for (let w = 0; w < 3; w++) await pairedPass(current, candidate, work)
