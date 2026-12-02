@@ -250,16 +250,13 @@ function notRunDetail(unrun) {
   return `no recorded input runs this changed code, so the gate cannot check it:\n${where}${unrun.length > 8 ? `\n… and ${unrun.length - 8} more lines` : ''}\nChange only code the recorded inputs run.`
 }
 
-// The lines of code a commit adds or changes that no recorded input runs.
-// Lines in files of the project's language only (no coverage for others,
-// such as Rust); blank lines and comments do not count. A file no input
-// loads counts as not run at all, unless the project has a build step: then
-// sources may be compiled into other files, and only loaded files are judged.
-async function unrunChanges(p, meta, gitDir, baseSha, newSha, cand, signal) {
+// The line numbers a `git diff -U0` adds or changes, by file, in code files of
+// the project's language only (not documentation).
+function addedLines(meta, diff) {
   const ownCode = meta.language === 'python' ? /\.py$/ : /\.[cm]?js$/
   const added = new Map()
   let file = null
-  for (const line of git(gitDir, ['diff', '-U0', '--no-color', '--no-ext-diff', baseSha, newSha]).split('\n')) {
+  for (const line of diff.split('\n')) {
     if (line.startsWith('+++ ')) { file = line.startsWith('+++ b/') ? line.slice(6) : null; continue }
     const hunk = line.match(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/)
     if (!hunk || !file || !ownCode.test(file) || isDocs(file, meta.docs ?? [])) continue
@@ -267,6 +264,16 @@ async function unrunChanges(p, meta, gitDir, baseSha, newSha, cand, signal) {
     const count = hunk[2] === undefined ? 1 : Number(hunk[2])
     for (let n = start; n < start + count; n++) added.set(file, [...(added.get(file) ?? []), n])
   }
+  return added
+}
+
+// The lines of code a commit adds or changes that no recorded input runs.
+// Lines in files of the project's language only (no coverage for others,
+// such as Rust); blank lines and comments do not count. A file no input
+// loads counts as not run at all, unless the project has a build step: then
+// sources may be compiled into other files, and only loaded files are judged.
+async function unrunChanges(p, meta, gitDir, baseSha, newSha, cand, signal) {
+  const added = addedLines(meta, git(gitDir, ['diff', '-U0', '--no-color', '--no-ext-diff', baseSha, newSha]))
   if (added.size === 0) return []
   const tree = fs.realpathSync(cand)
   const dir = path.join(p.jobs, `cover-${process.pid}`)
