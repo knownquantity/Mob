@@ -1,0 +1,117 @@
+✔ init records the outputs and turns on the gate (0.427875ms)
+✔ a change to any output is refused, with the first difference (222.519083ms)
+✖ mob check works in an agent's clone and lands nothing (197.994458ms)
+✔ init stops when .gitignore hides the contract (82.995666ms)
+✔ a change to the contract is refused (119.442416ms)
+✔ init adds the Mob section to AGENTS.md, and a docs-only commit lands untimed (308.246167ms)
+✔ a real speed-up lands; a push built on old main is refused as stale (4956.962416ms)
+✔ a change that passes but that git does not apply is not reported or counted as landed (590.921084ms)
+✔ a crash keeps its whole error and the refusal names the file (200.744291ms)
+✔ a change to code no recorded input runs is refused, even with identical outputs (237.257ms)
+✔ init self-test finds the input a weak contract misses, and --fix adds it (2298.05425ms)
+✔ a Python project: the self-test plants bugs, a changed output is refused, a real speed-up lands (11861.979041ms)
+✖ a project with a build step: each push is built first, and one that does not build is refused (140.051791ms)
+✖ the self-test plants bugs in Rust files, builds each one, and leaves out those that do not compile (120.064917ms)
+✔ outputs that mention the code's own folder do not count as a difference (542.866416ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 12
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27306.15725
+
+✖ failing tests:
+
+test at test/gate.test.mjs:41:1
+✖ mob check works in an agent's clone and lands nothing (197.994458ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /WOULD BE REFUSED \(changed-output\)/. Input:
+  
+  'WOULD BE REFUSED (crash): exited 1:\n' +
+    '        const targetStats = binding.stat(base, false, undefined, true);\n' +
+    '                                    ^\n' +
+    '\n' +
+    'Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.\n' +
+    '    at Object.realpathSync (node:fs:3479:37)\n' +
+    '    at realpathSync (node:internal/modules/helpers:77:37)\n' +
+    '    at Object.loaderMethodWrapper [as realpathSync] (node:internal/modules/helpers:123:12)\n' +
+    '    at finalizeResolution (node:internal/modules/esm/resolve:250:32)\n' +
+    '    at moduleResolve (node:internal/modules/esm/resolve:846:10)\n' +
+    '    at defaultResolve (node:internal/modules/esm/resolve:973:11)\n' +
+    '    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)\n' +
+    '    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)\n' +
+    '    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)\n' +
+    '    at #resolve (node:internal/modules/esm/loader:690:17) {\n' +
+    "  code: 'ERR_ACCESS_DENIED',\n" +
+    "  permission: 'FileSystemRead',\n" +
+    "  resource: '/var'\n" +
+    '}\n' +
+    '\n' +
+    'Node.js v26.13.0\n' +
+    'full error: /var/folders/_3/9v2nzf4x35s82k06mq0tq8jh0000gn/T/mob-test-GD2YmH/w/.mob/crashes/2026-12-02T18-58-24-817Z-da72e814d3a7-check.log\n'
+  
+      at TestContext.<anonymous> (file:///Users/runner/workspace/repo/mac-test/final/test/gate.test.mjs:47:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "WOULD BE REFUSED (crash): exited 1:\n        const targetStats = binding.stat(base, false, undefined, true);\n                                    ^\n\nError: Access to this API has been restricted. Use --allow-fs-read to manage permissions.\n    at Object.realpathSync (node:fs:3479:37)\n    at realpathSync (node:internal/modules/helpers:77:37)\n    at Object.loaderMethodWrapper [as realpathSync] (node:internal/modules/helpers:123:12)\n    at finalizeResolution (node:internal/modules/esm/resolve:250:32)\n    at moduleResolve (node:internal/modules/esm/resolve:846:10)\n    at defaultResolve (node:internal/modules/esm/resolve:973:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:708:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:728:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:766:56)\n    at #resolve (node:internal/modules/esm/loader:690:17) {\n  code: 'ERR_ACCESS_DENIED',\n  permission: 'FileSystemRead',\n  resource: '/var'\n}\n\nNode.js v26.13.0\nfull error: /var/folders/_3/9v2nzf4x35s82k06mq0tq8jh0000gn/T/mob-test-GD2YmH/w/.mob/crashes/2026-12-02T18-58-24-817Z-da72e814d3a7-check.log\n",
+    expected: /WOULD BE REFUSED \(changed-output\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/gate.test.mjs:229:1
+✖ a project with a build step: each push is built first, and one that does not build is refused (140.051791ms)
+  AssertionError [ERR_ASSERTION]: mob: the unchanged code does not build, so there is nothing to record: the build exited 71:
+  sandbox-exec: execvp() of 'sh' failed: Operation not permitted
+  Recording 305 outputs from 3ca4f1a…
+  Building…
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/runner/workspace/repo/mac-test/final/test/gate.test.mjs:239:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/gate.test.mjs:259:1
+✖ the self-test plants bugs in Rust files, builds each one, and leaves out those that do not compile (120.064917ms)
+  AssertionError [ERR_ASSERTION]: mob: the unchanged code does not build, so there is nothing to record: the build exited 71:
+  sandbox-exec: execvp() of 'sh' failed: Operation not permitted
+  Recording 100 outputs from 530640d…
+  Building…
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/runner/workspace/repo/mac-test/final/test/gate.test.mjs:289:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

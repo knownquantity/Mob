@@ -64,4 +64,12 @@ Notes:
 - **Untested code landed.** Two `src/sandbox.mjs` changes edit the macOS branch, which neither the scenarios nor the hidden tests run on this Linux orb. The agent checked them by reading only.
 - **Files agents left alone because the scenarios pin them:** `src/config-template.mjs` and `src/agents-section.md` are copied byte for byte into users' repos, so any edit changes a recorded output.
 
+### Mac check
+
+The original Mob and the final main were both run on a cloud Mac (macOS 27, Node 26.13, with Rust), so the macOS-only sandbox code was exercised:
+
+- **52 scenarios:** identical between original and final (0 of 52 differ).
+- **Mob's own tests:** the same 12 pass and 3 fail in both versions, for the same reasons. The swarm broke nothing.
+- **The 3 failures are existing Mac bugs in Mob, not from this run.** (1) On macOS the temp folder sits under `/var`, a link to `/private/var`; the gate's worker is not allowed to read `/var`, so a check or push in a repo under the temp folder crashes with `ERR_ACCESS_DENIED`. Five scenarios that push through a prepared gate hit the same error on the Mac. (2) Projects with a `build` step fail on macOS: the sandbox does not allow running `sh` (`sandbox-exec: execvp() of 'sh' failed`).
+
 Files: [`full-run/gate-log.jsonl`](full-run/gate-log.jsonl), [`full-run/status.json`](full-run/status.json), [`full-run/landed/`](full-run/landed/) (one patch per change), [`full-run/hidden-tests.txt`](full-run/hidden-tests.txt).
