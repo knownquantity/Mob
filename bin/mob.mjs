@@ -369,6 +369,14 @@ async function check() {
   process.exitCode = result.landed ? 0 : 1
 }
 
+/** One log entry (landed or refused) as a line of `mob status`. */
+function recentLine(e) {
+  const landed = e.event === 'landed'
+  const outcome = landed ? e.detail : `${e.reason}: ${e.detail}`
+  const subject = e.subject ? `  "${e.subject.slice(0, 60)}"` : ''
+  return `  ${e.at.slice(11, 19)}  ${landed ? 'LANDED ' : 'refused'}  ${e.sha.slice(0, 7)}  ${outcome}${subject}`
+}
+
 function status() {
   const p = mobDirHere()
   const meta = readMeta(p)
@@ -387,7 +395,7 @@ function status() {
   say(`landed: ${landed.length}   refused: ${refused.length}${refused.length ? '  (' + Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n} ${r}`).join(', ') + ')' : ''}`)
   if (summary.recent.length) {
     say('\nrecent:')
-    for (const e of summary.recent) say(`  ${e.at.slice(11, 19)}  ${e.event === 'landed' ? 'LANDED ' : 'refused'}  ${e.sha.slice(0, 7)}  ${e.event === 'landed' ? e.detail : `${e.reason}: ${e.detail}`}${e.subject ? `  "${e.subject.slice(0, 60)}"` : ''}`)
+    for (const e of summary.recent) say(recentLine(e))
   }
 }
 
