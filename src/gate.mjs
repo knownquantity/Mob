@@ -295,6 +295,11 @@ async function unrunChanges(p, meta, gitDir, baseSha, newSha, cand, signal) {
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 }
 
+// Whether process `pid` still runs (signal 0 checks without signalling it).
+function isAlive(pid) {
+  try { process.kill(pid, 0); return true } catch { return false }
+}
+
 // Serializes gate runs: one check at a time, so timings never overlap.
 // When handOff(result) is true, the lock passes to the parent process instead
 // of being freed: the pre-receive hook hands it to git's receive-pack, so no
@@ -306,9 +311,7 @@ export async function withLock(p, fn, { handOff } = {}) {
       break
     } catch {
       const holder = Number(fs.readFileSync(p.lock, 'utf8') || 0)
-      let alive = false
-      try { process.kill(holder, 0); alive = true } catch {}
-      if (!alive) { fs.rmSync(p.lock, { force: true }); continue }
+      if (!isAlive(holder)) { fs.rmSync(p.lock, { force: true }); continue }
       await new Promise((resolve) => setTimeout(resolve, 250))
     }
   }
