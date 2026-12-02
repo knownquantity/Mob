@@ -92,7 +92,7 @@ Mob does not start or manage agents. Use whatever runs them (Amp threads, Claude
 
 ## 7. Ride the swarm
 
-Mob does not start or manage agents, but whoever runs the swarm (often you) should follow these practices:
+Whoever runs the swarm (often you) should follow these practices:
 
 - **Reasoning:** keep it modest. Each push is one small change; high reasoning slows every attempt and can use up a reply before it contains code. If agents return empty replies, lower it.
 - **Roles:** profile the code and spread agents across its slowest or most important parts instead of giving everyone the same task. When small wins dry up, move a few agents to larger structural rewrites.
