@@ -90,13 +90,7 @@ Next:
   // inputs the self-test found (`mob init --fix`).
   fs.copyFileSync(configFile, p.config)
   const config = (await import(pathToFileURL(configFile).href)).default
-  const language = config.language ?? 'javascript'
-  if (!['javascript', 'python'].includes(language)) fail(`language must be 'javascript' or 'python', not ${JSON.stringify(language)}`)
-  for (const key of ['entry', 'inputs', language === 'python' ? 'function' : 'run']) if (!config[key]) fail(`mob.config.mjs is missing "${key}"`)
-  const goal = config.goal ?? 'faster'
-  if (!['faster', 'same'].includes(goal)) fail(`goal must be 'faster' or 'same', not ${JSON.stringify(goal)}`)
-  if (config.sandbox !== false) { const problem = sandboxProblem(); if (problem) fail(problem) }
-  if (config.build && !config.build.command) fail('build needs a command, such as build: { command: [\'sh\', \'build.sh\'] }')
+  const { language, goal } = validateConfig(config)
   const own = await config.inputs()
   if (!Array.isArray(own) || own.length === 0) fail('inputs() must return a non-empty array')
   let extra = fs.existsSync(extraFile) ? JSON.parse(fs.readFileSync(extraFile, 'utf8')) : []
@@ -210,6 +204,19 @@ ${showMark ? mark("Let's Mob.") : "Let's Mob."}
   clone:     git clone -o mob ${p.gate} <dir>  (one copy per agent)
   progress:  mob status${agentsNote}`)
   if (selftest) say(selftestReport(selftest))
+}
+
+// Fails with a message on a config mob init cannot use; returns the language
+// and goal, with their defaults filled in.
+function validateConfig(config) {
+  const language = config.language ?? 'javascript'
+  if (!['javascript', 'python'].includes(language)) fail(`language must be 'javascript' or 'python', not ${JSON.stringify(language)}`)
+  for (const key of ['entry', 'inputs', language === 'python' ? 'function' : 'run']) if (!config[key]) fail(`mob.config.mjs is missing "${key}"`)
+  const goal = config.goal ?? 'faster'
+  if (!['faster', 'same'].includes(goal)) fail(`goal must be 'faster' or 'same', not ${JSON.stringify(goal)}`)
+  if (config.sandbox !== false) { const problem = sandboxProblem(); if (problem) fail(problem) }
+  if (config.build && !config.build.command) fail('build needs a command, such as build: { command: [\'sh\', \'build.sh\'] }')
+  return { language, goal }
 }
 
 // One mob init per repo at a time: a second one with --force would delete
