@@ -65,6 +65,9 @@ export function exportTree(p, gitDir, sha, repoRoot) {
 // The Python interpreter a Python project runs with, or null for other languages.
 const pythonOf = (meta) => (meta.language === 'python' ? meta.python ?? process.env.MOB_PYTHON ?? 'python3' : null)
 
+// The last `n` lines of a process's output, for a refusal's detail.
+const lastLines = (text, n) => text.trim().split('\n').slice(-n).join('\n')
+
 // Compiles one tree with the config's `build` command, once, before any of its
 // outputs are read. It runs in the tree's folder inside the OS sandbox: no
 // network, writes only inside the tree (and an empty /tmp), reads only the
@@ -98,7 +101,7 @@ export function buildTree(meta, tree, from = null) {
     child.on('close', (code, signal) => {
       clearTimeout(timer)
       if (code === 0) { fs.writeFileSync(marker, ''); return resolve({ ok: true }) }
-      const tail = out.trim().split('\n').slice(-15).join('\n').replaceAll(tree, '<tree>')
+      const tail = lastLines(out, 15).replaceAll(tree, '<tree>')
       resolve({ ok: false, reason: 'build-failed', detail: signal === 'SIGKILL' ? `the build ran past ${timeoutMs / 1000}s` : `the build exited ${code}:\n${tail}` })
     })
   })
@@ -161,7 +164,7 @@ function crashDetail(p, job, how, err, out) {
   fs.mkdirSync(p.crashes, { recursive: true })
   const name = `${new Date().toISOString().replace(/[:.]/g, '-')}-${path.basename(job.lib ?? 'job').slice(0, 12)}-${job.mode}.log`
   fs.writeFileSync(path.join(p.crashes, name), `exited ${how}\n\n--- stderr ---\n${err}\n--- stdout ---\n${out}`)
-  const tail = err.trim().split('\n').slice(-20).join('\n').slice(-2000)
+  const tail = lastLines(err, 20).slice(-2000)
   return `exited ${how}${tail ? `:\n${tail}` : ' with no error output'}\nfull error: ${path.join(p.crashes, name)}`
 }
 
