@@ -223,10 +223,7 @@ export async function judge(p, { gitDir, baseSha, newSha, log = () => {} }) {
   if (unrunning) {
     const unrun = await unrunning
     if (unrun.error) return { landed: false, reason: unrun.error.reason, detail: unrun.error.detail }
-    if (unrun.length) {
-      const where = unrun.slice(0, 8).map((u) => `${u.file}:${u.line}${u.code ? `  ${u.code}` : ''}`).join('\n')
-      return { landed: false, reason: 'not-run', detail: `no recorded input runs this changed code, so the gate cannot check it:\n${where}${unrun.length > 8 ? `\n… and ${unrun.length - 8} more lines` : ''}\nChange only code the recorded inputs run.` }
-    }
+    if (unrun.length) return { landed: false, reason: 'not-run', detail: notRunDetail(unrun) }
   }
   // Documentation cannot make code faster or slower, so it lands untimed.
   if (changed.every((file) => isDocs(file, meta.docs ?? []))) return { landed: true, reason: 'docs-only', detail: `only documentation changed; all ${meta.inputs} recorded outputs identical` }
@@ -245,6 +242,12 @@ export async function judge(p, { gitDir, baseSha, newSha, log = () => {} }) {
   }
   const speedup = Math.min(...timings.map((t) => t.speedup))
   return { landed: true, reason: 'faster', detail: `${speedup.toFixed(3)}× faster than main, all ${meta.inputs} recorded outputs identical`, speedup, lower: Math.min(...timings.map((t) => t.lower)) }
+}
+
+// The refusal for changed lines no input runs: the first 8, and how many more.
+function notRunDetail(unrun) {
+  const where = unrun.slice(0, 8).map((u) => `${u.file}:${u.line}${u.code ? `  ${u.code}` : ''}`).join('\n')
+  return `no recorded input runs this changed code, so the gate cannot check it:\n${where}${unrun.length > 8 ? `\n… and ${unrun.length - 8} more lines` : ''}\nChange only code the recorded inputs run.`
 }
 
 // The lines of code a commit adds or changes that no recorded input runs.
