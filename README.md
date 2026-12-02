@@ -290,10 +290,10 @@ Mob/
 │   ├── mob-on-mob/             # Mob refactored behind its own gate: contract, fixtures, runner
 │   └── provider.mjs            # Calls the model API for experiment swarms
 ├── results/
-│   ├── commonmark-speedup/     # Swarm A 2.14× unseen, 0/699 tests broken, 41 landed, 1,463 refused; Swarm B 1.59×, 0/699, 69, 1,240
-│   ├── prettier-speedup/       # 1.01× unseen (within noise), 0/36,796 tests broken, 1 landed, 177 refused
+│   ├── commonmark-speedup/     # 2.14x on unseen files, 0/699 tests broken, 41 landed, 1,463 refused
+│   ├── prettier-speedup/       # 1.01x on unseen files, 0/36,796 tests broken, 1 landed, 177 refused
 │   ├── semver-hermes/          # 0/47,760 unseen differ, 0/23,452 tests broken, 4 landed, 9 refused
-│   ├── nanocode-zstd/          # 1.41× unseen, 0/380 hidden and 0/200k fuzz differ, 100 landed, 1,099 refused
+│   ├── nanocode-zstd/          # 1.41x on unseen files, 0/380 breaks in hidden tests and 0/200k fuzz differ, 100 landed, 1,099 refused
 │   ├── mob-on-mob/             # 0/52 scenarios differ, 0 tests broken, 50 landed, 65 refused (all stale)
 │   └── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
 └── hermes/                     # Plugin for Hermes Agent (in progress)
