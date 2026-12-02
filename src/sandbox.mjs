@@ -60,12 +60,19 @@ export function sandboxProblem() {
 
 // The full path of the python Mob starts (the sandbox may refuse to search
 // PATH for it), and the folders its standard library and packages live in.
+// Prints, one per line: the executable, its three prefixes, and the
+// executable with links resolved.
+const PYTHON_PATHS_SCRIPT = 'import sys,os;print(sys.executable);print(sys.prefix);print(sys.base_prefix);print(sys.exec_prefix);print(os.path.realpath(sys.executable))'
 const pythons = new Map()
+/**
+ * @param {string} python The python command or path Mob starts.
+ * @returns {{ exe: string, dirs: string[] }}
+ */
 export function pythonPaths(python) {
   if (!pythons.has(python)) {
     let found = []
     try {
-      found = execFileSync(python, ['-I', '-c', 'import sys,os;print(sys.executable);print(sys.prefix);print(sys.base_prefix);print(sys.exec_prefix);print(os.path.realpath(sys.executable))'], { encoding: 'utf8' }).trim().split('\n')
+      found = execFileSync(python, ['-I', '-c', PYTHON_PATHS_SCRIPT], { encoding: 'utf8' }).trim().split('\n')
     } catch {}
     const exe = found.at(-1)
     pythons.set(python, { exe: found[0] || python, dirs: unique([...found.slice(1, 4), exe && path.dirname(exe)]) })
