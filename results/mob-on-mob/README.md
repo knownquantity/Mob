@@ -72,4 +72,8 @@ The original Mob and the final main were both run on a cloud Mac (macOS 27, Node
 - **Mob's own tests:** the same 12 pass and 3 fail in both versions, for the same reasons. The swarm broke nothing.
 - **The 3 failures are existing Mac bugs in Mob, not from this run.** (1) On macOS the temp folder sits under `/var`, a link to `/private/var`; the gate's worker is not allowed to read `/var`, so a check or push in a repo under the temp folder crashes with `ERR_ACCESS_DENIED`. Five scenarios that push through a prepared gate hit the same error on the Mac. (2) Projects with a `build` step fail on macOS: the sandbox does not allow running `sh` (`sandbox-exec: execvp() of 'sh' failed`).
 
+Both bugs are now fixed in Mob's main branch. After the fix, all 15 of Mob's tests pass on the Mac, and the 52 scenarios print exactly the same on the Mac as on Linux. On Linux the fix changes none of the 52.
+
+The 50 landed changes (all but the AGENTS.md section, which belonged to the test copy) were applied to Mob's own main, one commit each; the resulting code is byte-identical to the gate's final main.
+
 Files: [`full-run/gate-log.jsonl`](full-run/gate-log.jsonl), [`full-run/status.json`](full-run/status.json), [`full-run/landed/`](full-run/landed/) (one patch per change), [`full-run/hidden-tests.txt`](full-run/hidden-tests.txt).
