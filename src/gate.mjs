@@ -62,6 +62,9 @@ export function exportTree(p, gitDir, sha, repoRoot) {
   return dest
 }
 
+// The Python interpreter a Python project runs with, or null for other languages.
+const pythonOf = (meta) => (meta.language === 'python' ? meta.python ?? process.env.MOB_PYTHON ?? 'python3' : null)
+
 // Compiles one tree with the config's `build` command, once, before any of its
 // outputs are read. It runs in the tree's folder inside the OS sandbox: no
 // network, writes only inside the tree (and an empty /tmp), reads only the
@@ -80,7 +83,7 @@ export function buildTree(meta, tree, from = null) {
       if (fs.existsSync(src) && !fs.existsSync(dest)) fs.cpSync(src, dest, { recursive: true, verbatimSymlinks: true, preserveTimestamps: true })
     }
   }
-  const python = meta.language === 'python' ? meta.python ?? process.env.MOB_PYTHON ?? 'python3' : null
+  const python = pythonOf(meta)
   const env = sandboxEnv({ ...(python && { MOB_PYTHON: pythonPaths(python).exe }), ...b.env })
   const argv = Array.isArray(b.command) ? b.command : ['sh', '-c', b.command]
   const [cmd, args] = meta.sandbox === false ? [argv[0], argv.slice(1)] : sandboxed(argv, { reads: [tree, ...(b.reads ?? [])], writes: [tree], python })
@@ -128,7 +131,7 @@ export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096, sign
   const argv = meta.benchCores && job.mode === 'bench' ? ['taskset', '-c', meta.benchCores, ...node] : node
   // Everything runs inside the operating-system sandbox (src/sandbox.mjs),
   // unless the repo owner turned it off in mob.config.mjs.
-  const python = meta.language === 'python' ? meta.python ?? process.env.MOB_PYTHON ?? 'python3' : null
+  const python = pythonOf(meta)
   const env = sandboxEnv({ ...(job.coverage && { NODE_V8_COVERAGE: job.coverage }), ...(python && { MOB_PYTHON: pythonPaths(python).exe }) })
   const [cmd, ...args] = meta.sandbox === false ? argv : sandboxed(argv, { reads, writes: [job.out, job.coverage].filter(Boolean), python }).flat()
   return new Promise((resolve) => {
