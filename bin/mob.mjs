@@ -67,17 +67,7 @@ Next:
   try { ignored = sh('check-ignore', '--', 'mob.config.mjs', 'mob.inputs.json', 'AGENTS.md') } catch {}
   if (ignored) fail(`.gitignore hides ${ignored.split('\n').join(', ')}; add ${ignored.split('\n').map((f) => `!/${f}`).join(', ')} to .gitignore, then commit`)
   if (sh('status', '--porcelain', '--', 'mob.config.mjs', 'mob.inputs.json')) fail('commit mob.config.mjs (and mob.inputs.json) first; the gate records from the committed version')
-  // One mob init per repo at a time: a second one with --force would delete
-  // the first one's work while it runs.
-  const initLock = path.join(sh('rev-parse', '--absolute-git-dir'), 'mob-init.lock')
-  try { fs.writeFileSync(initLock, String(process.pid), { flag: 'wx' }) } catch {
-    const holder = Number(fs.readFileSync(initLock, 'utf8'))
-    let alive = false
-    try { process.kill(holder, 0); alive = true } catch {}
-    if (alive) fail(`another mob init (process ${holder}) is running in this repository; wait for it or stop it`)
-    fs.writeFileSync(initLock, String(process.pid))
-  }
-  process.on('exit', () => { try { if (fs.readFileSync(initLock, 'utf8') === String(process.pid)) fs.rmSync(initLock) } catch {} })
+  lockInit(sh('rev-parse', '--absolute-git-dir'))
   if (fs.existsSync(p.dir)) {
     if (!flag('force')) fail('.mob/ already exists; pass --force to start over (this clears the gate and its history)')
     fs.rmSync(p.dir, { recursive: true, force: true })
@@ -214,6 +204,21 @@ ${showMark ? mark("Let's Mob.") : "Let's Mob."}
   clone:     git clone -o mob ${p.gate} <dir>  (one copy per agent)
   progress:  mob status${agentsNote}`)
   if (selftest) say(selftestReport(selftest))
+}
+
+// One mob init per repo at a time: a second one with --force would delete
+// the first one's work while it runs. A lock left by a dead process is taken
+// over; the lock is removed when this process exits.
+function lockInit(gitDir) {
+  const initLock = path.join(gitDir, 'mob-init.lock')
+  try { fs.writeFileSync(initLock, String(process.pid), { flag: 'wx' }) } catch {
+    const holder = Number(fs.readFileSync(initLock, 'utf8'))
+    let alive = false
+    try { process.kill(holder, 0); alive = true } catch {}
+    if (alive) fail(`another mob init (process ${holder}) is running in this repository; wait for it or stop it`)
+    fs.writeFileSync(initLock, String(process.pid))
+  }
+  process.on('exit', () => { try { if (fs.readFileSync(initLock, 'utf8') === String(process.pid)) fs.rmSync(initLock) } catch {} })
 }
 
 function selftestReport(t) {
