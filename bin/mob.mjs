@@ -35,11 +35,14 @@ function repoRoot() {
   try { return execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { fail('not inside a git repository') }
 }
 
+/** Runs git in `root` and returns its trimmed stdout; throws if git fails. */
+const gitAt = (root) => (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
+
 async function init() {
   const root = repoRoot()
   const configFile = path.join(root, 'mob.config.mjs')
   const p = mobPaths(path.join(root, '.mob'))
-  const sh = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
+  const sh = gitAt(root)
 
   // Step 1: no config yet. Write the template and the AGENTS.md section.
   if (!fs.existsSync(configFile)) {
@@ -354,7 +357,7 @@ async function check() {
   const meta = readMeta(p)
   const root = repoRoot()
   const rev = process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : 'HEAD'
-  const sh = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
+  const sh = gitAt(root)
   sh('fetch', '--quiet', 'mob')
   const newSha = sh('rev-parse', `${rev}^{commit}`)
   const baseSha = sh('rev-parse', `refs/remotes/mob/${meta.branch}`)
