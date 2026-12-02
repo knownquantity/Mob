@@ -114,6 +114,7 @@ git pull mob main   # landed changes live in the gate; this brings them into the
    Work in <folder>. Land each improvement with `git push mob HEAD:main`; read the Mob section of AGENTS.md first.
    A refused push prints why. Fix it or try another idea; never work around the gate.
    If refused as stale, run `git pull --rebase mob main` and push again.
+   If refused as not-run, the change touched code no recorded input runs; change only code the inputs run.
    Keep pushing small improvements until you run out of ideas.
    ```
 
