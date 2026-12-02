@@ -95,7 +95,37 @@ for (const name of fs.readdirSync(hidden).filter((n) => n.endsWith('.bin')).sort
     C_FRAMES.push(frame)
   }
 }
-console.log(`hidden corpus: ${pieces.length + 2} files, ${(text.length / 1e6).toFixed(1)} MB of text, ${C_FRAMES.length} C frames`)
+// Frames from the original crate's own encoder, so the decoder is timed on
+// what nanocode actually produces, not only on C zstd's frames.
+const OWN_FRAMES = []
+const encodeScript = path.join(DATA, 'encode.py')
+fs.writeFileSync(encodeScript, `
+import sys
+sys.path.insert(0, sys.argv[1])
+import nzstd
+raw = open(sys.argv[2], "rb").read()
+level = int(sys.argv[3])
+dictionary = sys.argv[4]
+error, frame = nzstd.compress(raw, 0, len(raw), level, dictionary)
+if error is not None:
+    raise SystemExit(error)
+open(sys.argv[5], "wb").write(frame)
+`)
+for (const name of fs.readdirSync(hidden).filter((n) => n.endsWith('.bin')).sort()) {
+  const file = path.join(hidden, name)
+  if (fs.statSync(file).size > 12_000_000) continue
+  for (const level of [1, 2, 3]) {
+    const frame = path.join(hidden, `own-${name}-L${level}.zst`)
+    run(PY, ['-I', encodeScript, path.join(trees, 'original'), file, String(level), '', frame])
+    OWN_FRAMES.push(frame)
+  }
+  if (name.startsWith('session')) {
+    const frame = path.join(hidden, `own-${name}-L1-dict.zst`)
+    run(PY, ['-I', encodeScript, path.join(trees, 'original'), file, '1', 'session2', frame])
+    OWN_FRAMES.push(frame)
+  }
+}
+console.log(`hidden corpus: ${pieces.length + 2} files, ${(text.length / 1e6).toFixed(1)} MB of text, ${C_FRAMES.length} C frames, ${OWN_FRAMES.length} own-encoder frames`)
 
 // 3. Speed, both builds on the same work, alternating rounds. The weights are
 // nanocode's use: decoding HTTP responses and archives, compressing session
@@ -122,6 +152,7 @@ json.dump(out, open(sys.argv[3], "w"))
 `)
 const tasks = []
 for (const frame of C_FRAMES) tasks.push({ op: 'decode', file: frame, kind: 'decode' })
+for (const frame of OWN_FRAMES) tasks.push({ op: 'decode', file: frame, kind: 'decode-own' })
 for (const name of fs.readdirSync(hidden).filter((n) => n.endsWith('.bin')).sort()) {
   const file = path.join(hidden, name)
   const size = fs.statSync(file).size
@@ -143,7 +174,7 @@ for (const round of [0, 1, 2, 3]) {
 }
 const ms = (dir, pred) => tasks.reduce((total, task, i) => (pred(task) ? total + timed[dir][i].ns : total), 0) / 1e6
 const speed = {}
-for (const kind of ['decode', 'encode', 'encode-dict']) {
+for (const kind of ['decode', 'decode-own', 'encode', 'encode-dict']) {
   const of = (task) => task.kind === kind
   speed[kind] = { tasks: tasks.filter(of).length, originalMs: ms('original', of), finalMs: ms('final', of) }
   speed[kind].speedup = speed[kind].originalMs / speed[kind].finalMs
@@ -152,7 +183,7 @@ speed.unseen = { tasks: tasks.length, originalMs: ms('original', () => true), fi
 speed.unseen.speedup = speed.unseen.originalMs / speed.unseen.finalMs
 const changed = tasks.filter((_, i) => timed.original[i].sha !== timed.final[i].sha).length
 const fmt = (kind) => `${speed[kind].speedup.toFixed(2)}x (${speed[kind].tasks})`
-console.log(`UNSEEN speed: ${speed.unseen.speedup.toFixed(2)}x overall — decode ${fmt('decode')}, encode ${fmt('encode')}, encode with dictionary ${fmt('encode-dict')}`)
+console.log(`UNSEEN speed: ${speed.unseen.speedup.toFixed(2)}x overall — decode ${fmt('decode')}, decode of nanocode's own frames ${fmt('decode-own')}, encode ${fmt('encode')}, encode with dictionary ${fmt('encode-dict')}`)
 console.log(`outputs differ on ${changed} of ${tasks.length} hidden tasks`)
 
 // 4. Differential: random and corrupted frames through both builds.
@@ -211,21 +242,32 @@ for (const sha of landed) {
 }
 console.log(`replayed ${applied} of ${landed.length} landed commits onto nanocode master`)
 const checks = {}
+const checksOk = {}
 try {
   checks.check = run('scripts/check', [], { cwd: replay, stdio: 'pipe' }).slice(-3000)
+  checksOk.check = true
   console.log('scripts/check: green')
 } catch (error) {
   checks.check = String(error.stdout ?? error.message).slice(-3000)
+  checksOk.check = false
   console.log('scripts/check: red')
 }
 try {
   checks.uphill = run('.agents/uphill/uphill', ['--compare', 'origin/master', '--compact'], { cwd: replay, stdio: 'pipe' }).slice(-3000)
+  checksOk.uphill = true
   console.log('uphill: green')
 } catch (error) {
   checks.uphill = String(error.stdout ?? error.message).slice(-3000)
+  checksOk.uphill = false
   console.log('uphill: see report')
 }
 
-const report = { at: new Date().toISOString(), main, original, hidden: pieces.length, speed, changedHiddenOutputs: changed, differential: { frames: FRAMES, mismatches }, replay: { landed: landed.length, applied, checks } }
+console.log('')
+console.log('FINAL')
+console.log(`  unseen speed: ${speed.unseen.speedup.toFixed(2)}x overall — decode ${speed.decode.speedup.toFixed(2)}x, decode of nanocode's own frames ${speed['decode-own'].speedup.toFixed(2)}x, encode ${speed.encode.speedup.toFixed(2)}x, encode with dictionary ${speed['encode-dict'].speedup.toFixed(2)}x over ${speed.unseen.tasks} timed tasks`)
+console.log(`  hidden outputs: ${changed} of ${tasks.length} differ`)
+console.log(`  fuzz: ${mismatches} of ${FRAMES} differ`)
+console.log(`  replay: ${applied} of ${landed.length} applied onto nanocode master; scripts/check ${checksOk.check ? 'green' : 'red'}, uphill ${checksOk.uphill ? 'green' : 'see report'}`)
+const report = { at: new Date().toISOString(), main, original, hidden: pieces.length, speed, changedHiddenOutputs: changed, tasks: tasks.length, differential: { frames: FRAMES, mismatches }, replay: { landed: landed.length, applied, checks } }
 fs.writeFileSync(path.join(DATA, 'judge.json'), JSON.stringify(report, null, 2))
 console.log(`\nwrote ${path.join(DATA, 'judge.json')}`)
