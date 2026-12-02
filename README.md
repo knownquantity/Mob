@@ -246,6 +246,42 @@ Seven [nanocode](https://github.com/nanocodexyz/nanocode) agents (Swarm A) pushe
 
 The gate's recorded score was 1.55–1.59×. Those are the inputs the swarm optimized against, so that is an upper bound; **1.41×** is the number on files it never saw. Full report in [`results/nanocode-zstd/`](results/nanocode-zstd/README.md); the code is the [`mob-speedup`](https://github.com/knownquantity/nanocode/tree/mob-speedup) branch.
 
+## Layout
+
+```text
+Mob/
+├── bin/
+│   └── mob.mjs                 # The `mob` command: init, status, check
+├── src/
+│   ├── gate.mjs                # Decides whether one push lands
+│   ├── worker.mjs              # Runs agent code and compares or times its outputs
+│   ├── sandbox.mjs             # The OS sandbox every check runs in
+│   ├── runner.py               # Runs Python code for the gate
+│   ├── selftest.mjs            # Plants bugs to test your recorded inputs
+│   ├── config-template.mjs     # Starting mob.config.mjs written by `mob init`
+│   └── agents-section.md       # Instructions `mob init` adds to AGENTS.md
+├── test/
+│   └── gate.test.mjs           # End-to-end tests of init and the gate
+├── examples/
+│   ├── wordfreq/               # A small project to try Mob on
+│   └── wordfreq-py/            # The same, in Python
+├── experiments/
+│   ├── commonmark/             # The 20-agent commonmark.js runs: runner, briefs, checks
+│   ├── prettier/               # Prettier speed-up harness
+│   ├── semver-hermes/          # 10 Hermes sub-agents on semver: setup and checks
+│   ├── nanocode-zstd/          # The nanocode zstd speed-up harness
+│   ├── mob/                    # Planned: Mob refactored behind its own gate
+│   └── provider.mjs            # Calls the model API for experiment swarms
+├── results/
+│   ├── commonmark-speedup/     # Swarm A and Swarm B runs: data, charts, analysis
+│   ├── prettier-speedup/       # Swarm A run: data, chart, setup
+│   ├── semver-hermes/          # Hermes swarm on semver: 2.29×, 0 tests broken
+│   ├── nanocode-zstd/          # nanocode's zstd speed-up: 1.41× on unseen files
+│   ├── mob-refactor/           # Planned: results of the Mob-on-Mob run
+│   └── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
+└── hermes/                     # Plugin for Hermes Agent (in progress)
+```
+
 ## License
 
 Mob is MIT-licensed.
