@@ -7,6 +7,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
+import { SCENARIOS } from './contract/scenarios.mjs'
 
 const [command, workArg, arg] = process.argv.slice(2)
 const WORK = path.resolve(workArg ?? '/home/user/mob-on-mob')
@@ -24,10 +25,10 @@ export const ROLES = [
   { area: 'SKILL.md, README.md and src/agents-section.md', focus: 'wording of the docs agents and users read' }
 ]
 
-export function brief(n, dir, minutes) {
+export function brief(n, dir, minutes, count) {
   const role = ROLES[(n - 1) % ROLES.length]
   return `You are agent ${n} in a small swarm refactoring Mob, a merge gate for agent swarms, behind its own gate.
-Goal: refactor and clean up Mob without changing any behavior: split or simplify functions, remove duplication, add JSDoc types, clarify names and comments. Every recorded output must stay byte-identical: the gate runs ${'49'} scenarios of the Mob CLI (help, errors, init, status, check, pushes through a gate) on your version and compares what it prints, exit codes included.
+Goal: refactor and clean up Mob without changing any behavior: split or simplify functions, remove duplication, add JSDoc types, clarify names and comments. Every recorded output must stay byte-identical: the gate runs ${count} scenarios of the Mob CLI (help, errors, init, status, check, pushes through a gate) on your version and compares what it prints, exit codes included.
 Your area: ${role.area} (${role.focus}). Stay in it, so you do not collide with other agents.
 Work in ${dir}; it is a git clone whose remote \`mob\` is the gate. Read AGENTS.md first.
 Land each change with \`git commit\` and \`git push mob HEAD:main\`. One small change per push. A refused push prints why (lines starting with \`remote: mob:\`); read it, fix it or try another idea. If refused as stale or rejected as behind, run \`git pull --rebase mob main\` and push again. You can try a commit first with \`node ${MOB} check HEAD\`.
@@ -45,7 +46,7 @@ if (command === 'prepare') {
     execFileSync('git', ['clone', '-q', '-o', 'mob', GATE, dir])
     git(dir, 'config', 'user.name', 'Noah McLaughlin')
     git(dir, 'config', 'user.email', 'noahmclaughlin12@gmail.com')
-    fs.writeFileSync(path.join(WORK, 'briefs', `agent-${n}.md`), brief(n, dir, minutes) + '\n')
+    fs.writeFileSync(path.join(WORK, 'briefs', `agent-${n}.md`), brief(n, dir, minutes, SCENARIOS.length) + '\n')
     console.log(`agent ${n}: ${dir} (${ROLES[(n - 1) % ROLES.length].area})`)
   }
 } else if (command === 'report') {

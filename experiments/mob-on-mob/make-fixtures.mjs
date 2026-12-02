@@ -3,6 +3,7 @@
 //   tiny-gate  the same after `mob init --bugs=0`, then one docs-only push
 //              that lands and one wrong-output push that is refused
 //   py         fixtures/py, committed, no gate
+//   slow       fixtures/slow (goal 'faster', a cost knob), committed, no gate
 // Git dates and names are fixed. Absolute paths inside the prepared gate are
 // rewritten to /mob-on-mob-fixtures; build.mjs points them at each scenario's
 // own folder.
@@ -31,7 +32,7 @@ const mob = (cwd, ...args) => {
 }
 const push = (cwd) => spawnSync('git', ['push', 'mob', 'HEAD:main'], { cwd, env, encoding: 'utf8' }).stderr
 
-for (const name of ['tiny', 'py']) {
+for (const name of ['tiny', 'py', 'slow']) {
   fs.cpSync(path.join(HERE, 'fixtures', name), path.join(dir, name), { recursive: true })
   git(path.join(dir, name), 'init', '-q', '-b', 'main')
   git(path.join(dir, name), 'add', '-A')
@@ -59,6 +60,6 @@ for (const file of [path.join(gate, '.mob/meta.json'), path.join(gate, '.git/con
   if (fs.existsSync(file)) fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replaceAll(dir, FIXTURE_ROOT))
 }
 fs.rmSync(path.join(gate, '.mob/lock'), { force: true })
-execFileSync('tar', ['--sort=name', '--mtime=@0', '--owner=0', '--group=0', '--numeric-owner', '-c', '-f', outTar, '-C', dir, 'tiny', 'tiny-gate', 'py'])
+execFileSync('tar', ['--sort=name', '--mtime=@0', '--owner=0', '--group=0', '--numeric-owner', '-c', '-f', outTar, '-C', dir, 'tiny', 'tiny-gate', 'py', 'slow'])
 fs.rmSync(dir, { recursive: true, force: true })
 console.log(`wrote ${outTar} (${fs.statSync(outTar).size} bytes)`)

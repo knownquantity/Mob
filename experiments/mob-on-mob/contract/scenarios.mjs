@@ -8,6 +8,7 @@
 //   tiny-gate  the same project after `mob init --bugs=0`, with one landed
 //              (docs-only) push and one refused push in its log
 //   py         a small Python project with a committed contract
+//   slow       a small JS project with goal 'faster' and a cost knob (WORK)
 // Steps run in order, in `cwd` (default: the fixture's folder, else the temp
 // folder). Only `mob`, `push` and `show` steps are recorded.
 //   { mob: [...args] }            run the candidate CLI
@@ -66,6 +67,11 @@ export const SCENARIOS = [
   { name: 'init: --force over an existing gate', fixture: 'tiny-gate', steps: [{ mob: ['init', '--force', '--bugs=0'] }, { mob: ['status'] }] },
   { name: 'init: self-test', fixture: 'tiny', steps: [{ mob: ['init', '--hunt-ms=200'] }, { mob: ['status', '--json'] }] },
   { name: 'init: python', fixture: 'py', steps: [{ mob: ['init', '--bugs=0'] }, { edit: 'textkit.py', from: '    return n\n', to: '    return n + 0\n' }, ...commit('same'), { mob: ['check'] }, { edit: 'textkit.py', from: 'return lo\n', to: 'return lo - 1\n' }, ...commit('wrong'), { mob: ['check'] }] },
+
+  // Goal 'faster': timing noise at init, a clear speed-up lands, a clear slow-down is refused.
+  { name: 'faster: init, then status', fixture: 'slow', steps: [{ mob: ['init', '--bugs=0'] }, { mob: ['status'] }, { mob: ['status', '--json'] }] },
+  { name: 'faster: a 10x speed-up lands', fixture: 'slow', steps: [{ mob: ['init', '--bugs=0'] }, { edit: 'index.js', from: 'const WORK = 20000', to: 'const WORK = 2000' }, ...commit('less work'), { mob: ['check'] }, { push: true }, { mob: ['status'] }, { mob: ['status', '--json'] }] },
+  { name: 'faster: a 3x slow-down is refused; docs land untimed', fixture: 'slow', steps: [{ mob: ['init', '--bugs=0'] }, { edit: 'index.js', from: 'const WORK = 20000', to: 'const WORK = 60000' }, ...commit('more work'), { push: true }, { git: ['reset', '-q', '--hard', 'HEAD~1'] }, { edit: 'README.md', from: 'A tiny', to: 'A small' }, ...commit('docs'), { push: true }, { mob: ['status', '--json'] }] },
 
   // A prepared gate: status and check.
   { name: 'gate: status', fixture: 'tiny-gate', steps: [{ mob: ['status'] }] },

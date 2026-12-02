@@ -65,13 +65,15 @@ export function normalize(text, dir) {
     .replace(/\bprocess \d+/g, 'process <pid>')
     .replace(/\b\d+(?:\.\d+)? ?ms\b/g, '<ms>')
     .replace(/Node\.js v[\d.]+/g, 'Node.js <version>')
+    // Measured speeds vary from run to run; only whether a push lands is recorded.
+    .replace(/\b\d+\.\d+×/g, '<x>×')
 }
 
 // `mob status --json` holds SHAs and times; keep only the stable fields.
 function stableStatus(stdout) {
   let j
   try { j = JSON.parse(stdout) } catch { return stdout }
-  const keep = { goal: j.goal, inputs: j.inputs, landed: j.landed, refused: j.refused, reasons: j.reasons, speedup: j.speedup, selftest: j.selftest }
+  const keep = { goal: j.goal, inputs: j.inputs, landed: j.landed, refused: j.refused, reasons: j.reasons, speedup: j.speedup == null ? null : j.speedup > 1 ? 'above 1' : 'at most 1', selftest: j.selftest }
   keep.recent = (j.recent ?? []).map((e) => ({ event: e.event, reason: e.reason, subject: e.subject }))
   return JSON.stringify(keep, null, 2) + '\n'
 }

@@ -28,9 +28,14 @@ All five pull duplicated code into one small helper with a JSDoc comment, with n
 
 The trial itself had none. Before it, a hand check with no model ([log](verify-gate-log.jsonl)) showed the gate refusing a one-word help-text change (changed-output, with the exact before/after text) and an edit to the contract (protected), and landing two pure refactors and a docs change.
 
+## After the trial: timing scenarios
+
+The trial's 49 scenarios never used goal `faster`, so Mob's timing code was unchecked. Three scenarios were added (52 total) before the full run. In a check with no model ([log](verify-faster-gate-log.jsonl)), sabotaging the speed decision and dropping the second timing run were both refused; a harmless rename landed.
+
 ## Files
 
 - [`gate-log.jsonl`](gate-log.jsonl), [`status.json`](status.json): the trial gate's log and `mob status --json`
 - [`landed/`](landed/): every landed change, one patch each
 - [`hidden-tests.txt`](hidden-tests.txt): Mob's own tests on the final main
 - [`verify-gate-log.jsonl`](verify-gate-log.jsonl): the hand check before the trial
+- [`verify-faster-gate-log.jsonl`](verify-faster-gate-log.jsonl): the hand check of the timing scenarios
