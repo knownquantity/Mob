@@ -75,6 +75,11 @@ const lastLines = (text, n) => text.trim().split('\n').slice(-n).join('\n')
 // build.cache are copied from `from` (main's built tree) first, so a build
 // can reuse main's compiled dependencies. A command that fails or runs past
 // build.timeoutMs gives { ok: false, reason: 'build-failed' }.
+// What a build may run besides Node and Python: system tools (sh, make, cc)
+// and the toolchains named in build.reads. Only macOS's sandbox limits this;
+// Linux's lets the build run anything it can see.
+const BUILD_EXEC = ['/bin', '/usr/bin', '/usr/sbin', '/usr/libexec', '/usr/local/bin', '/opt/homebrew/bin']
+
 export function buildTree(meta, tree, from = null) {
   const b = meta.build
   const marker = path.join(tree, '.mob-built')
@@ -89,7 +94,7 @@ export function buildTree(meta, tree, from = null) {
   const python = pythonOf(meta)
   const env = sandboxEnv({ ...(python && { MOB_PYTHON: pythonPaths(python).exe }), ...b.env })
   const argv = Array.isArray(b.command) ? b.command : ['sh', '-c', b.command]
-  const [cmd, args] = meta.sandbox === false ? [argv[0], argv.slice(1)] : sandboxed(argv, { reads: [tree, ...(b.reads ?? [])], writes: [tree], python })
+  const [cmd, args] = meta.sandbox === false ? [argv[0], argv.slice(1)] : sandboxed(argv, { reads: [tree, ...(b.reads ?? [])], writes: [tree], python, exec: BUILD_EXEC.concat(tree, b.reads ?? []) })
   const timeoutMs = b.timeoutMs ?? 900000
   return new Promise((resolve) => {
     const child = spawn(cmd, args, { cwd: tree, stdio: ['ignore', 'pipe', 'pipe'], env })
@@ -120,12 +125,16 @@ export function buildTree(meta, tree, from = null) {
 export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096, signal: abort } = {}) {
   fs.mkdirSync(p.jobs, { recursive: true })
   const file = path.join(p.jobs, `job-${process.pid}-${Math.random().toString(36).slice(2, 10)}.json`)
-  // Real paths (no links), so the worker sees and hides the same folder names.
-  for (const key of ['lib', 'current']) if (job[key]) job = { ...job, [key]: fs.realpathSync(job[key]) }
-  const full = { ...job, memoryMb, config: p.config, inputs: p.inputs, expected: p.expected }
+  // Real paths (no links), so the worker sees and hides the same folder
+  // names, and Node's permission model allows them: on macOS the temp folder
+  // is under /var, a link to /private/var, and reading /var is not allowed.
+  const real = (f) => fs.realpathSync(f)
+  for (const key of ['lib', 'current', 'out', 'coverage']) if (job[key]) job = { ...job, [key]: real(job[key]) }
+  const full = { ...job, memoryMb, config: real(p.config), inputs: real(p.inputs), expected: real(p.expected) }
   fs.writeFileSync(file, JSON.stringify(full))
+  const jobFile = real(file)
   const modules = path.join(meta.root, 'node_modules')
-  const reads = [HERE, p.config, p.inputs, p.expected, file, job.lib, job.current, fs.existsSync(modules) ? fs.realpathSync(modules) : null].filter(Boolean)
+  const reads = [real(HERE), full.config, full.inputs, full.expected, jobFile, job.lib, job.current, fs.existsSync(modules) ? real(modules) : null].filter(Boolean)
   const flags = [`--max-old-space-size=${memoryMb}`, '--single-threaded', '--max-semi-space-size=256', '--expose-gc', '--permission', ...reads.map((r) => `--allow-fs-read=${r}`)]
   if (job.mode === 'record') flags.push(`--allow-fs-write=${job.out}`)
   // Python code runs in runner.py processes the worker starts.
@@ -137,7 +146,7 @@ export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096, sign
   // (still inside the OS sandbox).
   const inspector = process.allowedNodeEnvironmentFlags.has('--allow-inspector')
   if (job.coverage) flags.push(...(inspector ? ['--allow-inspector'] : []), `--allow-fs-write=${job.coverage}`)
-  const node = [process.execPath, ...(job.coverage && !inspector ? flags.filter((f) => !/^--(permission|allow-)/.test(f)) : flags), WORKER, file]
+  const node = [process.execPath, ...(job.coverage && !inspector ? flags.filter((f) => !/^--(permission|allow-)/.test(f)) : flags), WORKER, jobFile]
   const argv = meta.benchCores && job.mode === 'bench' ? ['taskset', '-c', meta.benchCores, ...node] : node
   // Everything runs inside the operating-system sandbox (src/sandbox.mjs),
   // unless the repo owner turned it off in mob.config.mjs.

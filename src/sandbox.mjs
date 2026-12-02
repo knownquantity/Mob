@@ -105,9 +105,10 @@ function bwrapCommand(argv, shown, writable) {
  * @param {string[]} options.reads Paths the job may read.
  * @param {string[]} [options.writes] Paths the job may write.
  * @param {string | null} [options.python] The Python the job starts, if any.
+ * @param {string[]} [options.exec] More folders whose programs the job may run (macOS; Linux allows any it can see).
  * @returns {[string, string[]]}
  */
-export function sandboxed(argv, { reads, writes = [], python = null }) {
+export function sandboxed(argv, { reads, writes = [], python = null, exec: extraExec = [] }) {
   const node = real(process.execPath)
   const shown = unique([...reads, node, path.dirname(path.dirname(node)), ...(python ? pythonPaths(python).dirs : [])].map(real))
   const writable = unique(writes.map(real)) // existing files and folders only
@@ -122,7 +123,7 @@ export function sandboxed(argv, { reads, writes = [], python = null }) {
   // Python.app inside its prefix), so its folders are allowed both as named
   // and with links resolved.
   const py = python && pythonPaths(python)
-  const allowed = [node, ...(py ? [py.exe, ...py.dirs] : []), '/usr/bin/python3', '/Library/Developer/CommandLineTools', '/Applications/Xcode.app']
+  const allowed = [node, ...(py ? [py.exe, ...py.dirs] : []), '/usr/bin/python3', '/Library/Developer/CommandLineTools', '/Applications/Xcode.app', ...extraExec]
   const exec = unique([...allowed, ...allowed.map(real)])
   const profile = [
     '(version 1)',

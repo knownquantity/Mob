@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **macOS: repos under the temp folder work.** The temp folder sits under `/var`, a link to `/private/var`, and the gate's checker was not allowed to read `/var`, so checks and pushes there crashed with `ERR_ACCESS_DENIED`. The gate now passes it real paths.
+- **macOS: `build` commands run.** The macOS sandbox let checks run only Node and Python, so a build such as `sh build.sh` failed with `Operation not permitted`. A build may now also run system tools (`/bin`, `/usr/bin` and the like) and programs in the folders it lists in `build.reads`, as on Linux.
+- **Cleaner code, same behavior.** 44 refactors from the Mob-on-Mob run, each landed through Mob's own gate (`results/mob-on-mob/`).
+
 ## 0.2.4
 
 - **A hidden contract is caught.** `mob init` now stops when `.gitignore` hides `mob.config.mjs`, `mob.inputs.json` or `AGENTS.md`, and prints the lines to add. Found by the semver run, where the contract was silently not committed.
