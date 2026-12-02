@@ -335,6 +335,9 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
 
 const brief = ({ file, line, col, from, to, code }) => ({ file, line, col, from, to, code })
 
+// A planted bug the recorded outputs missed but a found input shows.
+const isExposed = (r) => !r.caught && 'input' in r
+
 export async function selfTest(p, meta, { tree, coverageDir, count, huntMs, log = () => {} }) {
   const found = findSites(tree, readCoverage(coverageDir, tree))
   const own = meta.language === 'python' ? parsesInPython(tree, found, meta.python) : found
@@ -345,7 +348,7 @@ export async function selfTest(p, meta, { tree, coverageDir, count, huntMs, log 
   const noBuild = all.filter((r) => r.noBuild).map(brief)
   const results = all.filter((r) => !r.noBuild)
   const rust = results.filter((r) => isRust(r.file))
-  const exposed = results.filter((r) => !r.caught && 'input' in r).map((r) => ({ ...brief(r), input: r.input, expected: r.expected, got: r.got }))
+  const exposed = results.filter(isExposed).map((r) => ({ ...brief(r), input: r.input, expected: r.expected, got: r.got }))
   const seen = new Set()
   const inputsToAdd = []
   for (const r of exposed) { const key = JSON.stringify(r.input); if (!seen.has(key)) { seen.add(key); inputsToAdd.push(r.input) } }
@@ -357,6 +360,6 @@ export async function selfTest(p, meta, { tree, coverageDir, count, huntMs, log 
     unresolved: results.filter((r) => !r.caught && !('input' in r)).map((r) => ({ ...brief(r), reached: r.reached, ...(r.hung ? { hung: true } : {}) })),
     inputsToAdd,
     neverRun: neverRun(tree, coverageDir),
-    ...(meta.build && { rust: { sites: sites.filter((s) => isRust(s.file)).length, planted: rust.length, caught: rust.filter((r) => r.caught).length, exposed: rust.filter((r) => !r.caught && 'input' in r).length, noBuild: noBuild.length }, noBuild })
+    ...(meta.build && { rust: { sites: sites.filter((s) => isRust(s.file)).length, planted: rust.length, caught: rust.filter((r) => r.caught).length, exposed: rust.filter(isExposed).length, noBuild: noBuild.length }, noBuild })
   }
 }
