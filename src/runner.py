@@ -62,6 +62,7 @@ ran = set()
 
 
 def code_lines_of(path):
+    """The line numbers of a Python file that hold code (that can run)."""
     source = open(path, encoding="utf-8").read()
     lines = set()
     stack = [compile(source, path, "exec")]
@@ -118,6 +119,7 @@ BLOCKED = ("socket.", "subprocess.", "os.system", "os.exec", "os.posix_spawn", "
 
 
 def guard(event, args):
+    """Audit hook: refuses blocked events and opening files for writing."""
     if event.startswith(BLOCKED):
         raise PermissionError(f"mob: {event} is not allowed while the gate runs your code")
     if event == "open":
@@ -152,6 +154,7 @@ except BaseException as error:  # a version that does not load gives that as eve
 
 
 def output(value):
+    """A call's result as its output string: as it is, as JSON, or else its repr."""
     if isinstance(value, str):
         return hide_tree(value)
     try:
