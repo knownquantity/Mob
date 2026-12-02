@@ -98,9 +98,15 @@ function bwrapCommand(argv, shown, writable) {
   return ['bwrap', args]
 }
 
-// The command that runs `argv` inside the sandbox. `reads` are paths the job
-// may read, `writes` paths it may write. `python` is the Python the job starts,
-// if any.
+/**
+ * The command that runs `argv` inside the sandbox, as [program, args].
+ * @param {string[]} argv
+ * @param {object} options
+ * @param {string[]} options.reads Paths the job may read.
+ * @param {string[]} [options.writes] Paths the job may write.
+ * @param {string | null} [options.python] The Python the job starts, if any.
+ * @returns {[string, string[]]}
+ */
 export function sandboxed(argv, { reads, writes = [], python = null }) {
   const node = real(process.execPath)
   const shown = unique([...reads, node, path.dirname(path.dirname(node)), ...(python ? pythonPaths(python).dirs : [])].map(real))
