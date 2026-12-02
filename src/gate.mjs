@@ -166,8 +166,10 @@ function crashDetail(p, job, how, err, out) {
 }
 
 const PROTECTED = ['mob.config.mjs', 'mob.inputs.json', '.mob/']
-const isDocs = (file, extra) => /\.(md|markdown|txt)$/i.test(file) || /(^|\/)(LICENSE|AUTHORS|CHANGELOG)[^/]*$/.test(file) || extra.some((rule) => (rule.endsWith('/') ? file.startsWith(rule) : file === rule))
-const isProtected = (file, extra) => [...PROTECTED, ...extra].some((rule) => (rule.endsWith('/') ? file.startsWith(rule) : file === rule))
+// A rule ending in "/" names a folder and everything in it; any other rule names one file.
+const matchesRule = (file, rule) => (rule.endsWith('/') ? file.startsWith(rule) : file === rule)
+const isDocs = (file, extra) => /\.(md|markdown|txt)$/i.test(file) || /(^|\/)(LICENSE|AUTHORS|CHANGELOG)[^/]*$/.test(file) || extra.some((rule) => matchesRule(file, rule))
+const isProtected = (file, extra) => [...PROTECTED, ...extra].some((rule) => matchesRule(file, rule))
 
 // The full gate for `newSha` against main at `baseSha`. `gitDir` holds both
 // commits. Returns { landed, reason, detail, ... }.
