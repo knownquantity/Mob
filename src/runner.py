@@ -25,9 +25,18 @@ import threading
 import time
 
 tree, entry, function = os.path.realpath(sys.argv[1]), sys.argv[2], sys.argv[3]
-coverage_file = sys.argv[sys.argv.index("--coverage") + 1] if "--coverage" in sys.argv else None
-targets = json.loads(sys.argv[sys.argv.index("--targets") + 1]) if "--targets" in sys.argv else None
-memory_mb = int(sys.argv[sys.argv.index("--memory-mb") + 1]) if "--memory-mb" in sys.argv else 0
+
+
+def option(name):
+    """The value after `name` on the command line, or None if it is not given."""
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
+
+
+coverage_file = option("--coverage")
+targets_json = option("--targets")
+targets = json.loads(targets_json) if targets_json is not None else None
+memory_mb_text = option("--memory-mb")
+memory_mb = int(memory_mb_text) if memory_mb_text is not None else 0
 if memory_mb:  # a planted bug can take memory without limit; it gets MemoryError instead
     try:
         import resource
