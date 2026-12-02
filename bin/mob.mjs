@@ -393,7 +393,9 @@ async function check() {
   const p = mobDirHere()
   const meta = readMeta(p)
   const root = repoRoot()
-  const rev = process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : 'HEAD'
+  // `mob check [rev]`: the first argument after check, unless it is a flag.
+  const arg = process.argv[3]
+  const rev = arg && !arg.startsWith('--') ? arg : 'HEAD'
   const sh = gitAt(root)
   sh('fetch', '--quiet', 'mob')
   const newSha = sh('rev-parse', `${rev}^{commit}`)
