@@ -392,7 +392,9 @@ function status() {
   say(`main ${main.slice(0, 7)} · goal: ${meta.goal === 'faster' ? 'identical outputs, faster' : 'identical outputs'} · ${meta.inputs} recorded inputs`)
   if (meta.goal === 'faster') say(`speed: ${speedup.toFixed(2)}× the original`)
   if (summary.selftest) { const t = summary.selftest; say(`self-test: ${t.caught + (t.fixed?.nowCaught ?? 0)} of ${t.planted} planted bugs refused; ${t.unresolved ?? 0} probably change nothing`) }
-  say(`landed: ${landed.length}   refused: ${refused.length}${refused.length ? '  (' + Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n} ${r}`).join(', ') + ')' : ''}`)
+  // Refusal reasons, most frequent first: "(3 stale, 1 not-run)".
+  const byReason = Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n} ${r}`).join(', ')
+  say(`landed: ${landed.length}   refused: ${refused.length}${refused.length ? `  (${byReason})` : ''}`)
   if (summary.recent.length) {
     say('\nrecent:')
     for (const e of summary.recent) say(recentLine(e))
