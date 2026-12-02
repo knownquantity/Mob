@@ -38,6 +38,11 @@ const runners = []
 // name is never a difference.
 const dirs = new Map()
 
+/**
+ * Loads the code in tree `dir`: its entry module, or for Python a runner process.
+ * @param {string} dir
+ * @param {{ coverage?: string, targets?: Record<string, number[]> }} [options] where coverage is written, and the changed lines to watch for
+ */
 async function load(dir, { coverage, targets } = {}) {
   if (PYTHON) return pythonRunner(dir, coverage, targets)
   const lib = await import(pathToFileURL(path.join(dir, config.entry)).href)
@@ -78,6 +83,7 @@ function pythonRunner(dir, coverage, targets) {
 // One output per input. Strings are kept as they are; anything else is stored
 // as JSON. An exception is an output too, so a change cannot turn a throw into
 // a value (or the reverse) without being refused.
+/** @returns {Promise<string>} */
 async function outputOf(lib, input) {
   if (lib.python) return (await lib.call(input)).out
   try {
