@@ -265,6 +265,8 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
   const pool = []
   let next = 0
   let done = 0
+  // Logs a line every tenth of the way (and at the end).
+  const progress = () => { if (++done % every === 0 || done === sites.length) log(`  ${done} of ${sites.length} checked`) }
   // Back to the unplanted build after a Rust bug, so the next check runs the original.
   const rebuild = async (dir) => {
     fs.rmSync(path.join(dir, '.mob-built'), { force: true })
@@ -290,7 +292,7 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
           results[i] = { ...site, noBuild: true }
           fs.writeFileSync(file, source)
           await rebuild(dir)
-          if (++done % every === 0 || done === sites.length) log(`  ${done} of ${sites.length} checked`)
+          progress()
           continue
         }
       }
@@ -314,7 +316,7 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
       results[i] = { ...site, ...result }
       fs.writeFileSync(file, source)
       if (isRust(site.file)) await rebuild(dir)
-      if (++done % every === 0 || done === sites.length) log(`  ${done} of ${sites.length} checked`)
+      progress()
     }
   }
   await Promise.all(Array.from({ length: slots }, (_, k) => slot(k)))
