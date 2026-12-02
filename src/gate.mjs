@@ -150,8 +150,8 @@ export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096, sign
     let err = ''
     child.stdout.on('data', (chunk) => { out += chunk })
     child.stderr.on('data', (chunk) => { err += chunk })
-    const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs)
     const stop = () => child.kill('SIGKILL')
+    const timer = setTimeout(stop, timeoutMs)
     abort?.addEventListener('abort', stop, { once: true })
     child.on('close', (code, signal) => {
       clearTimeout(timer)
