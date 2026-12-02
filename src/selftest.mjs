@@ -83,6 +83,15 @@ function commentAt(line) {
 
 const balanced = (text) => { let depth = 0; for (const ch of text) { depth += '([{'.includes(ch) ? 1 : ')]}'.includes(ch) ? -1 : 0; if (depth < 0) return false } return depth === 0 }
 
+/**
+ * Whether swapping `from` at column `c` of `text` would cut a word in two
+ * (only for word swaps such as `true`, never for operators).
+ * @param {string} text
+ * @param {number} c
+ * @param {string} from
+ */
+const splitsWord = (text, c, from) => /^\w/.test(from) && (/\w/.test(text[c - 1] ?? '') || /\w/.test(text[c + from.length] ?? ''))
+
 // Every place a swap could go, each marked with whether the inputs ran it.
 function findSites(tree, coverage) {
   const sites = []
@@ -108,7 +117,7 @@ function findSites(tree, coverage) {
         for (const [from, to] of cov.python ? PY_SWAPS : SWAPS) {
           for (let c = code.indexOf(from); c !== -1; c = code.indexOf(from, c + 1)) {
             if (insideString(text, c)) continue
-            if (/^\w/.test(from) && (/\w/.test(text[c - 1] ?? '') || /\w/.test(text[c + from.length] ?? ''))) continue
+            if (splitsWord(text, c, from)) continue
             add(c, from, to)
           }
         }
@@ -157,7 +166,7 @@ function rustSites(tree) {
       if (/;\s*$/.test(code) && !/[{}]/.test(code) && !RS_KEEP.test(body) && balanced(body)) add(col, text.slice(col).trimEnd(), '')
       for (const [from, to] of RS_SWAPS) {
         for (let c = code.indexOf(from); c !== -1; c = code.indexOf(from, c + 1)) {
-          if (/^\w/.test(from) && (/\w/.test(code[c - 1] ?? '') || /\w/.test(code[c + from.length] ?? ''))) continue
+          if (splitsWord(code, c, from)) continue
           add(c, from, to)
         }
       }
