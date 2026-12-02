@@ -283,8 +283,9 @@ async function preReceive(mobDir) {
   for (const line of lines) {
     const [oldSha, newSha, ref] = line.split(' ')
     if (ref !== `refs/heads/${meta.branch}`) { tell(`only ${meta.branch} can be pushed here`); process.exit(1) }
-    const subject = (() => { try { return git(p.gate, ['log', '-1', '--format=%s', newSha]) } catch { return '' } })()
-    const author = (() => { try { return git(p.gate, ['log', '-1', '--format=%an', newSha]) } catch { return '' } })()
+    const commitField = (format) => { try { return git(p.gate, ['log', '-1', `--format=${format}`, newSha]) } catch { return '' } }
+    const subject = commitField('%s')
+    const author = commitField('%an')
     const result = await withLock(p, async () => {
       settlePending(p, meta)
       const main = git(p.gate, ['rev-parse', `refs/heads/${meta.branch}`])
