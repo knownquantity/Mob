@@ -270,14 +270,14 @@ Mob/
 │   ├── prettier/               # Prettier speed-up harness
 │   ├── semver-hermes/          # 10 Hermes sub-agents on semver: setup and checks
 │   ├── nanocode-zstd/          # The nanocode zstd speed-up harness
-│   ├── mob/                    # Planned: Mob refactored behind its own gate
+│   ├── mob-on-mob/             # Mob refactored behind its own gate: contract, fixtures, runner
 │   └── provider.mjs            # Calls the model API for experiment swarms
 ├── results/
 │   ├── commonmark-speedup/     # Swarm A and Swarm B runs: data, charts, analysis
 │   ├── prettier-speedup/       # Swarm A run: data, chart, setup
 │   ├── semver-hermes/          # Hermes swarm on semver: 2.29×, 0 tests broken
 │   ├── nanocode-zstd/          # nanocode's zstd speed-up: 1.41× on unseen files
-│   ├── mob-refactor/           # Planned: results of the Mob-on-Mob run
+│   ├── mob-on-mob/             # Mob-on-Mob trial: 2 agents, 5 refactors landed, 0 tests broken
 │   └── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
 └── hermes/                     # Plugin for Hermes Agent (in progress)
 ```
