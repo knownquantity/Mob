@@ -14,7 +14,16 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 
 const SAFE_ENV = ['PATH', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ', 'MOB_PYTHON', 'SYSTEMROOT']
-export const sandboxEnv = (extra = {}) => ({ ...Object.fromEntries(SAFE_ENV.filter((k) => process.env[k] != null).map((k) => [k, process.env[k]])), HOME: os.homedir(), ...extra })
+/**
+ * The environment a sandboxed job gets: the safe variables that are set, HOME,
+ * and `extra` on top.
+ * @param {Record<string, string>} [extra]
+ * @returns {Record<string, string>}
+ */
+export function sandboxEnv(extra = {}) {
+  const safe = SAFE_ENV.filter((k) => process.env[k] != null).map((k) => [k, process.env[k]])
+  return { ...Object.fromEntries(safe), HOME: os.homedir(), ...extra }
+}
 
 const real = (p) => { try { return fs.realpathSync(p) } catch { return null } }
 const unique = (paths) => [...new Set(paths.filter(Boolean))]
