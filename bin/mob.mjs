@@ -296,10 +296,13 @@ function mobDirHere() {
 // A change that passes is only "LANDED" once git has really moved main: the
 // lock passes to git's receive-pack until it exits, and post-receive (which
 // git runs only after the update) logs the landing and tells the pusher.
+/** The "<old> <new> <ref>" lines git passes a receive hook on stdin. */
+const hookLines = () => fs.readFileSync(0, 'utf8').trim().split('\n').filter(Boolean)
+
 async function preReceive(mobDir) {
   const p = mobPaths(mobDir)
   const meta = readMeta(p)
-  const lines = fs.readFileSync(0, 'utf8').trim().split('\n').filter(Boolean)
+  const lines = hookLines()
   const tell = (msg) => { for (const line of String(msg).split('\n')) console.error(`mob: ${line}`) }
   for (const line of lines) {
     const [oldSha, newSha, ref] = line.split(' ')
@@ -355,7 +358,7 @@ function postReceive(mobDir) {
   const p = mobPaths(mobDir)
   const meta = readMeta(p)
   const tell = (msg) => console.error(`mob: ${msg}`)
-  for (const line of fs.readFileSync(0, 'utf8').trim().split('\n').filter(Boolean)) {
+  for (const line of hookLines()) {
     const [oldSha, newSha] = line.split(' ')
     const file = path.join(p.pending, `${newSha}.json`)
     if (!fs.existsSync(file)) continue
