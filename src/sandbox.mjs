@@ -28,6 +28,19 @@ export function sandboxEnv(extra = {}) {
 const real = (p) => { try { return fs.realpathSync(p) } catch { return null } }
 const unique = (paths) => [...new Set(paths.filter(Boolean))]
 
+/**
+ * Why bubblewrap cannot start a sandbox here, or undefined if it can.
+ * @param {string} fix What to do instead, appended to the reason.
+ * @returns {string | undefined}
+ */
+function bwrapProblem(fix) {
+  try { execFileSync('bwrap', ['--ro-bind', '/', '/', '--unshare-all', '--die-with-parent', 'true'], { stdio: 'pipe' }) } catch (error) {
+    return error.code === 'ENOENT'
+      ? `Mob runs agent code in a sandbox, which needs bubblewrap: sudo apt install bubblewrap (or dnf / pacman install bubblewrap). ${fix}`
+      : `bubblewrap is installed but cannot start a sandbox here (${String(error.stderr || error.message).trim().split('\n')[0]}). On Ubuntu 24.04+, unprivileged user namespaces may need enabling. ${fix}`
+  }
+}
+
 let checked = null
 // Whether this machine can run the sandbox; null if yes, else what to do.
 export function sandboxProblem() {
@@ -35,11 +48,7 @@ export function sandboxProblem() {
   const fix = 'Install it, or set sandbox: false in mob.config.mjs to run agent code without it (only for code you trust).'
   try {
     if (process.platform === 'linux') {
-      try { execFileSync('bwrap', ['--ro-bind', '/', '/', '--unshare-all', '--die-with-parent', 'true'], { stdio: 'pipe' }) } catch (error) {
-        checked = error.code === 'ENOENT'
-          ? `Mob runs agent code in a sandbox, which needs bubblewrap: sudo apt install bubblewrap (or dnf / pacman install bubblewrap). ${fix}`
-          : `bubblewrap is installed but cannot start a sandbox here (${String(error.stderr || error.message).trim().split('\n')[0]}). On Ubuntu 24.04+, unprivileged user namespaces may need enabling. ${fix}`
-      }
+      checked = bwrapProblem(fix)
     } else if (process.platform === 'darwin') {
       try { execFileSync('/usr/bin/sandbox-exec', ['-p', '(version 1)(allow default)', '/usr/bin/true'], { stdio: 'pipe' }) } catch { checked = `Mob runs agent code in a sandbox, and /usr/bin/sandbox-exec did not work. ${fix}` }
     } else {
