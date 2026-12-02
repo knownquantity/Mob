@@ -1,0 +1,61 @@
+From de31cda39ccbdc0efc7a1ac9570f1912a51c7efc Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:46:28 +0000
+Subject: [PATCH 51/51] Move gate repository setup out of init into createGate
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ bin/mob.mjs | 30 ++++++++++++++++++------------
+ 1 file changed, 18 insertions(+), 12 deletions(-)
+
+diff --git a/bin/mob.mjs b/bin/mob.mjs
+index f2ac913..f9f69f5 100755
+--- a/bin/mob.mjs
++++ b/bin/mob.mjs
+@@ -184,18 +184,7 @@ Next:
+     noise = { speedup: aa.speedup, lower: aa.lower, msPerPass: aa.currentMs }
+   }
+ 
+-  // The gate repository: a bare copy of main whose hooks run the gate.
+-  execFileSync('git', ['clone', '--bare', '--quiet', '--branch', branch, root, p.gate])
+-  git(p.gate, ['config', 'receive.denyNonFastForwards', 'true'])
+-  git(p.gate, ['config', 'receive.denyDeletes', 'true'])
+-  git(p.gate, ['symbolic-ref', 'HEAD', `refs/heads/${branch}`])
+-  for (const hook of ['pre-receive', 'post-receive']) {
+-    const file = path.join(p.gate, 'hooks', hook)
+-    fs.writeFileSync(file, `#!/bin/sh\nexec "${process.execPath}" "${SELF}" hook ${hook} "${p.dir}"\n`)
+-    fs.chmodSync(file, 0o755)
+-  }
+-  sh('remote', sh('remote').split('\n').includes('mob') ? 'set-url' : 'add', 'mob', p.gate)
+-  sh('fetch', '--quiet', 'mob')
++  createGate(p, root, branch)
+ 
+   appendLog(p, { event: 'init', sha: head, inputs: meta.inputs, throws: recorded.throws, goal, noise, selftest: selftest && { planted: selftest.planted, caught: selftest.caught, exposed: selftest.exposed.length, unresolved: selftest.unresolved.length, fixed: selftest.fixed ?? null, neverRun: selftest.neverRun.length } })
+   const agentsNote = writeAgentsSection(root, goal) ? '\n  AGENTS.md: added the Mob section; commit it and land it through the gate (git push mob HEAD:main) so agents see it' : ''
+@@ -237,6 +226,23 @@ function lockInit(gitDir) {
+   process.on('exit', () => { try { if (fs.readFileSync(initLock, 'utf8') === String(process.pid)) fs.rmSync(initLock) } catch {} })
+ }
+ 
++// The gate repository: a bare copy of main whose hooks run the gate, set up
++// as this repo's `mob` remote.
++function createGate(p, root, branch) {
++  const sh = gitAt(root)
++  execFileSync('git', ['clone', '--bare', '--quiet', '--branch', branch, root, p.gate])
++  git(p.gate, ['config', 'receive.denyNonFastForwards', 'true'])
++  git(p.gate, ['config', 'receive.denyDeletes', 'true'])
++  git(p.gate, ['symbolic-ref', 'HEAD', `refs/heads/${branch}`])
++  for (const hook of ['pre-receive', 'post-receive']) {
++    const file = path.join(p.gate, 'hooks', hook)
++    fs.writeFileSync(file, `#!/bin/sh\nexec "${process.execPath}" "${SELF}" hook ${hook} "${p.dir}"\n`)
++    fs.chmodSync(file, 0o755)
++  }
++  sh('remote', sh('remote').split('\n').includes('mob') ? 'set-url' : 'add', 'mob', p.gate)
++  sh('fetch', '--quiet', 'mob')
++}
++
+ /**
+  * The self-test summary printed at the end of `mob init`.
+  * @param {object} t the self-test result, as saved in .mob/selftest.json
+-- 
+2.55.0
+

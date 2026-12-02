@@ -1,0 +1,39 @@
+From d0cec29dfd04598ef57f3aafe5cf37431eb7a1f9 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:39:47 +0000
+Subject: [PATCH 30/51] Share the subpath rule builder in the macOS profile
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/sandbox.mjs | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/sandbox.mjs b/src/sandbox.mjs
+index e98ebe3..50f7233 100644
+--- a/src/sandbox.mjs
++++ b/src/sandbox.mjs
+@@ -116,6 +116,7 @@ export function sandboxed(argv, { reads, writes = [], python = null }) {
+   // folders and other volumes is denied except for the shown paths; looking up
+   // names (metadata) stays allowed so paths still resolve.
+   const q = (p) => JSON.stringify(p)
++  const subpaths = (paths) => paths.map((p) => `(subpath ${q(p)})`).join(' ')
+   const hidden = unique([os.homedir(), '/Users', '/private/tmp', '/private/var/folders', '/Volumes'].map(real))
+   // Python may exec itself again under another path (a framework build starts
+   // Python.app inside its prefix), so its folders are allowed both as named
+@@ -128,10 +129,10 @@ export function sandboxed(argv, { reads, writes = [], python = null }) {
+     '(deny network*)',
+     '(deny file-write*)',
+     `(allow file-write* (literal "/dev/null") (regex #"^/dev/fd/")${writable.map((p) => ` (subpath ${q(p)})`).join('')})`,
+-    `(deny file-read-data ${hidden.map((p) => `(subpath ${q(p)})`).join(' ')})`,
+-    `(allow file-read-data ${shown.map((p) => `(subpath ${q(p)})`).join(' ')})`,
++    `(deny file-read-data ${subpaths(hidden)})`,
++    `(allow file-read-data ${subpaths(shown)})`,
+     '(deny process-exec*)',
+-    `(allow process-exec* ${exec.map((p) => `(subpath ${q(p)})`).join(' ')})`
++    `(allow process-exec* ${subpaths(exec)})`
+   ].join('\n')
+   return ['/usr/bin/sandbox-exec', ['-p', profile, ...argv]]
+ }
+-- 
+2.55.0
+

@@ -1,0 +1,31 @@
+From f30e950b6df3c95ec614069068dcd168a1d2504f Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:37:11 +0000
+Subject: [PATCH 36/51] Document the fail and flag helpers
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ bin/mob.mjs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/bin/mob.mjs b/bin/mob.mjs
+index 8c43698..78055ae 100755
+--- a/bin/mob.mjs
++++ b/bin/mob.mjs
+@@ -24,7 +24,13 @@ const mark = (beside = '') => {
+   const m = (t) => `\x1b[38;5;190m${t}\x1b[0m`
+   return [m('██▀▀██▀▀████'), m('██  ▀▀  ████') + (beside && `  \x1b[1m${m(beside)}`), m('██      ████')].join('\n')
+ }
++/** Prints `mob: <message>` to stderr and exits with status 1. */
+ const fail = (message) => { console.error(`mob: ${message}`); process.exit(1) }
++/**
++ * Reads `--name` (true) or `--name=value` (the value, as a string) from argv.
++ * @param {string} name
++ * @param {*} fallback returned when the flag is absent
++ */
+ const flag = (name, fallback) => {
+   const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`))
+   if (!hit) return fallback
+-- 
+2.55.0
+

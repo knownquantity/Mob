@@ -1,0 +1,40 @@
+From ff33b4ad430ec8674cf9384af5f793cc6eea4e16 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:43:30 +0000
+Subject: [PATCH 43/51] Share a quiet git helper between repoRoot and
+ mobDirHere
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ bin/mob.mjs | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/bin/mob.mjs b/bin/mob.mjs
+index f0be98b..aa6174e 100755
+--- a/bin/mob.mjs
++++ b/bin/mob.mjs
+@@ -37,8 +37,11 @@ const flag = (name, fallback) => {
+   return hit.includes('=') ? hit.slice(hit.indexOf('=') + 1) : true
+ }
+ 
++/** Runs git with no stdin and stderr hidden; returns trimmed stdout, throws if git fails. */
++const gitQuiet = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
++
+ function repoRoot() {
+-  try { return execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { fail('not inside a git repository') }
++  try { return gitQuiet('rev-parse', '--show-toplevel') } catch { fail('not inside a git repository') }
+ }
+ 
+ /** Runs git in `root` and returns its trimmed stdout; throws if git fails. */
+@@ -281,7 +284,7 @@ function mobDirHere() {
+   let p = mobPaths(path.join(root, '.mob'))
+   if (!fs.existsSync(p.meta)) {
+     let url = ''
+-    try { url = execFileSync('git', ['-C', root, 'remote', 'get-url', 'mob'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch {}
++    try { url = gitQuiet('-C', root, 'remote', 'get-url', 'mob') } catch {}
+     if (url.replace(/\/+$/, '').endsWith('gate.git')) p = mobPaths(path.dirname(path.resolve(root, url.replace(/^file:\/\//, ''))))
+   }
+   if (!fs.existsSync(p.meta)) fail('Mob is not set up here; run `mob init`')
+-- 
+2.55.0
+

@@ -1,0 +1,27 @@
+From de9eadda590c1642542ed33c8d974ee1c810a5bf Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:32:47 +0000
+Subject: [PATCH 09/51] README: fix missing article in the review bottleneck
+ sentence
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/README.md b/README.md
+index 1f3a0b3..46a7889 100644
+--- a/README.md
++++ b/README.md
+@@ -13,7 +13,7 @@
+ 
+ Mob is a merge gate for agent swarms, built around a checker that runs your code. Point a swarm at one repo and let it push straight to main: no pull requests, code review or CI queue. Mob checks every push against a recording of what your code does today, and lands it only if the recorded behavior stays exactly the same (and, if you choose, only if it gets faster). It removes the friction for swarms without giving up correctness, and without a human checking every diff. Bring your own model keys and agents. Mob is not an orchestrator, planner or harness.
+ 
+-Agents now write code faster than developers can review it. We think the answer to review bottleneck isn't better review, but no review. Write down once what "correct" means, in a form a machine can check in seconds, and let that check decide. Every push is judged by running the code, never by a model's opinion or a human reviewing the diff. Wrong changes can't land unnoticed on anything you recorded, so agents can work in parallel, push straight to main, and fail cheaply.
++Agents now write code faster than developers can review it. We think the answer to the review bottleneck isn't better review, but no review. Write down once what "correct" means, in a form a machine can check in seconds, and let that check decide. Every push is judged by running the code, never by a model's opinion or a human reviewing the diff. Wrong changes can't land unnoticed on anything you recorded, so agents can work in parallel, push straight to main, and fail cheaply.
+ 
+ ## Use cases
+ 
+-- 
+2.55.0
+

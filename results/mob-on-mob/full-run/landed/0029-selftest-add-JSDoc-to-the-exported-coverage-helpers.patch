@@ -1,0 +1,55 @@
+From 724ac08b6fed6cb6e95d805ccc998a04fe3a46bc Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:39:58 +0000
+Subject: [PATCH 29/51] selftest: add JSDoc to the exported coverage helpers
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/selftest.mjs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/src/selftest.mjs b/src/selftest.mjs
+index 7820d85..f20d8a4 100644
+--- a/src/selftest.mjs
++++ b/src/selftest.mjs
+@@ -32,6 +32,11 @@ const PY_KEYWORDS = /^(return|raise|def|class|import|from|if|elif|else|for|while
+ // Coverage from the recording run, reduced to the tree's own source files.
+ // JavaScript: V8 ranges and their counts. Python: the lines that ran (from
+ // runner.py) and each function with whether it ran.
++/**
++ * @param {string} dir the folder of coverage JSON files
++ * @param {string} tree the source tree the files are relative to
++ * @returns {Map<string, object>} coverage by file relative to the tree
++ */
+ export function readCoverage(dir, tree) {
+   const files = new Map()
+   for (const name of fs.readdirSync(dir)) {
+@@ -62,6 +67,13 @@ function countAt(functions, offset) {
+   return best ? best.count : 0
+ }
+ 
++/**
++ * Whether the inputs ran the code at `offset` (JavaScript) or on `line` (Python).
++ * @param {object} cov one file's coverage from readCoverage
++ * @param {number} offset
++ * @param {number} line
++ * @returns {boolean}
++ */
+ export const ranAt = (cov, offset, line) => (cov.python ? cov.lines.has(line) : countAt(cov.functions, offset) > 0)
+ 
+ const lineOf = (source, offset) => source.slice(0, offset).split('\n').length
+@@ -200,6 +212,11 @@ function parsesInPython(tree, sites, python) {
+ }
+ 
+ // Named functions the inputs never called, outermost only.
++/**
++ * @param {string} tree
++ * @param {string} coverageDir
++ * @returns {{ file: string, line: number, name: string }[]} sorted by file and line
++ */
+ export function neverRun(tree, coverageDir) {
+   const out = []
+   for (const [file, cov] of readCoverage(coverageDir, tree)) {
+-- 
+2.55.0
+

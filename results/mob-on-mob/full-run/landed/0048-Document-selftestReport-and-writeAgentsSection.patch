@@ -1,0 +1,40 @@
+From 3c48b21cc792ed09925d82cf52dc072385c58adf Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:45:30 +0000
+Subject: [PATCH 48/51] Document selftestReport and writeAgentsSection
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ bin/mob.mjs | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/bin/mob.mjs b/bin/mob.mjs
+index 2603bcc..967642c 100755
+--- a/bin/mob.mjs
++++ b/bin/mob.mjs
+@@ -237,6 +237,11 @@ function lockInit(gitDir) {
+   process.on('exit', () => { try { if (fs.readFileSync(initLock, 'utf8') === String(process.pid)) fs.rmSync(initLock) } catch {} })
+ }
+ 
++/**
++ * The self-test summary printed at the end of `mob init`.
++ * @param {object} t the self-test result, as saved in .mob/selftest.json
++ * @returns {string}
++ */
+ function selftestReport(t) {
+   const site = (m) => `    ${m.file}:${m.line}:${m.col + 1}  ${m.to ? `${m.from.trim()} → ${m.to.trim()}   ${m.code}` : `delete   ${m.code}`}`
+   const show = (x, n) => { const j = JSON.stringify(x); return j.length > n ? j.slice(0, n) + '…' : j }
+@@ -265,6 +270,10 @@ function selftestReport(t) {
+   return lines.join('\n')
+ }
+ 
++/**
++ * Adds or replaces the Mob section in AGENTS.md.
++ * @returns {boolean} whether AGENTS.md changed
++ */
+ function writeAgentsSection(root, goal) {
+   const file = path.join(root, 'AGENTS.md')
+   const section = fs.readFileSync(path.join(SRC, 'agents-section.md'), 'utf8').replace('{{goal}}', goal === 'faster' ? ' and the code gets measurably faster' : '')
+-- 
+2.55.0
+

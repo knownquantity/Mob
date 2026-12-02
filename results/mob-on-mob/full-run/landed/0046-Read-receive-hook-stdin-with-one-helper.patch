@@ -1,0 +1,41 @@
+From ffe694bce61200cf11a0c4affbb5b93ad2ec6a1c Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:44:21 +0000
+Subject: [PATCH 46/51] Read receive-hook stdin with one helper
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ bin/mob.mjs | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/bin/mob.mjs b/bin/mob.mjs
+index aa6174e..2b1f872 100755
+--- a/bin/mob.mjs
++++ b/bin/mob.mjs
+@@ -296,10 +296,13 @@ function mobDirHere() {
+ // A change that passes is only "LANDED" once git has really moved main: the
+ // lock passes to git's receive-pack until it exits, and post-receive (which
+ // git runs only after the update) logs the landing and tells the pusher.
++/** The "<old> <new> <ref>" lines git passes a receive hook on stdin. */
++const hookLines = () => fs.readFileSync(0, 'utf8').trim().split('\n').filter(Boolean)
++
+ async function preReceive(mobDir) {
+   const p = mobPaths(mobDir)
+   const meta = readMeta(p)
+-  const lines = fs.readFileSync(0, 'utf8').trim().split('\n').filter(Boolean)
++  const lines = hookLines()
+   const tell = (msg) => { for (const line of String(msg).split('\n')) console.error(`mob: ${line}`) }
+   for (const line of lines) {
+     const [oldSha, newSha, ref] = line.split(' ')
+@@ -355,7 +358,7 @@ function postReceive(mobDir) {
+   const p = mobPaths(mobDir)
+   const meta = readMeta(p)
+   const tell = (msg) => console.error(`mob: ${msg}`)
+-  for (const line of fs.readFileSync(0, 'utf8').trim().split('\n').filter(Boolean)) {
++  for (const line of hookLines()) {
+     const [oldSha, newSha] = line.split(' ')
+     const file = path.join(p.pending, `${newSha}.json`)
+     if (!fs.existsSync(file)) continue
+-- 
+2.55.0
+

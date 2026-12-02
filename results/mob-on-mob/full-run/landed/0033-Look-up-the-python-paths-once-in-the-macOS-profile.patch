@@ -1,0 +1,27 @@
+From 47bf75918a5e38401f25e3fd8e4ad79d9701dcd6 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:40:40 +0000
+Subject: [PATCH 33/51] Look up the python paths once in the macOS profile
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/sandbox.mjs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/sandbox.mjs b/src/sandbox.mjs
+index 50f7233..81ae4df 100644
+--- a/src/sandbox.mjs
++++ b/src/sandbox.mjs
+@@ -121,7 +121,8 @@ export function sandboxed(argv, { reads, writes = [], python = null }) {
+   // Python may exec itself again under another path (a framework build starts
+   // Python.app inside its prefix), so its folders are allowed both as named
+   // and with links resolved.
+-  const allowed = [node, ...(python ? [pythonPaths(python).exe, ...pythonPaths(python).dirs] : []), '/usr/bin/python3', '/Library/Developer/CommandLineTools', '/Applications/Xcode.app']
++  const py = python && pythonPaths(python)
++  const allowed = [node, ...(py ? [py.exe, ...py.dirs] : []), '/usr/bin/python3', '/Library/Developer/CommandLineTools', '/Applications/Xcode.app']
+   const exec = unique([...allowed, ...allowed.map(real)])
+   const profile = [
+     '(version 1)',
+-- 
+2.55.0
+

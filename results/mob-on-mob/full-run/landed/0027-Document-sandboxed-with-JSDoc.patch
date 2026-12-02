@@ -1,0 +1,36 @@
+From a3a084193cf0a43523241fdd4176de5acf9c5953 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:37:00 +0000
+Subject: [PATCH 27/51] Document sandboxed with JSDoc
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/sandbox.mjs | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/src/sandbox.mjs b/src/sandbox.mjs
+index b77f183..e98ebe3 100644
+--- a/src/sandbox.mjs
++++ b/src/sandbox.mjs
+@@ -98,9 +98,15 @@ function bwrapCommand(argv, shown, writable) {
+   return ['bwrap', args]
+ }
+ 
+-// The command that runs `argv` inside the sandbox. `reads` are paths the job
+-// may read, `writes` paths it may write. `python` is the Python the job starts,
+-// if any.
++/**
++ * The command that runs `argv` inside the sandbox, as [program, args].
++ * @param {string[]} argv
++ * @param {object} options
++ * @param {string[]} options.reads Paths the job may read.
++ * @param {string[]} [options.writes] Paths the job may write.
++ * @param {string | null} [options.python] The Python the job starts, if any.
++ * @returns {[string, string[]]}
++ */
+ export function sandboxed(argv, { reads, writes = [], python = null }) {
+   const node = real(process.execPath)
+   const shown = unique([...reads, node, path.dirname(path.dirname(node)), ...(python ? pythonPaths(python).dirs : [])].map(real))
+-- 
+2.55.0
+

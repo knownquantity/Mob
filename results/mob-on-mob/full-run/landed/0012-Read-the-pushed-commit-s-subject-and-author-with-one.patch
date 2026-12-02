@@ -1,0 +1,30 @@
+From 184e5a97b28dd921cc57c1a956a7832d9b8cfda7 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:31:46 +0000
+Subject: [PATCH 12/51] Read the pushed commit's subject and author with one
+ helper
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ bin/mob.mjs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/bin/mob.mjs b/bin/mob.mjs
+index 3534479..fedd42c 100755
+--- a/bin/mob.mjs
++++ b/bin/mob.mjs
+@@ -283,8 +283,9 @@ async function preReceive(mobDir) {
+   for (const line of lines) {
+     const [oldSha, newSha, ref] = line.split(' ')
+     if (ref !== `refs/heads/${meta.branch}`) { tell(`only ${meta.branch} can be pushed here`); process.exit(1) }
+-    const subject = (() => { try { return git(p.gate, ['log', '-1', '--format=%s', newSha]) } catch { return '' } })()
+-    const author = (() => { try { return git(p.gate, ['log', '-1', '--format=%an', newSha]) } catch { return '' } })()
++    const commitField = (format) => { try { return git(p.gate, ['log', '-1', `--format=${format}`, newSha]) } catch { return '' } }
++    const subject = commitField('%s')
++    const author = commitField('%an')
+     const result = await withLock(p, async () => {
+       settlePending(p, meta)
+       const main = git(p.gate, ['rev-parse', `refs/heads/${meta.branch}`])
+-- 
+2.55.0
+

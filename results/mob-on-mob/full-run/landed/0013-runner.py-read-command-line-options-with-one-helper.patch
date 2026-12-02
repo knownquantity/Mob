@@ -1,0 +1,39 @@
+From 845671dd676573183945365ebf2c8209e30b7f03 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:32:04 +0000
+Subject: [PATCH 13/51] runner.py: read command-line options with one helper
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/runner.py | 15 ++++++++++++---
+ 1 file changed, 12 insertions(+), 3 deletions(-)
+
+diff --git a/src/runner.py b/src/runner.py
+index 6d1eef1..43c82e3 100644
+--- a/src/runner.py
++++ b/src/runner.py
+@@ -25,9 +25,18 @@ import threading
+ import time
+ 
+ tree, entry, function = os.path.realpath(sys.argv[1]), sys.argv[2], sys.argv[3]
+-coverage_file = sys.argv[sys.argv.index("--coverage") + 1] if "--coverage" in sys.argv else None
+-targets = json.loads(sys.argv[sys.argv.index("--targets") + 1]) if "--targets" in sys.argv else None
+-memory_mb = int(sys.argv[sys.argv.index("--memory-mb") + 1]) if "--memory-mb" in sys.argv else 0
++
++
++def option(name):
++    """The value after `name` on the command line, or None if it is not given."""
++    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
++
++
++coverage_file = option("--coverage")
++targets_json = option("--targets")
++targets = json.loads(targets_json) if targets_json is not None else None
++memory_mb_text = option("--memory-mb")
++memory_mb = int(memory_mb_text) if memory_mb_text is not None else 0
+ if memory_mb:  # a planted bug can take memory without limit; it gets MemoryError instead
+     try:
+         import resource
+-- 
+2.55.0
+

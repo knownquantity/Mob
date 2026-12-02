@@ -1,0 +1,46 @@
+From e51d61aee544003dbc29068f38afa80de419e67b Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:34:01 +0000
+Subject: [PATCH 23/51] worker: share the does-not-load refusal between check
+ and bench
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/worker.mjs | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/src/worker.mjs b/src/worker.mjs
+index 2acc0ab..fc4f9ec 100644
+--- a/src/worker.mjs
++++ b/src/worker.mjs
+@@ -99,9 +99,14 @@ async function record() {
+   return { ok: true, inputs: inputs.length, throws: out.filter((s) => s.startsWith('THROWS: ')).length }
+ }
+ 
++// Loads the candidate tree: { lib }, or { refused } when its code does not load.
++async function loadCandidate() {
++  try { return { lib: await load(job.lib) } } catch (error) { return { refused: { ok: false, reason: 'does-not-load', detail: String(error?.message ?? error).slice(0, 300) } } }
++}
++
+ async function check() {
+-  let lib
+-  try { lib = await load(job.lib) } catch (error) { return { ok: false, reason: 'does-not-load', detail: String(error?.message ?? error).slice(0, 300) } }
++  const { lib, refused } = await loadCandidate()
++  if (refused) return refused
+   const expected = JSON.parse(fs.readFileSync(job.expected, 'utf8'))
+   let differing = 0
+   let first = null
+@@ -166,8 +171,8 @@ function signRank(n, alpha) {
+ }
+ 
+ async function bench() {
+-  let candidate
+-  try { candidate = await load(job.lib) } catch (error) { return { ok: false, reason: 'does-not-load', detail: String(error?.message ?? error).slice(0, 300) } }
++  const { lib: candidate, refused } = await loadCandidate()
++  if (refused) return refused
+   const current = await load(job.current)
+   const work = workload()
+   for (let w = 0; w < 3; w++) await pairedPass(current, candidate, work)
+-- 
+2.55.0
+

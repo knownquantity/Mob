@@ -1,0 +1,102 @@
+{
+  "goal": "same",
+  "main": "de31cda39ccbdc0efc7a1ac9570f1912a51c7efc",
+  "inputs": 52,
+  "landed": 51,
+  "refused": 65,
+  "reasons": {
+    "stale": 65
+  },
+  "speedup": null,
+  "selftest": null,
+  "recent": [
+    {
+      "at": "2026-12-02T18:44:55.228Z",
+      "event": "landed",
+      "sha": "db8ee0099fb0060c5d2ba511fe2e1c595fa73498",
+      "base": "9bd0755393b99f2345d82f97058d5ab70b15a7c7",
+      "subject": "worker: JSDoc for load and outputOf",
+      "author": "Noah McLaughlin",
+      "landed": true,
+      "reason": "identical",
+      "detail": "all 52 recorded outputs identical"
+    },
+    {
+      "at": "2026-12-02T18:44:55.274Z",
+      "event": "refused",
+      "sha": "f32c539c0b335ca253843854365f84e5f7c97d88",
+      "base": "9bd0755393b99f2345d82f97058d5ab70b15a7c7",
+      "subject": "Read receive-hook stdin with one helper",
+      "author": "Noah McLaughlin",
+      "landed": false,
+      "reason": "stale",
+      "detail": "another change landed first; git pull --rebase mob main, then push again"
+    },
+    {
+      "at": "2026-12-02T18:45:05.633Z",
+      "event": "landed",
+      "sha": "ffe694bce61200cf11a0c4affbb5b93ad2ec6a1c",
+      "base": "db8ee0099fb0060c5d2ba511fe2e1c595fa73498",
+      "subject": "Read receive-hook stdin with one helper",
+      "author": "Noah McLaughlin",
+      "landed": true,
+      "reason": "identical",
+      "detail": "all 52 recorded outputs identical"
+    },
+    {
+      "at": "2026-12-02T18:45:23.806Z",
+      "event": "landed",
+      "sha": "ad273b93154a1cf7862c6b25963c615b6a38497c",
+      "base": "ffe694bce61200cf11a0c4affbb5b93ad2ec6a1c",
+      "subject": "Look up the gate's main commit with one helper",
+      "author": "Noah McLaughlin",
+      "landed": true,
+      "reason": "identical",
+      "detail": "all 52 recorded outputs identical"
+    },
+    {
+      "at": "2026-12-02T18:45:41.325Z",
+      "event": "landed",
+      "sha": "3c48b21cc792ed09925d82cf52dc072385c58adf",
+      "base": "ad273b93154a1cf7862c6b25963c615b6a38497c",
+      "subject": "Document selftestReport and writeAgentsSection",
+      "author": "Noah McLaughlin",
+      "landed": true,
+      "reason": "identical",
+      "detail": "all 52 recorded outputs identical"
+    },
+    {
+      "at": "2026-12-02T18:45:57.084Z",
+      "event": "landed",
+      "sha": "aa62eafde8f8857528790b07986224dc4cf84295",
+      "base": "3c48b21cc792ed09925d82cf52dc072385c58adf",
+      "subject": "Name the revision argument in mob check",
+      "author": "Noah McLaughlin",
+      "landed": true,
+      "reason": "identical",
+      "detail": "all 52 recorded outputs identical"
+    },
+    {
+      "at": "2026-12-02T18:46:12.941Z",
+      "event": "landed",
+      "sha": "d4cd7989046e584849ce9da98e428439b9941d22",
+      "base": "aa62eafde8f8857528790b07986224dc4cf84295",
+      "subject": "Unfold the self-test line in mob status",
+      "author": "Noah McLaughlin",
+      "landed": true,
+      "reason": "identical",
+      "detail": "all 52 recorded outputs identical"
+    },
+    {
+      "at": "2026-12-02T18:46:38.467Z",
+      "event": "landed",
+      "sha": "de31cda39ccbdc0efc7a1ac9570f1912a51c7efc",
+      "base": "d4cd7989046e584849ce9da98e428439b9941d22",
+      "subject": "Move gate repository setup out of init into createGate",
+      "author": "Noah McLaughlin",
+      "landed": true,
+      "reason": "identical",
+      "detail": "all 52 recorded outputs identical"
+    }
+  ]
+}

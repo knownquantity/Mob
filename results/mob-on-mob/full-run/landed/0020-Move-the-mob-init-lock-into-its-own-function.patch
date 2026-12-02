@@ -1,0 +1,58 @@
+From f7682d0585a3ace560578cb9e7b99ad3faae3f74 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:35:19 +0000
+Subject: [PATCH 20/51] Move the mob init lock into its own function
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ bin/mob.mjs | 27 ++++++++++++++++-----------
+ 1 file changed, 16 insertions(+), 11 deletions(-)
+
+diff --git a/bin/mob.mjs b/bin/mob.mjs
+index aee1082..8c43698 100755
+--- a/bin/mob.mjs
++++ b/bin/mob.mjs
+@@ -67,17 +67,7 @@ Next:
+   try { ignored = sh('check-ignore', '--', 'mob.config.mjs', 'mob.inputs.json', 'AGENTS.md') } catch {}
+   if (ignored) fail(`.gitignore hides ${ignored.split('\n').join(', ')}; add ${ignored.split('\n').map((f) => `!/${f}`).join(', ')} to .gitignore, then commit`)
+   if (sh('status', '--porcelain', '--', 'mob.config.mjs', 'mob.inputs.json')) fail('commit mob.config.mjs (and mob.inputs.json) first; the gate records from the committed version')
+-  // One mob init per repo at a time: a second one with --force would delete
+-  // the first one's work while it runs.
+-  const initLock = path.join(sh('rev-parse', '--absolute-git-dir'), 'mob-init.lock')
+-  try { fs.writeFileSync(initLock, String(process.pid), { flag: 'wx' }) } catch {
+-    const holder = Number(fs.readFileSync(initLock, 'utf8'))
+-    let alive = false
+-    try { process.kill(holder, 0); alive = true } catch {}
+-    if (alive) fail(`another mob init (process ${holder}) is running in this repository; wait for it or stop it`)
+-    fs.writeFileSync(initLock, String(process.pid))
+-  }
+-  process.on('exit', () => { try { if (fs.readFileSync(initLock, 'utf8') === String(process.pid)) fs.rmSync(initLock) } catch {} })
++  lockInit(sh('rev-parse', '--absolute-git-dir'))
+   if (fs.existsSync(p.dir)) {
+     if (!flag('force')) fail('.mob/ already exists; pass --force to start over (this clears the gate and its history)')
+     fs.rmSync(p.dir, { recursive: true, force: true })
+@@ -216,6 +206,21 @@ ${showMark ? mark("Let's Mob.") : "Let's Mob."}
+   if (selftest) say(selftestReport(selftest))
+ }
+ 
++// One mob init per repo at a time: a second one with --force would delete
++// the first one's work while it runs. A lock left by a dead process is taken
++// over; the lock is removed when this process exits.
++function lockInit(gitDir) {
++  const initLock = path.join(gitDir, 'mob-init.lock')
++  try { fs.writeFileSync(initLock, String(process.pid), { flag: 'wx' }) } catch {
++    const holder = Number(fs.readFileSync(initLock, 'utf8'))
++    let alive = false
++    try { process.kill(holder, 0); alive = true } catch {}
++    if (alive) fail(`another mob init (process ${holder}) is running in this repository; wait for it or stop it`)
++    fs.writeFileSync(initLock, String(process.pid))
++  }
++  process.on('exit', () => { try { if (fs.readFileSync(initLock, 'utf8') === String(process.pid)) fs.rmSync(initLock) } catch {} })
++}
++
+ function selftestReport(t) {
+   const site = (m) => `    ${m.file}:${m.line}:${m.col + 1}  ${m.to ? `${m.from.trim()} → ${m.to.trim()}   ${m.code}` : `delete   ${m.code}`}`
+   const show = (x, n) => { const j = JSON.stringify(x); return j.length > n ? j.slice(0, n) + '…' : j }
+-- 
+2.55.0
+

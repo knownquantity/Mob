@@ -1,6 +1,6 @@
-# Mob on Mob: trial
+# Mob on Mob
 
-Two coding agents refactored a private copy of Mob behind Mob's own gate (goal `same`). Setup and contract: [`experiments/mob-on-mob/`](../../experiments/mob-on-mob/README.md).
+Results of the 2-agent trial and the 5-agent full run. In the trial, two coding agents refactored a private copy of Mob behind Mob's own gate (goal `same`). Setup and contract: [`experiments/mob-on-mob/`](../../experiments/mob-on-mob/README.md).
 
 | | Trial |
 |---|---|
@@ -39,3 +39,29 @@ The trial's 49 scenarios never used goal `faster`, so Mob's timing code was unch
 - [`hidden-tests.txt`](hidden-tests.txt): Mob's own tests on the final main
 - [`verify-gate-log.jsonl`](verify-gate-log.jsonl): the hand check before the trial
 - [`verify-faster-gate-log.jsonl`](verify-faster-gate-log.jsonl): the hand check of the timing scenarios
+
+## Full run (5 agents)
+
+Five agents (Amp subagents, Opus 5.5), one area each, on the 52-scenario contract. Stop rules: 6 hours, or 2 hours with no landing, or out of ideas. Every agent stopped because it ran out of ideas, between 10 and 17 minutes after the start (18:29 to 18:46 UTC).
+
+| | Full run |
+|---|---|
+| Changes landed | 50 (44 code, 6 docs), plus the AGENTS.md section |
+| · `bin/mob.mjs` | 15 |
+| · `src/gate.mjs` + `src/worker.mjs` | 13 |
+| · `src/selftest.mjs` + `src/runner.py` | 9 |
+| · `src/sandbox.mjs` | 7 |
+| · `README.md` + `SKILL.md` | 6 |
+| Pushes refused | 65, all stale (another agent landed first; each landed after a rebase) |
+| Refused for changed output | 0 |
+| Code changed | 8 files, +337 −128 lines |
+| Hidden tests on final main | 14 pass, 0 fail, 1 skipped (needs Rust) |
+
+The changes pull repeated code into small helpers, split long functions (`validateConfig`, `createGate`, the init lock), and add JSDoc and comments.
+
+Notes:
+- **No change was refused for its output.** Agents ran `mob check HEAD` before each push and dropped what it would refuse; those tries are not in the gate's log. So the log shows the gate let nothing wrong through, but not how often agents tried something wrong.
+- **Untested code landed.** Two `src/sandbox.mjs` changes edit the macOS branch, which neither the scenarios nor the hidden tests run on this Linux orb. The agent checked them by reading only.
+- **Files agents left alone because the scenarios pin them:** `src/config-template.mjs` and `src/agents-section.md` are copied byte for byte into users' repos, so any edit changes a recorded output.
+
+Files: [`full-run/gate-log.jsonl`](full-run/gate-log.jsonl), [`full-run/status.json`](full-run/status.json), [`full-run/landed/`](full-run/landed/) (one patch per change), [`full-run/hidden-tests.txt`](full-run/hidden-tests.txt).

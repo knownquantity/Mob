@@ -1,0 +1,28 @@
+From aa62eafde8f8857528790b07986224dc4cf84295 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:45:46 +0000
+Subject: [PATCH 49/51] Name the revision argument in mob check
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ bin/mob.mjs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/bin/mob.mjs b/bin/mob.mjs
+index 967642c..4006c76 100755
+--- a/bin/mob.mjs
++++ b/bin/mob.mjs
+@@ -393,7 +393,9 @@ async function check() {
+   const p = mobDirHere()
+   const meta = readMeta(p)
+   const root = repoRoot()
+-  const rev = process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : 'HEAD'
++  // `mob check [rev]`: the first argument after check, unless it is a flag.
++  const arg = process.argv[3]
++  const rev = arg && !arg.startsWith('--') ? arg : 'HEAD'
+   const sh = gitAt(root)
+   sh('fetch', '--quiet', 'mob')
+   const newSha = sh('rev-parse', `${rev}^{commit}`)
+-- 
+2.55.0
+

@@ -1,0 +1,44 @@
+From ebf67ff6ac9f88245cfefd41d5c2715367fce99b Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:30:03 +0000
+Subject: [PATCH 05/51] selftest: share the progress log line in plantAll
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/selftest.mjs | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/selftest.mjs b/src/selftest.mjs
+index 6737f34..154adb2 100644
+--- a/src/selftest.mjs
++++ b/src/selftest.mjs
+@@ -265,6 +265,8 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log
+   const pool = []
+   let next = 0
+   let done = 0
++  // Logs a line every tenth of the way (and at the end).
++  const progress = () => { if (++done % every === 0 || done === sites.length) log(`  ${done} of ${sites.length} checked`) }
+   // Back to the unplanted build after a Rust bug, so the next check runs the original.
+   const rebuild = async (dir) => {
+     fs.rmSync(path.join(dir, '.mob-built'), { force: true })
+@@ -290,7 +292,7 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log
+           results[i] = { ...site, noBuild: true }
+           fs.writeFileSync(file, source)
+           await rebuild(dir)
+-          if (++done % every === 0 || done === sites.length) log(`  ${done} of ${sites.length} checked`)
++          progress()
+           continue
+         }
+       }
+@@ -314,7 +316,7 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log
+       results[i] = { ...site, ...result }
+       fs.writeFileSync(file, source)
+       if (isRust(site.file)) await rebuild(dir)
+-      if (++done % every === 0 || done === sites.length) log(`  ${done} of ${sites.length} checked`)
++      progress()
+     }
+   }
+   await Promise.all(Array.from({ length: slots }, (_, k) => slot(k)))
+-- 
+2.55.0
+

@@ -1,0 +1,35 @@
+From b8177d5868c05e812badb8ddc6e13c1a5385c9b7 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:29:59 +0000
+Subject: [PATCH 03/51] Split sandboxEnv into a documented function
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/sandbox.mjs | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/src/sandbox.mjs b/src/sandbox.mjs
+index f4951bc..d1b78bb 100644
+--- a/src/sandbox.mjs
++++ b/src/sandbox.mjs
+@@ -14,7 +14,16 @@ import path from 'node:path'
+ import { execFileSync } from 'node:child_process'
+ 
+ const SAFE_ENV = ['PATH', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ', 'MOB_PYTHON', 'SYSTEMROOT']
+-export const sandboxEnv = (extra = {}) => ({ ...Object.fromEntries(SAFE_ENV.filter((k) => process.env[k] != null).map((k) => [k, process.env[k]])), HOME: os.homedir(), ...extra })
++/**
++ * The environment a sandboxed job gets: the safe variables that are set, HOME,
++ * and `extra` on top.
++ * @param {Record<string, string>} [extra]
++ * @returns {Record<string, string>}
++ */
++export function sandboxEnv(extra = {}) {
++  const safe = SAFE_ENV.filter((k) => process.env[k] != null).map((k) => [k, process.env[k]])
++  return { ...Object.fromEntries(safe), HOME: os.homedir(), ...extra }
++}
+ 
+ const real = (p) => { try { return fs.realpathSync(p) } catch { return null } }
+ const unique = (paths) => [...new Set(paths.filter(Boolean))]
+-- 
+2.55.0
+

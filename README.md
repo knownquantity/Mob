@@ -277,7 +277,7 @@ Mob/
 │   ├── prettier-speedup/       # Swarm A run: data, chart, setup
 │   ├── semver-hermes/          # Hermes swarm on semver: 2.29×, 0 tests broken
 │   ├── nanocode-zstd/          # nanocode's zstd speed-up: 1.41× on unseen files
-│   ├── mob-on-mob/             # Mob-on-Mob trial: 2 agents, 5 refactors landed, 0 tests broken
+│   ├── mob-on-mob/             # Mob-on-Mob: 5 agents, 50 refactors landed, 0 tests broken
 │   └── js-yaml-trial.md        # Mob on js-yaml, a library not built for it
 └── hermes/                     # Plugin for Hermes Agent (in progress)
 ```

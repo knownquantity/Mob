@@ -1,0 +1,27 @@
+From 86f0e935f3f8aa73ab320f78cf3485e50e68d433 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:37:32 +0000
+Subject: [PATCH 26/51] README: mention protect files among the rules agents
+ can't break
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/README.md b/README.md
+index adb15b0..b9d451b 100644
+--- a/README.md
++++ b/README.md
+@@ -120,7 +120,7 @@ git pull mob main   # landed changes live in the gate; this brings them into the
+ 
+ 8. **Watch it.** In your repo, `mob status` shows the speed, what landed and why the rest was refused. `git pull mob main` brings landed changes into your repo, or run init with `--forward=origin` to push each landed change on to your usual remote automatically.
+ 
+-**Rules agents can't break:** they cannot change `mob.config.mjs` or `.mob/` (the gate refuses those commits), and their code runs in an operating-system sandbox with no network, no writes outside the check's own files, no view of your home folder, and none of your environment variables, so API keys in your shell never reach it. Linux uses bubblewrap; macOS uses its built-in `sandbox-exec`.
++**Rules agents can't break:** they cannot change `mob.config.mjs`, `.mob/` or the files listed in `protect` (the gate refuses those commits), and their code runs in an operating-system sandbox with no network, no writes outside the check's own files, no view of your home folder, and none of your environment variables, so API keys in your shell never reach it. Linux uses bubblewrap; macOS uses its built-in `sandbox-exec`.
+ 
+ `mob init --force` clears the gate and its history, so don't run it while a swarm is pushing.
+ 
+-- 
+2.55.0
+

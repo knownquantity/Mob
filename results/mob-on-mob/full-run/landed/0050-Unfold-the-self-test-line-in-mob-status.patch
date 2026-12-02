@@ -1,0 +1,27 @@
+From d4cd7989046e584849ce9da98e428439b9941d22 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:46:02 +0000
+Subject: [PATCH 50/51] Unfold the self-test line in mob status
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ bin/mob.mjs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/bin/mob.mjs b/bin/mob.mjs
+index 4006c76..f2ac913 100755
+--- a/bin/mob.mjs
++++ b/bin/mob.mjs
+@@ -429,7 +429,8 @@ function status() {
+   if (flag('json')) return say(JSON.stringify(summary, null, 2))
+   say(`main ${main.slice(0, 7)} · goal: ${meta.goal === 'faster' ? 'identical outputs, faster' : 'identical outputs'} · ${meta.inputs} recorded inputs`)
+   if (meta.goal === 'faster') say(`speed: ${speedup.toFixed(2)}× the original`)
+-  if (summary.selftest) { const t = summary.selftest; say(`self-test: ${t.caught + (t.fixed?.nowCaught ?? 0)} of ${t.planted} planted bugs refused; ${t.unresolved ?? 0} probably change nothing`) }
++  const t = summary.selftest
++  if (t) say(`self-test: ${t.caught + (t.fixed?.nowCaught ?? 0)} of ${t.planted} planted bugs refused; ${t.unresolved ?? 0} probably change nothing`)
+   // Refusal reasons, most frequent first: "(3 stale, 1 not-run)".
+   const byReason = Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n} ${r}`).join(', ')
+   say(`landed: ${landed.length}   refused: ${refused.length}${refused.length ? `  (${byReason})` : ''}`)
+-- 
+2.55.0
+

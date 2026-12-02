@@ -1,0 +1,26 @@
+From f5a3a84dd792676bf898824f74e47cdfdb106814 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:33:42 +0000
+Subject: [PATCH 18/51] README: add the not-run line to the swarm brief,
+ matching SKILL.md
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/README.md b/README.md
+index 46a7889..adb15b0 100644
+--- a/README.md
++++ b/README.md
+@@ -114,6 +114,7 @@ git pull mob main   # landed changes live in the gate; this brings them into the
+    Work in <folder>. Land each improvement with `git push mob HEAD:main`; read the Mob section of AGENTS.md first.
+    A refused push prints why. Fix it or try another idea; never work around the gate.
+    If refused as stale, run `git pull --rebase mob main` and push again.
++   If refused as not-run, the change touched code no recorded input runs; change only code the inputs run.
+    Keep pushing small improvements until you run out of ideas.
+    ```
+ 
+-- 
+2.55.0
+

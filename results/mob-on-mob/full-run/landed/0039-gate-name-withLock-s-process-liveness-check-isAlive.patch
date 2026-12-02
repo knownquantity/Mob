@@ -1,0 +1,40 @@
+From 4288089378dde68737f45a0ab4d0ad09d4fe62e3 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:42:52 +0000
+Subject: [PATCH 39/51] gate: name withLock's process-liveness check isAlive
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/gate.mjs | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/src/gate.mjs b/src/gate.mjs
+index a0fe2af..4020f44 100644
+--- a/src/gate.mjs
++++ b/src/gate.mjs
+@@ -295,6 +295,11 @@ async function unrunChanges(p, meta, gitDir, baseSha, newSha, cand, signal) {
+   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+ }
+ 
++// Whether process `pid` still runs (signal 0 checks without signalling it).
++function isAlive(pid) {
++  try { process.kill(pid, 0); return true } catch { return false }
++}
++
+ // Serializes gate runs: one check at a time, so timings never overlap.
+ // When handOff(result) is true, the lock passes to the parent process instead
+ // of being freed: the pre-receive hook hands it to git's receive-pack, so no
+@@ -306,9 +311,7 @@ export async function withLock(p, fn, { handOff } = {}) {
+       break
+     } catch {
+       const holder = Number(fs.readFileSync(p.lock, 'utf8') || 0)
+-      let alive = false
+-      try { process.kill(holder, 0); alive = true } catch {}
+-      if (!alive) { fs.rmSync(p.lock, { force: true }); continue }
++      if (!isAlive(holder)) { fs.rmSync(p.lock, { force: true }); continue }
+       await new Promise((resolve) => setTimeout(resolve, 250))
+     }
+   }
+-- 
+2.55.0
+

@@ -1,0 +1,38 @@
+From d8bd9402580a05bb8133245aa3bfafe269a6f915 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:32:51 +0000
+Subject: [PATCH 17/51] Name and document the python paths probe
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/sandbox.mjs | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/src/sandbox.mjs b/src/sandbox.mjs
+index 5b49ed6..5294f3a 100644
+--- a/src/sandbox.mjs
++++ b/src/sandbox.mjs
+@@ -60,12 +60,19 @@ export function sandboxProblem() {
+ 
+ // The full path of the python Mob starts (the sandbox may refuse to search
+ // PATH for it), and the folders its standard library and packages live in.
++// Prints, one per line: the executable, its three prefixes, and the
++// executable with links resolved.
++const PYTHON_PATHS_SCRIPT = 'import sys,os;print(sys.executable);print(sys.prefix);print(sys.base_prefix);print(sys.exec_prefix);print(os.path.realpath(sys.executable))'
+ const pythons = new Map()
++/**
++ * @param {string} python The python command or path Mob starts.
++ * @returns {{ exe: string, dirs: string[] }}
++ */
+ export function pythonPaths(python) {
+   if (!pythons.has(python)) {
+     let found = []
+     try {
+-      found = execFileSync(python, ['-I', '-c', 'import sys,os;print(sys.executable);print(sys.prefix);print(sys.base_prefix);print(sys.exec_prefix);print(os.path.realpath(sys.executable))'], { encoding: 'utf8' }).trim().split('\n')
++      found = execFileSync(python, ['-I', '-c', PYTHON_PATHS_SCRIPT], { encoding: 'utf8' }).trim().split('\n')
+     } catch {}
+     const exe = found.at(-1)
+     pythons.set(python, { exe: found[0] || python, dirs: unique([...found.slice(1, 4), exe && path.dirname(exe)]) })
+-- 
+2.55.0
+

@@ -1,0 +1,53 @@
+From b15ce80e24dc7b1952615ec8884f50081ba297e8 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:42:17 +0000
+Subject: [PATCH 37/51] gate: JSDoc types for judge and runJob
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/gate.mjs | 22 +++++++++++++++++-----
+ 1 file changed, 17 insertions(+), 5 deletions(-)
+
+diff --git a/src/gate.mjs b/src/gate.mjs
+index e0df1f1..a0fe2af 100644
+--- a/src/gate.mjs
++++ b/src/gate.mjs
+@@ -107,9 +107,16 @@ export function buildTree(meta, tree, from = null) {
+   })
+ }
+ 
+-// Runs one worker job: read access only to the trees it names, the recording,
+-// the config snapshot and the project's dependencies.
+-// `signal` (an AbortSignal) stops the job early; it then gives { ok: false, reason: 'aborted' }.
++/**
++ * Runs one worker job: read access only to the trees it names, the recording,
++ * the config snapshot and the project's dependencies.
++ * `signal` stops the job early; it then gives { ok: false, reason: 'aborted' }.
++ * @param {ReturnType<typeof mobPaths>} p
++ * @param {object} meta the repo's meta.json (see readMeta)
++ * @param {{ mode: string, lib?: string, current?: string, out?: string, coverage?: string, [key: string]: unknown }} job
++ * @param {{ timeoutMs?: number, memoryMb?: number, signal?: AbortSignal }} [limits]
++ * @returns {Promise<{ ok: boolean, reason?: string, detail?: string, [key: string]: unknown }>}
++ */
+ export function runJob(p, meta, job, { timeoutMs = 600000, memoryMb = 4096, signal: abort } = {}) {
+   fs.mkdirSync(p.jobs, { recursive: true })
+   const file = path.join(p.jobs, `job-${process.pid}-${Math.random().toString(36).slice(2, 10)}.json`)
+@@ -174,8 +181,13 @@ const matchesRule = (file, rule) => (rule.endsWith('/') ? file.startsWith(rule)
+ const isDocs = (file, extra) => /\.(md|markdown|txt)$/i.test(file) || /(^|\/)(LICENSE|AUTHORS|CHANGELOG)[^/]*$/.test(file) || extra.some((rule) => matchesRule(file, rule))
+ const isProtected = (file, extra) => [...PROTECTED, ...extra].some((rule) => matchesRule(file, rule))
+ 
+-// The full gate for `newSha` against main at `baseSha`. `gitDir` holds both
+-// commits. Returns { landed, reason, detail, ... }.
++/**
++ * The full gate for `newSha` against main at `baseSha`. `gitDir` holds both
++ * commits.
++ * @param {ReturnType<typeof mobPaths>} p
++ * @param {{ gitDir: string, baseSha: string, newSha: string, log?: (message: string) => void }} options
++ * @returns {Promise<{ landed: boolean, reason: string, detail: string, [key: string]: unknown }>}
++ */
+ export async function judge(p, { gitDir, baseSha, newSha, log = () => {} }) {
+   const meta = readMeta(p)
+   if (baseSha === newSha) return { landed: false, reason: 'no-change', detail: 'the commit is main itself' }
+-- 
+2.55.0
+

@@ -1,0 +1,31 @@
+From 2edf9c406e7af7cd20cc1cc22af84c3bb72b3ef5 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:33:03 +0000
+Subject: [PATCH 11/51] gate: share the file-rule match between isDocs and
+ isProtected
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/gate.mjs | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/gate.mjs b/src/gate.mjs
+index 7969069..e68a4dd 100644
+--- a/src/gate.mjs
++++ b/src/gate.mjs
+@@ -166,8 +166,10 @@ function crashDetail(p, job, how, err, out) {
+ }
+ 
+ const PROTECTED = ['mob.config.mjs', 'mob.inputs.json', '.mob/']
+-const isDocs = (file, extra) => /\.(md|markdown|txt)$/i.test(file) || /(^|\/)(LICENSE|AUTHORS|CHANGELOG)[^/]*$/.test(file) || extra.some((rule) => (rule.endsWith('/') ? file.startsWith(rule) : file === rule))
+-const isProtected = (file, extra) => [...PROTECTED, ...extra].some((rule) => (rule.endsWith('/') ? file.startsWith(rule) : file === rule))
++// A rule ending in "/" names a folder and everything in it; any other rule names one file.
++const matchesRule = (file, rule) => (rule.endsWith('/') ? file.startsWith(rule) : file === rule)
++const isDocs = (file, extra) => /\.(md|markdown|txt)$/i.test(file) || /(^|\/)(LICENSE|AUTHORS|CHANGELOG)[^/]*$/.test(file) || extra.some((rule) => matchesRule(file, rule))
++const isProtected = (file, extra) => [...PROTECTED, ...extra].some((rule) => matchesRule(file, rule))
+ 
+ // The full gate for `newSha` against main at `baseSha`. `gitDir` holds both
+ // commits. Returns { landed, reason, detail, ... }.
+-- 
+2.55.0
+

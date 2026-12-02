@@ -1,0 +1,48 @@
+From efa124300d0a85142b7f9ceec106392cc9565953 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:37:22 +0000
+Subject: [PATCH 24/51] runner.py: record a line that ran in one place
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/runner.py | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/src/runner.py b/src/runner.py
+index 43c82e3..627b14f 100644
+--- a/src/runner.py
++++ b/src/runner.py
+@@ -86,14 +86,18 @@ if coverage_out:
+     def own(path):
+         return path.startswith(tree + os.sep)
+ 
++    def mark(path, line):
++        """Record that a line of the tree's own code ran."""
++        ran.add((path, line))
++        remaining.discard((path, line))
++
+     if hasattr(sys, "monitoring"):
+         mon = sys.monitoring
+         tool = mon.COVERAGE_ID
+ 
+         def on_line(code, line):
+             if own(code.co_filename):
+-                ran.add((code.co_filename, line))
+-                remaining.discard((code.co_filename, line))
++                mark(code.co_filename, line)
+             return mon.DISABLE
+ 
+         mon.use_tool_id(tool, "mob")
+@@ -104,8 +108,7 @@ if coverage_out:
+             if not own(frame.f_code.co_filename):
+                 return None
+             if event == "line":
+-                ran.add((frame.f_code.co_filename, frame.f_lineno))
+-                remaining.discard((frame.f_code.co_filename, frame.f_lineno))
++                mark(frame.f_code.co_filename, frame.f_lineno)
+             return tracer
+ 
+         sys.settrace(tracer)
+-- 
+2.55.0
+

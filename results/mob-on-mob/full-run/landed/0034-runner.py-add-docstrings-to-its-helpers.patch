@@ -1,0 +1,41 @@
+From 46b381fb0bb145eba36fd3ad1aec51ac1e6ba004 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:40:30 +0000
+Subject: [PATCH 34/51] runner.py: add docstrings to its helpers
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/runner.py | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/runner.py b/src/runner.py
+index 627b14f..c59ff1a 100644
+--- a/src/runner.py
++++ b/src/runner.py
+@@ -62,6 +62,7 @@ ran = set()
+ 
+ 
+ def code_lines_of(path):
++    """The line numbers of a Python file that hold code (that can run)."""
+     source = open(path, encoding="utf-8").read()
+     lines = set()
+     stack = [compile(source, path, "exec")]
+@@ -118,6 +119,7 @@ BLOCKED = ("socket.", "subprocess.", "os.system", "os.exec", "os.posix_spawn", "
+ 
+ 
+ def guard(event, args):
++    """Audit hook: refuses blocked events and opening files for writing."""
+     if event.startswith(BLOCKED):
+         raise PermissionError(f"mob: {event} is not allowed while the gate runs your code")
+     if event == "open":
+@@ -152,6 +154,7 @@ except BaseException as error:  # a version that does not load gives that as eve
+ 
+ 
+ def output(value):
++    """A call's result as its output string: as it is, as JSON, or else its repr."""
+     if isinstance(value, str):
+         return hide_tree(value)
+     try:
+-- 
+2.55.0
+

@@ -1,0 +1,40 @@
+From f027c61fedbc98b9ec8f6a46de339d3b70354a18 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 18:41:21 +0000
+Subject: [PATCH 35/51] worker: build probe's found result in one place
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/worker.mjs | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/worker.mjs b/src/worker.mjs
+index 02ab96a..843951e 100644
+--- a/src/worker.mjs
++++ b/src/worker.mjs
+@@ -250,9 +250,11 @@ async function probe() {
+     const b = await outputOf(bugged, c)
+     return a === b ? null : [a, b]
+   }
++  // The result for an input `c` on which the two trees give outputs `a` and `b`.
++  const found = (c, [a, b]) => ({ ok: true, caught: false, found: true, input: c, expected: clip(a, 200), got: clip(b, 200) })
+   for (const c of job.pool ?? []) {
+     const d = await differs(c)
+-    if (d) return { ok: true, caught: false, found: true, input: c, expected: clip(d[0], 200), got: clip(d[1], 200), tries: 0, ms: 0, pool: true }
++    if (d) return { ...found(c, d), tries: 0, ms: 0, pool: true }
+   }
+   const r = rng(job.seed)
+   const pick = (xs) => xs[Math.floor(r() * xs.length)]
+@@ -324,8 +326,7 @@ async function probe() {
+         if (await differs(x)) { c = x; improved = true; break }
+       }
+     }
+-    const [a, b] = await differs(c)
+-    return { ok: true, caught: false, found: true, input: c, expected: clip(a, 200), got: clip(b, 200), tries, ms: Math.round(performance.now() - started) }
++    return { ...found(c, await differs(c)), tries, ms: Math.round(performance.now() - started) }
+   }
+   return { ok: true, caught: false, found: false, tries }
+ }
+-- 
+2.55.0
+
