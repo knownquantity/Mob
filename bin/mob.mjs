@@ -237,6 +237,11 @@ function lockInit(gitDir) {
   process.on('exit', () => { try { if (fs.readFileSync(initLock, 'utf8') === String(process.pid)) fs.rmSync(initLock) } catch {} })
 }
 
+/**
+ * The self-test summary printed at the end of `mob init`.
+ * @param {object} t the self-test result, as saved in .mob/selftest.json
+ * @returns {string}
+ */
 function selftestReport(t) {
   const site = (m) => `    ${m.file}:${m.line}:${m.col + 1}  ${m.to ? `${m.from.trim()} → ${m.to.trim()}   ${m.code}` : `delete   ${m.code}`}`
   const show = (x, n) => { const j = JSON.stringify(x); return j.length > n ? j.slice(0, n) + '…' : j }
@@ -265,6 +270,10 @@ function selftestReport(t) {
   return lines.join('\n')
 }
 
+/**
+ * Adds or replaces the Mob section in AGENTS.md.
+ * @returns {boolean} whether AGENTS.md changed
+ */
 function writeAgentsSection(root, goal) {
   const file = path.join(root, 'AGENTS.md')
   const section = fs.readFileSync(path.join(SRC, 'agents-section.md'), 'utf8').replace('{{goal}}', goal === 'faster' ? ' and the code gets measurably faster' : '')
