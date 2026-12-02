@@ -80,6 +80,24 @@ export function pythonPaths(python) {
   return pythons.get(python)
 }
 
+/**
+ * The bubblewrap command that runs `argv` with the hidden folders replaced by
+ * empty ones, `shown` read-only and `writable` writable.
+ * @param {string[]} argv
+ * @param {string[]} shown
+ * @param {string[]} writable
+ * @returns {[string, string[]]}
+ */
+function bwrapCommand(argv, shown, writable) {
+  const hide = unique([os.homedir(), '/home', '/root', '/tmp', '/var/tmp', '/run', '/var/run', '/mnt', '/media'].map(real)).filter((d) => d !== '/')
+  const args = ['--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc']
+  for (const dir of hide) args.push('--tmpfs', dir)
+  for (const p of shown) args.push('--ro-bind', p, p)
+  for (const p of writable) args.push('--bind', p, p)
+  args.push('--unshare-all', '--die-with-parent', '--new-session', '--', ...argv)
+  return ['bwrap', args]
+}
+
 // The command that runs `argv` inside the sandbox. `reads` are paths the job
 // may read, `writes` paths it may write. `python` is the Python the job starts,
 // if any.
@@ -87,15 +105,7 @@ export function sandboxed(argv, { reads, writes = [], python = null }) {
   const node = real(process.execPath)
   const shown = unique([...reads, node, path.dirname(path.dirname(node)), ...(python ? pythonPaths(python).dirs : [])].map(real))
   const writable = unique(writes.map(real)) // existing files and folders only
-  if (process.platform === 'linux') {
-    const hide = unique([os.homedir(), '/home', '/root', '/tmp', '/var/tmp', '/run', '/var/run', '/mnt', '/media'].map(real)).filter((d) => d !== '/')
-    const args = ['--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc']
-    for (const dir of hide) args.push('--tmpfs', dir)
-    for (const p of shown) args.push('--ro-bind', p, p)
-    for (const p of writable) args.push('--bind', p, p)
-    args.push('--unshare-all', '--die-with-parent', '--new-session', '--', ...argv)
-    return ['bwrap', args]
-  }
+  if (process.platform === 'linux') return bwrapCommand(argv, shown, writable)
   // macOS: later rules win. Reading file contents in the home folder, temp
   // folders and other volumes is denied except for the shown paths; looking up
   // names (metadata) stays allowed so paths still resolve.
