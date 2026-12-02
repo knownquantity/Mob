@@ -24,7 +24,13 @@ const mark = (beside = '') => {
   const m = (t) => `\x1b[38;5;190m${t}\x1b[0m`
   return [m('██▀▀██▀▀████'), m('██  ▀▀  ████') + (beside && `  \x1b[1m${m(beside)}`), m('██      ████')].join('\n')
 }
+/** Prints `mob: <message>` to stderr and exits with status 1. */
 const fail = (message) => { console.error(`mob: ${message}`); process.exit(1) }
+/**
+ * Reads `--name` (true) or `--name=value` (the value, as a string) from argv.
+ * @param {string} name
+ * @param {*} fallback returned when the flag is absent
+ */
 const flag = (name, fallback) => {
   const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`))
   if (!hit) return fallback
