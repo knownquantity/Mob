@@ -69,7 +69,7 @@ Report the numbers to the user in one line ("the inputs caught 84% of planted bu
 
 ## 5. Turn it on for agents
 
-If you committed `AGENTS.md` in step 3 and the goal is `'faster'`, the second `mob init` says nothing about it and there is nothing to do here. If it says it added or changed the Mob section in `AGENTS.md` (it does when the repo already had a `mob.config.mjs` before the first run, or the goal is `'same'`), commit it and land it through the gate: `git add AGENTS.md && git commit -m "Add Mob section to AGENTS.md" && git push mob HEAD:main`. Changes that touch only documentation land without a speed test, so this is quick. From now on, main changes only through the gate.
+If the second `mob init` says nothing about `AGENTS.md`, there is nothing to do here. If it says it added or changed the Mob section (it does when the goal is `'same'`, or when the repo already had a `mob.config.mjs` before the first run), commit it and land it through the gate: `git add AGENTS.md && git commit -m "Add Mob section to AGENTS.md" && git push mob HEAD:main`. Changes that touch only documentation land without a speed test, so this is quick. From now on, main changes only through the gate.
 
 The gate lives in `.mob/`, which `mob init` hides from git through `.git/info/exclude` (it is never committed).
 
