@@ -121,7 +121,8 @@ export function sandboxed(argv, { reads, writes = [], python = null }) {
   // Python may exec itself again under another path (a framework build starts
   // Python.app inside its prefix), so its folders are allowed both as named
   // and with links resolved.
-  const allowed = [node, ...(python ? [pythonPaths(python).exe, ...pythonPaths(python).dirs] : []), '/usr/bin/python3', '/Library/Developer/CommandLineTools', '/Applications/Xcode.app']
+  const py = python && pythonPaths(python)
+  const allowed = [node, ...(py ? [py.exe, ...py.dirs] : []), '/usr/bin/python3', '/Library/Developer/CommandLineTools', '/Applications/Xcode.app']
   const exec = unique([...allowed, ...allowed.map(real)])
   const profile = [
     '(version 1)',
