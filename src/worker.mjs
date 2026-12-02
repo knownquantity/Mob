@@ -23,6 +23,8 @@ const job = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
 const config = (await import(pathToFileURL(job.config).href)).default
 const inputs = JSON.parse(fs.readFileSync(job.inputs, 'utf8'))
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] }
+// The message of anything thrown: an Error's message, or the value itself as text.
+const errorText = (error) => String(error?.message ?? error)
 const clip = (s, n = 600) => (s.length > n ? s.slice(0, n) + `… (${s.length} chars)` : s)
 
 const PYTHON = config.language === 'python'
@@ -80,7 +82,7 @@ async function outputOf(lib, input) {
     const value = await config.run(lib, input)
     return hideTree(typeof value === 'string' ? value : JSON.stringify(value) ?? 'undefined', lib)
   } catch (error) {
-    return `THROWS: ${hideTree(String(error?.message ?? error), lib).slice(0, 200)}`
+    return `THROWS: ${hideTree(errorText(error), lib).slice(0, 200)}`
   }
 }
 
@@ -101,7 +103,7 @@ async function record() {
 
 // Loads the candidate tree: { lib }, or { refused } when its code does not load.
 async function loadCandidate() {
-  try { return { lib: await load(job.lib) } } catch (error) { return { refused: { ok: false, reason: 'does-not-load', detail: String(error?.message ?? error).slice(0, 300) } } }
+  try { return { lib: await load(job.lib) } } catch (error) { return { refused: { ok: false, reason: 'does-not-load', detail: errorText(error).slice(0, 300) } } }
 }
 
 async function check() {
