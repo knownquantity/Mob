@@ -296,6 +296,9 @@ function mobDirHere() {
 // A change that passes is only "LANDED" once git has really moved main: the
 // lock passes to git's receive-pack until it exits, and post-receive (which
 // git runs only after the update) logs the landing and tells the pusher.
+/** The commit the gate's main branch points at now. */
+const gateMain = (p, meta) => git(p.gate, ['rev-parse', `refs/heads/${meta.branch}`])
+
 /** The "<old> <new> <ref>" lines git passes a receive hook on stdin. */
 const hookLines = () => fs.readFileSync(0, 'utf8').trim().split('\n').filter(Boolean)
 
@@ -312,7 +315,7 @@ async function preReceive(mobDir) {
     const author = commitField('%an')
     const result = await withLock(p, async () => {
       settlePending(p, meta)
-      const main = git(p.gate, ['rev-parse', `refs/heads/${meta.branch}`])
+      const main = gateMain(p, meta)
       if (oldSha !== main) return { landed: false, reason: 'stale', detail: 'another change landed first; git pull --rebase mob main, then push again' }
       tell(`checking ${newSha.slice(0, 7)}…`)
       let judged
@@ -343,7 +346,7 @@ const firstDifference = (first) => `first difference: input #${first.input} ${fi
 // never moved main to it; it is logged as refused, not landed.
 function settlePending(p, meta) {
   if (!fs.existsSync(p.pending)) return
-  const main = git(p.gate, ['rev-parse', `refs/heads/${meta.branch}`])
+  const main = gateMain(p, meta)
   for (const file of fs.readdirSync(p.pending)) {
     const entry = JSON.parse(fs.readFileSync(path.join(p.pending, file), 'utf8'))
     fs.rmSync(path.join(p.pending, file), { force: true })
@@ -410,7 +413,7 @@ function status() {
   const reasons = {}
   for (const e of refused) reasons[e.reason] = (reasons[e.reason] ?? 0) + 1
   const speedup = landed.reduce((x, e) => x * (e.speedup ?? 1), 1)
-  const main = git(p.gate, ['rev-parse', `refs/heads/${meta.branch}`])
+  const main = gateMain(p, meta)
   const summary = { goal: meta.goal, main, inputs: meta.inputs, landed: landed.length, refused: refused.length, reasons, speedup: meta.goal === 'faster' ? Number(speedup.toFixed(3)) : null, selftest: log.find((e) => e.event === 'init')?.selftest ?? null, recent: log.filter((e) => e.event !== 'init').slice(-8) }
   if (flag('json')) return say(JSON.stringify(summary, null, 2))
   say(`main ${main.slice(0, 7)} · goal: ${meta.goal === 'faster' ? 'identical outputs, faster' : 'identical outputs'} · ${meta.inputs} recorded inputs`)
