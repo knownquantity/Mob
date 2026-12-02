@@ -1,0 +1,51 @@
+From 5def8f3a336b2571c13833b43df7fefce12a01fa Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 13:14:37 +0000
+Subject: [PATCH 2/6] Share the first-difference message between check and
+ pre-receive
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ bin/mob.mjs | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/bin/mob.mjs b/bin/mob.mjs
+index 2e3d9aa..8b871a6 100755
+--- a/bin/mob.mjs
++++ b/bin/mob.mjs
+@@ -301,13 +301,22 @@ async function preReceive(mobDir) {
+       appendLog(p, { event: 'refused', sha: newSha, base: oldSha, subject, author, ...result })
+       fs.rmSync(path.join(p.trees, newSha), { recursive: true, force: true })
+       tell(`REFUSED (${result.reason}): ${result.detail}`)
+-      if (result.first) tell(`first difference: input #${result.first.input} ${result.first.given}\n  expected: ${result.first.expected}\n  got:      ${result.first.got}`)
++      if (result.first) tell(firstDifference(result.first))
+       process.exit(1)
+     }
+     tell('passed every check; updating main…')
+   }
+ }
+ 
++/**
++ * Describes the first input whose output changed, for refusal messages.
++ * @param {{ input: number, given: string, expected: string, got: string }} first
++ * @returns {string}
++ */
++function firstDifference(first) {
++  return `first difference: input #${first.input} ${first.given}\n  expected: ${first.expected}\n  got:      ${first.got}`
++}
++
+ // A change still pending once receive-pack has exited passed the gate, but git
+ // never moved main to it; it is logged as refused, not landed.
+ function settlePending(p, meta) {
+@@ -358,7 +367,7 @@ async function check() {
+   const result = await withLock(p, () => judge(p, { gitDir: sh('rev-parse', '--absolute-git-dir'), baseSha, newSha, log: (m) => console.error(`mob: ${m}`) }))
+   if (!result.landed && newSha !== baseSha) fs.rmSync(path.join(p.trees, newSha), { recursive: true, force: true })
+   say(result.landed ? `WOULD LAND: ${result.detail}` : `WOULD BE REFUSED (${result.reason}): ${result.detail}`)
+-  if (result.first) say(`first difference: input #${result.first.input} ${result.first.given}\n  expected: ${result.first.expected}\n  got:      ${result.first.got}`)
++  if (result.first) say(firstDifference(result.first))
+   process.exitCode = result.landed ? 0 : 1
+ }
+ 
+-- 
+2.55.0
+

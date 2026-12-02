@@ -1,0 +1,32 @@
+From cfbb74be0f1840f4d6203cb5b97549877f504841 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 13:13:36 +0000
+Subject: [PATCH 1/6] Add Mob section to AGENTS.md
+
+---
+ AGENTS.md | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+ create mode 100644 AGENTS.md
+
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..5e1fb4b
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,13 @@
++<!-- mob:start -->
++## Landing changes: Mob
++
++This repo's main branch is guarded by Mob (https://mob.computer). There is no code review and there are no pull requests: push straight to main through the gate.
++
++- Work in a clone whose remote is named `mob` (`git clone -o mob <path to .mob/gate.git>`), or in this repo, which already has it.
++- Push: `git push mob HEAD:main`. Mob runs every recorded input through your commit, and lands it only if every output stays byte-identical.
++- If the push is refused, the reason is printed in the push output (lines starting with `remote: mob:`). Fix it or try a different idea. Do not try to work around the gate.
++- Only change code the recorded inputs run. A push that changes code no input runs is refused as `not-run`, because no output could show it is wrong.
++- If the push is refused as `stale`, another change landed first: `git pull --rebase mob main`, then push again.
++- Check a commit without landing it: `mob check HEAD`. See progress: `mob status`.
++- Never edit `mob.config.mjs` or anything under `.mob/`; the gate refuses those changes.
++<!-- mob:end -->
+-- 
+2.55.0
+

@@ -1,0 +1,36 @@
+From 2f0ac43679b3233afd9694f7c33fdaec5a0bbbe9 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 13:14:39 +0000
+Subject: [PATCH 3/6] Share the file-rule matcher between isDocs and
+ isProtected
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/gate.mjs | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/src/gate.mjs b/src/gate.mjs
+index 4d3049a..997c264 100644
+--- a/src/gate.mjs
++++ b/src/gate.mjs
+@@ -163,8 +163,15 @@ function crashDetail(p, job, how, err, out) {
+ }
+ 
+ const PROTECTED = ['mob.config.mjs', 'mob.inputs.json', '.mob/']
+-const isDocs = (file, extra) => /\.(md|markdown|txt)$/i.test(file) || /(^|\/)(LICENSE|AUTHORS|CHANGELOG)[^/]*$/.test(file) || extra.some((rule) => (rule.endsWith('/') ? file.startsWith(rule) : file === rule))
+-const isProtected = (file, extra) => [...PROTECTED, ...extra].some((rule) => (rule.endsWith('/') ? file.startsWith(rule) : file === rule))
++/**
++ * Whether `file` matches one of `rules`: a rule ending in `/` names a folder
++ * (and everything under it), any other rule names one file exactly.
++ * @param {string} file
++ * @param {string[]} rules
++ */
++const matchesAny = (file, rules) => rules.some((rule) => (rule.endsWith('/') ? file.startsWith(rule) : file === rule))
++const isDocs = (file, extra) => /\.(md|markdown|txt)$/i.test(file) || /(^|\/)(LICENSE|AUTHORS|CHANGELOG)[^/]*$/.test(file) || matchesAny(file, extra)
++const isProtected = (file, extra) => matchesAny(file, [...PROTECTED, ...extra])
+ 
+ // The full gate for `newSha` against main at `baseSha`. `gitDir` holds both
+ // commits. Returns { landed, reason, detail, ... }.
+-- 
+2.55.0
+

@@ -1,0 +1,46 @@
+From 8374051d862e755ded74150db4a4c308da78c382 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 13:14:48 +0000
+Subject: [PATCH 4/6] Share the git runner between init and check
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ bin/mob.mjs | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/bin/mob.mjs b/bin/mob.mjs
+index 8b871a6..c1bb49f 100755
+--- a/bin/mob.mjs
++++ b/bin/mob.mjs
+@@ -35,11 +35,18 @@ function repoRoot() {
+   try { return execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { fail('not inside a git repository') }
+ }
+ 
++/**
++ * Returns a runner for git commands in `root` that yields trimmed stdout.
++ * @param {string} root
++ * @returns {(...args: string[]) => string}
++ */
++const gitIn = (root) => (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
++
+ async function init() {
+   const root = repoRoot()
+   const configFile = path.join(root, 'mob.config.mjs')
+   const p = mobPaths(path.join(root, '.mob'))
+-  const sh = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
++  const sh = gitIn(root)
+ 
+   // Step 1: no config yet. Write the template and the AGENTS.md section.
+   if (!fs.existsSync(configFile)) {
+@@ -360,7 +367,7 @@ async function check() {
+   const meta = readMeta(p)
+   const root = repoRoot()
+   const rev = process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : 'HEAD'
+-  const sh = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
++  const sh = gitIn(root)
+   sh('fetch', '--quiet', 'mob')
+   const newSha = sh('rev-parse', `${rev}^{commit}`)
+   const baseSha = sh('rev-parse', `refs/remotes/mob/${meta.branch}`)
+-- 
+2.55.0
+

@@ -1,0 +1,43 @@
+From 7b52dc00097ea98c6352341e1418c9c6afef82b8 Mon Sep 17 00:00:00 2001
+From: Noah McLaughlin <noahmclaughlin12@gmail.com>
+Date: Wed, 2 Dec 2026 13:14:59 +0000
+Subject: [PATCH 5/6] Share the does-not-load refusal in worker check and bench
+
+Amp-Thread-ID: https://ampcode.com/threads/T-01a23384-27d3-77ed-8ab7-639639eb06a8
+---
+ src/worker.mjs | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/src/worker.mjs b/src/worker.mjs
+index 2acc0ab..b30428d 100644
+--- a/src/worker.mjs
++++ b/src/worker.mjs
+@@ -99,9 +99,15 @@ async function record() {
+   return { ok: true, inputs: inputs.length, throws: out.filter((s) => s.startsWith('THROWS: ')).length }
+ }
+ 
++/**
++ * The refusal for a candidate tree whose code fails to load.
++ * @param {unknown} error
++ */
++const doesNotLoad = (error) => ({ ok: false, reason: 'does-not-load', detail: String(error?.message ?? error).slice(0, 300) })
++
+ async function check() {
+   let lib
+-  try { lib = await load(job.lib) } catch (error) { return { ok: false, reason: 'does-not-load', detail: String(error?.message ?? error).slice(0, 300) } }
++  try { lib = await load(job.lib) } catch (error) { return doesNotLoad(error) }
+   const expected = JSON.parse(fs.readFileSync(job.expected, 'utf8'))
+   let differing = 0
+   let first = null
+@@ -167,7 +173,7 @@ function signRank(n, alpha) {
+ 
+ async function bench() {
+   let candidate
+-  try { candidate = await load(job.lib) } catch (error) { return { ok: false, reason: 'does-not-load', detail: String(error?.message ?? error).slice(0, 300) } }
++  try { candidate = await load(job.lib) } catch (error) { return doesNotLoad(error) }
+   const current = await load(job.current)
+   const work = workload()
+   for (let w = 0; w < 3; w++) await pairedPass(current, candidate, work)
+-- 
+2.55.0
+
