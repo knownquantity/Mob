@@ -246,6 +246,22 @@ Seven [nanocode](https://github.com/nanocodexyz/nanocode) agents (Swarm A) pushe
 
 The gate's recorded score was 1.55–1.59×. Those are the inputs the swarm optimized against, so that is an upper bound; **1.41×** is the number on files it never saw. Full report in [`results/nanocode-zstd/`](results/nanocode-zstd/README.md); the code is the [`mob-speedup`](https://github.com/knownquantity/nanocode/tree/mob-speedup) branch.
 
+### Mob on Mob (refactor)
+
+Swarm refactoring of a private copy of Mob itself, behind Mob's own gate, with goal `same`. The gate replayed 52 recorded runs of the Mob command-line tool (help, errors, `init`, `status`, `check`, real pushes, speed-ups and slow-downs) and required every one to print exactly the same. Mob's own tests were hidden from the swarm and used only at the end.
+
+| | Swarm A |
+|---|---|
+| Changes landed | 50 (44 code, 6 docs) |
+| Changes refused | 65 |
+| · clashed with a newer main | 65 |
+| · changed the output | 0 |
+| Mob's own tests broken (of 14) | **0** |
+
+The changes move repeated code into shared helpers, split long functions and add comments. Agents tested each change with `mob check` before pushing, so attempts that would have been refused never reached the gate. Two changes touch macOS-only code that neither the gate nor the tests ran. To nest Mob inside its own gate, the outer sandbox was off.
+
+Full report in [`results/mob-on-mob/`](results/mob-on-mob/README.md).
+
 ## Layout
 
 ```text
