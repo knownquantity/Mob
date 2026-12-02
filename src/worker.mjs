@@ -1,11 +1,13 @@
 // Runs one gate job in a child process, inside the OS sandbox (sandbox.mjs)
 // and under Node's permission model: it may read only the files the job names,
-// and may not write, spawn processes or use the network. Candidate code is untrusted and may hang or crash, so the parent
-// enforces a timeout. Usage: node worker.mjs <job.json>; prints one JSON line.
+// and may not write, spawn processes or use the network. Candidate code is
+// untrusted and may hang or crash, so the parent enforces a timeout.
+// Usage: node worker.mjs <job.json>; prints one JSON line.
 //   record: run every recorded input through a tree and write the outputs
 //   check:  run every input through a candidate tree and compare with the record
 //   bench:  paired timing of the candidate tree against the current main tree
 //   probe:  the self-test's check of one planted bug (see selftest.mjs)
+//   cover:  run the inputs with coverage on, for the gate's check that changed code is run
 // Python projects run in runner.py processes, one per version of the code;
 // this worker sends them inputs and compares and times their answers.
 import fs from 'node:fs'
