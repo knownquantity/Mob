@@ -248,6 +248,8 @@ function literals(source) {
   return [...out].slice(0, 500)
 }
 
+// Up to `count` sites, picked with a fixed seed so every run picks the same
+// ones, in file, line and column order.
 function sample(sites, count) {
   if (count >= sites.length) return sites
   let seed = 7
@@ -258,6 +260,8 @@ function sample(sites, count) {
   return picked.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.col - b.col)
 }
 
+// The source with the site's bug planted: `from` at its line and column
+// replaced with `to`.
 function plant(source, site) {
   const lines = source.split('\n')
   const text = lines[site.line - 1]
@@ -353,6 +357,7 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
   return results
 }
 
+// The fields of a site the report shows.
 const brief = ({ file, line, col, from, to, code }) => ({ file, line, col, from, to, code })
 
 // A planted bug the recorded outputs missed but a found input shows.
