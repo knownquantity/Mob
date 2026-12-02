@@ -301,12 +301,15 @@ async function preReceive(mobDir) {
       appendLog(p, { event: 'refused', sha: newSha, base: oldSha, subject, author, ...result })
       fs.rmSync(path.join(p.trees, newSha), { recursive: true, force: true })
       tell(`REFUSED (${result.reason}): ${result.detail}`)
-      if (result.first) tell(`first difference: input #${result.first.input} ${result.first.given}\n  expected: ${result.first.expected}\n  got:      ${result.first.got}`)
+      if (result.first) tell(firstDifference(result.first))
       process.exit(1)
     }
     tell('passed every check; updating main…')
   }
 }
+
+/** The first input whose output changed, as shown to the pusher. */
+const firstDifference = (first) => `first difference: input #${first.input} ${first.given}\n  expected: ${first.expected}\n  got:      ${first.got}`
 
 // A change still pending once receive-pack has exited passed the gate, but git
 // never moved main to it; it is logged as refused, not landed.
@@ -358,7 +361,7 @@ async function check() {
   const result = await withLock(p, () => judge(p, { gitDir: sh('rev-parse', '--absolute-git-dir'), baseSha, newSha, log: (m) => console.error(`mob: ${m}`) }))
   if (!result.landed && newSha !== baseSha) fs.rmSync(path.join(p.trees, newSha), { recursive: true, force: true })
   say(result.landed ? `WOULD LAND: ${result.detail}` : `WOULD BE REFUSED (${result.reason}): ${result.detail}`)
-  if (result.first) say(`first difference: input #${result.first.input} ${result.first.given}\n  expected: ${result.first.expected}\n  got:      ${result.first.got}`)
+  if (result.first) say(firstDifference(result.first))
   process.exitCode = result.landed ? 0 : 1
 }
 
