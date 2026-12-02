@@ -86,14 +86,18 @@ if coverage_out:
     def own(path):
         return path.startswith(tree + os.sep)
 
+    def mark(path, line):
+        """Record that a line of the tree's own code ran."""
+        ran.add((path, line))
+        remaining.discard((path, line))
+
     if hasattr(sys, "monitoring"):
         mon = sys.monitoring
         tool = mon.COVERAGE_ID
 
         def on_line(code, line):
             if own(code.co_filename):
-                ran.add((code.co_filename, line))
-                remaining.discard((code.co_filename, line))
+                mark(code.co_filename, line)
             return mon.DISABLE
 
         mon.use_tool_id(tool, "mob")
@@ -104,8 +108,7 @@ if coverage_out:
             if not own(frame.f_code.co_filename):
                 return None
             if event == "line":
-                ran.add((frame.f_code.co_filename, frame.f_lineno))
-                remaining.discard((frame.f_code.co_filename, frame.f_lineno))
+                mark(frame.f_code.co_filename, frame.f_lineno)
             return tracer
 
         sys.settrace(tracer)
