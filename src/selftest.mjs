@@ -277,9 +277,13 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
   // Logs a line every tenth of the way (and at the end).
   const progress = () => { if (++done % every === 0 || done === sites.length) log(`  ${done} of ${sites.length} checked`) }
   // Back to the unplanted build after a Rust bug, so the next check runs the original.
-  const rebuild = async (dir) => {
+  // Builds a slot's copy again, even if it was built before.
+  const buildAgain = (dir) => {
     fs.rmSync(path.join(dir, '.mob-built'), { force: true })
-    const r = await buildTree(meta, dir)
+    return buildTree(meta, dir)
+  }
+  const rebuild = async (dir) => {
+    const r = await buildAgain(dir)
     if (!r.ok) throw new Error(`the original no longer builds in the self-test copy: ${r.detail}`)
   }
   const slot = async (k) => {
@@ -295,8 +299,7 @@ export async function plantAll(p, meta, tree, sites, { hunt, huntMs = 2000, log 
       // A Rust bug is compiled first, incrementally in this slot's copy. One
       // that does not compile is left out of the counts.
       if (isRust(site.file)) {
-        fs.rmSync(path.join(dir, '.mob-built'), { force: true })
-        const built = await buildTree(meta, dir)
+        const built = await buildAgain(dir)
         if (!built.ok) {
           results[i] = { ...site, noBuild: true }
           fs.writeFileSync(file, source)
