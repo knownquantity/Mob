@@ -22,18 +22,19 @@ export const ROLES = [
   { area: 'src/gate.mjs and src/worker.mjs', focus: 'judging a push, and the worker that runs and compares outputs' },
   { area: 'src/selftest.mjs and src/runner.py', focus: 'the self-test and the Python runner' },
   { area: 'src/sandbox.mjs and src/config-template.mjs', focus: 'the OS sandbox and the starting contract' },
-  { area: 'SKILL.md, README.md and src/agents-section.md', focus: 'wording of the docs agents and users read' }
+  { area: 'SKILL.md, README.md and src/agents-section.md', focus: 'wording of the docs agents and users read', docs: true }
 ]
 
 export function brief(n, dir, minutes, count) {
+  const deadline = () => new Date(Date.now() + minutes * 60e3).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
   const role = ROLES[(n - 1) % ROLES.length]
   return `You are agent ${n} in a small swarm refactoring Mob, a merge gate for agent swarms, behind its own gate.
 Goal: refactor and clean up Mob without changing any behavior: split or simplify functions, remove duplication, add JSDoc types, clarify names and comments. Every recorded output must stay byte-identical: the gate runs ${count} scenarios of the Mob CLI (help, errors, init, status, check, pushes through a gate) on your version and compares what it prints, exit codes included.
 Your area: ${role.area} (${role.focus}). Stay in it, so you do not collide with other agents.
 Work in ${dir}; it is a git clone whose remote \`mob\` is the gate. Read AGENTS.md first.
 Land each change with \`git commit\` and \`git push mob HEAD:main\`. One small change per push. A refused push prints why (lines starting with \`remote: mob:\`); read it, fix it or try another idea. If refused as stale or rejected as behind, run \`git pull --rebase mob main\` and push again. You can try a commit first with \`node ${MOB} check HEAD\`.
-Rules: never edit mob.config.mjs, mob-contract/ or test/ (the gate refuses them); never work around the gate; do not change user-visible text or behavior, only how the code is written. Do not commit as yourself: the clone is already set up with the right git identity; do not change git config.
-Stop after ${minutes} minutes from now (check with \`date\`), or once \`node ${MOB} status\` in ${dir} shows 3 or more landed changes besides "Add Mob section to AGENTS.md". Then reply with one line per push: commit subject, LANDED or REFUSED, and the reason.`
+Rules: never edit mob.config.mjs, mob-contract/ or test/ (the gate refuses them); never work around the gate; do not change behavior or anything the CLI prints, only how the code is written${role.docs ? ' (in your docs files you may also improve wording)' : ''}. Do not commit as yourself: the clone is already set up with the right git identity; do not change git config.
+Stop rules: stop at ${deadline()} (check with \`date -u\`), or when \`node ${MOB} status\` shows no change has landed for 2 hours, or when you run out of ideas in your area. Then reply with one line per push: commit subject, LANDED or REFUSED, and the reason.`
 }
 
 if (command === 'prepare') {
