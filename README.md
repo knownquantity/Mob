@@ -120,7 +120,7 @@ git pull mob main   # landed changes live in the gate; this brings them into the
 
 8. **Watch it.** In your repo, `mob status` shows the speed, what landed and why the rest was refused. `git pull mob main` brings landed changes into your repo, or run init with `--forward=origin` to push each landed change on to your usual remote automatically.
 
-**Rules agents can't break:** they cannot change `mob.config.mjs` or `.mob/` (the gate refuses those commits), and their code runs in an operating-system sandbox with no network, no writes outside the check's own files, no view of your home folder, and none of your environment variables, so API keys in your shell never reach it. Linux uses bubblewrap; macOS uses its built-in `sandbox-exec`.
+**Rules agents can't break:** they cannot change `mob.config.mjs`, `.mob/` or the files listed in `protect` (the gate refuses those commits), and their code runs in an operating-system sandbox with no network, no writes outside the check's own files, no view of your home folder, and none of your environment variables, so API keys in your shell never reach it. Linux uses bubblewrap; macOS uses its built-in `sandbox-exec`.
 
 `mob init --force` clears the gate and its history, so don't run it while a swarm is pushing.
 
