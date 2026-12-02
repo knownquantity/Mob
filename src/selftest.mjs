@@ -32,6 +32,11 @@ const PY_KEYWORDS = /^(return|raise|def|class|import|from|if|elif|else|for|while
 // Coverage from the recording run, reduced to the tree's own source files.
 // JavaScript: V8 ranges and their counts. Python: the lines that ran (from
 // runner.py) and each function with whether it ran.
+/**
+ * @param {string} dir the folder of coverage JSON files
+ * @param {string} tree the source tree the files are relative to
+ * @returns {Map<string, object>} coverage by file relative to the tree
+ */
 export function readCoverage(dir, tree) {
   const files = new Map()
   for (const name of fs.readdirSync(dir)) {
@@ -62,6 +67,13 @@ function countAt(functions, offset) {
   return best ? best.count : 0
 }
 
+/**
+ * Whether the inputs ran the code at `offset` (JavaScript) or on `line` (Python).
+ * @param {object} cov one file's coverage from readCoverage
+ * @param {number} offset
+ * @param {number} line
+ * @returns {boolean}
+ */
 export const ranAt = (cov, offset, line) => (cov.python ? cov.lines.has(line) : countAt(cov.functions, offset) > 0)
 
 const lineOf = (source, offset) => source.slice(0, offset).split('\n').length
@@ -200,6 +212,11 @@ function parsesInPython(tree, sites, python) {
 }
 
 // Named functions the inputs never called, outermost only.
+/**
+ * @param {string} tree
+ * @param {string} coverageDir
+ * @returns {{ file: string, line: number, name: string }[]} sorted by file and line
+ */
 export function neverRun(tree, coverageDir) {
   const out = []
   for (const [file, cov] of readCoverage(coverageDir, tree)) {
