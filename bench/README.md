@@ -27,7 +27,7 @@ A benchmark for coding models on Mob-style work: make a real library faster, or 
 | `markdown` | Python-Markdown 3.11.4 | faster | | | to do |
 | `html5lib` | html5lib 1.1 | faster | | | to do |
 | `pygments` | Pygments 2.21.0 | faster | | | to do |
-| `tomli` | tomli 2.5.0 | faster | | | to do |
+| `tomli` | tomli 2.5.0 (pure Python) | faster | 3,987 | 299 of 342 planted bugs refused (87%) | key ready |
 | `chardet` | chardet 7.7.0 → Rust | port | | | to do |
 
 ## Layout
@@ -36,7 +36,9 @@ A benchmark for coding models on Mob-style work: make a real library faster, or 
 bench/
 ├── keys/<task>/        One task: task.json (pins, goal, files, fingerprints, target),
 │                       mob.config.mjs (the contract), prepare.mjs, holdout.mjs
-├── runner/             The runner: judge.mjs (final checks), score.mjs, util.mjs
+│                       (key.mjs for newer keys: makeHoldout and officialTests)
+├── runner/             prepare.mjs (fresh workspace from task.json), judge.mjs (final
+│                       checks), score.mjs, pytest.mjs (official Python tests), util.mjs
 └── results/            Results of verified runs (none yet)
 ```
 

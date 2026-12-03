@@ -1,0 +1,90 @@
+{
+ "id": "tomli",
+ "taskVersion": 1,
+ "library": {
+  "name": "tomli",
+  "version": "2.5.0",
+  "note": "pure-Python source, not the compiled wheel"
+ },
+ "sources": [
+  {
+   "url": "https://github.com/hukkin/tomli/archive/refs/tags/2.5.0.tar.gz",
+   "sha256": "8d4b735554696bf2b7e3d4505e069f6750b80e4c035fe5f1566f2a241d34dcc3",
+   "repo": {
+    "src/tomli": "src/tomli",
+    "LICENSE": "LICENSE",
+    "README.md": "README.md",
+    "pyproject.toml": "pyproject.toml"
+   },
+   "hidden": {
+    "tests": "tests"
+   }
+  }
+ ],
+ "keyFiles": [
+  "mob.config.mjs",
+  "mob.inputs.json",
+  "mob_entry.py"
+ ],
+ "language": "python",
+ "goal": "faster",
+ "description": "tomli, the TOML parser that became Python's tomllib: TOML text in, Python values out, with exact error messages for invalid TOML.",
+ "toolchain": {
+  "mob": "0.2.5",
+  "python": "3.13.5"
+ },
+ "allowed": [
+  "src/tomli/"
+ ],
+ "protected": [
+  "mob_entry.py",
+  "pyproject.toml"
+ ],
+ "build": null,
+ "inputs": {
+  "count": 3987,
+  "fingerprint": "a48cbe175f44d6ffb3d3e56787730276c98b852ea4839a3b689dc5d5b5d840d6",
+  "note": "3,986 generated (seed 20261203; 2,877 parse, 1,109 are invalid TOML) plus 1 the self-test found"
+ },
+ "recorded": {
+  "fingerprint": "01ad85cc33839394e2cf69ad5b0c61620f4c73e8810b4f285dfc60af3709d73c"
+ },
+ "holdout": {
+  "id": "tomli-h1",
+  "count": 20218,
+  "sha256": "d15f605d2350c8cd6028ba81e3f646369cab98ec1847db47d372fac3102917e5",
+  "kind": "the contract generator with 5 secret seeds, plus every UTF-8 TOML file in tomli's test data"
+ },
+ "officialTests": {
+  "runner": "pytest 8.4.2",
+  "passOnOriginal": 17,
+  "skipped": 1,
+  "note": "tomli runs its 744 data files as sub-tests inside a few tests"
+ },
+ "selftest": {
+  "planted": 342,
+  "of": 342,
+  "refused": 299,
+  "percent": 87.4,
+  "neverRun": []
+ },
+ "timing": {
+  "passMs": 120,
+  "noise": [
+   1.005,
+   1.011,
+   1.013,
+   1.01
+  ],
+  "machine": "8-core Intel Xeon @ 2.60GHz, 15 GB, timing on cores 6,7"
+ },
+ "target": {
+  "speedup": 2.0,
+  "provisional": true
+ },
+ "budget": {
+  "minutes": 60,
+  "maxDollars": 15
+ },
+ "contamination": null
+}
