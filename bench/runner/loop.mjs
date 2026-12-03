@@ -14,6 +14,9 @@ import { profileTree } from './profile.mjs'
 import { prepareTask } from './prepare.mjs'
 import { BENCH, git, readJson, writeJson } from './util.mjs'
 
+// Files shown in full each turn (the prompt also caps their total size).
+const SHOW_FILES = 3
+
 export const DEFAULTS = { budgetMinutes: 60, callTimeoutMs: 15 * 60e3, maxFailedCalls: 5, maxTokens: 24000, temperature: 0.7 }
 
 /**
@@ -45,7 +48,7 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
     // whose recording must match task.json.
     const { repo } = await prepareTask(keyDir, work)
     git(path.dirname(agent), ['clone', '-q', '-o', 'mob', path.join(repo, '.mob', 'gate.git'), agent])
-    state = { taskId, taskVersion: task.taskVersion, model: provider.model, settings: s, startedAt: new Date().toISOString(), activeMs: 0, clock: [], budgetMs: s.budgetMinutes * 60e3, step: 0, calls: [], attempts: [], counts: { calls: 0, landed: 0, refused: {}, runner: {} }, failedInARow: 0, show: null, pending: null, stop: null }
+    state = { taskId, taskVersion: task.taskVersion, model: provider.model, settings: s, startedAt: new Date().toISOString(), activeMs: 0, clock: [], budgetMs: s.budgetMinutes * 60e3, step: 0, calls: [], attempts: [], counts: { calls: 0, landed: 0, refused: {}, runner: {} }, failedInARow: 0, opened: [], pending: null, stop: null }
     save()
     event({ event: 'prepared', task: taskId, taskVersion: task.taskVersion })
     if (beforeLoop) {
@@ -125,9 +128,12 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
     if (!profiles.has(sha)) profiles.set(sha, await timed('profile', () => profileTree(repo, tree, { language: task.language })))
     const profile = profiles.get(sha)
     const files = allowedFiles(tree)
-    const hot = profile.rows?.map((r) => r.fn.split(' ')[1]?.split(':')[0]).find((f) => f && isAllowed(f, task.allowed))
-    const showFile = state.show ?? hot ?? files[0]?.file
-    const shown = showFile && fs.existsSync(path.join(tree, showFile)) ? { file: showFile, text: fs.readFileSync(path.join(tree, showFile), 'utf8') } : null
+    // Up to SHOW_FILES files in full: the ones the model opened (newest
+    // first, and they stay open), then the hottest allowed files in the
+    // profile. One file at a time made the model re-open the same two files
+    // in turn (semver practice run: 10 of 21 calls).
+    const hot = [...new Set(profile.rows?.map((r) => r.fn.split(' ')[1]?.split(':')[0]).filter((f) => f && isAllowed(f, task.allowed)) ?? [])]
+    const shown = [...new Set([...(state.opened ?? []), ...hot, files[0]?.file])].filter((f) => f && fs.existsSync(path.join(tree, f))).slice(0, SHOW_FILES).map((file) => ({ file, text: fs.readFileSync(path.join(tree, file), 'utf8') }))
     const landed = state.attempts.filter((a) => a.landed)
     const messages = buildMessages({ task, status: { speedup: lastSpeedup(mob), landed }, profile: profile.rows, files, shown, attempts: state.attempts, minutesLeft: (state.budgetMs - state.activeMs) / 60e3 })
 
@@ -156,7 +162,6 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
     })
     state.counts.calls += 1
     state.calls.push({ step, ms: Date.now() - t0, usage: reply?.usage ?? null, error: error ? String(error.message).slice(0, 300) : null })
-    state.show = null
 
     // Cut off by the budget: the task stops here; not a failed call.
     if (error && byBudget && state.activeMs >= state.budgetMs) { state.stop = 'budget'; save(); event({ event: 'stop', reason: 'budget', cutOff: step }); break }
@@ -176,7 +181,7 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
     if (parsed.kind === 'malformed') { record({ step, verdict: 'malformed', detail: `no SEARCH/REPLACE blocks, OPEN or DONE found; reply began: ${reply.text.slice(0, 200)}` }); save(); continue }
     if (parsed.kind === 'open') {
       const ok = isAllowed(parsed.file, task.allowed) && fs.existsSync(path.join(tree, parsed.file))
-      if (ok) state.show = parsed.file
+      if (ok) state.opened = [parsed.file, ...(state.opened ?? []).filter((f) => f !== parsed.file)].slice(0, SHOW_FILES - 1)
       record({ step, verdict: ok ? 'opened' : 'not-allowed-file', detail: ok ? parsed.file : `${parsed.file} is not an allowed file` })
       save()
       continue

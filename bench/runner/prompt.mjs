@@ -1,9 +1,9 @@
 // The fixed prompt (plan section 7). Every turn is a fresh prompt built from
 // the same parts, so long runs do not favour bigger context windows:
 // the task's goal and rules, the current speed and changes landed, a profile
-// of current main, the allowed files with sizes, the full text of the file
-// holding the top hot spot (or the file the model asked to OPEN), and the last
-// 10 attempts with the gate's verdicts.
+// of current main, the allowed files with sizes, the full text of up to 3
+// files (the ones the model opened, then the hottest; one size cap for all),
+// and the last 10 attempts with the gate's verdicts.
 
 const FILE_CHARS = 60000
 
@@ -12,6 +12,8 @@ export const SYSTEM = `You are making an open-source library faster. Your change
 2. It must be measurably faster than the current main.
 
 Make ONE focused change per reply. Correctness first: an output difference is refused. No new dependencies or imports of packages, no I/O, no caching across calls, no timers, no global state that carries over from one input to the next. Only the allowed files can be changed.
+
+Every line you add must run on the recorded inputs, or the gate refuses the change as not-run: it cannot check code no input reaches. So do not add a fast path with fallback branches (an early return, a "not handled, fall back" exit) that only rare inputs would take; make the existing code path itself cheaper.
 
 Reply with exactly one of these, and nothing else:
 
@@ -25,7 +27,7 @@ SUMMARY: <one line describing the change>
 
 (You may use several SEARCH/REPLACE blocks, in one or more allowed files. Each SEARCH text must match the current file exactly once, including indentation.)
 
-Or, to see another allowed file in full next turn:
+Or, to see another allowed file in full from the next turn on (it stays shown, beside the files the profile points to):
 OPEN: <path/to/file>
 
 Or, when you have no more ideas:
@@ -37,7 +39,7 @@ DONE`
  * @param {{ speedup: number | null, landed: { summary: string }[] }} p.status
  * @param {{ fn: string, selfPct: number }[] | null} p.profile
  * @param {{ file: string, bytes: number }[]} p.files allowed files in current main
- * @param {{ file: string, text: string } | null} p.shown
+ * @param {{ file: string, text: string }[]} p.shown files shown in full, in this order
  * @param {object[]} p.attempts all attempts so far (the last 10 are shown)
  * @param {number} p.minutesLeft
  */
@@ -52,9 +54,13 @@ export function buildMessages({ task, status, profile, files, shown, attempts, m
   lines.push(...(profile?.length ? profile.map((r) => `${String(r.selfPct).padStart(5)}%  ${r.fn}`) : ['(no profile)']))
   lines.push('', '## Allowed files (bytes)')
   lines.push(...files.map((f) => `${f.file} ${f.bytes}`))
-  if (shown) {
-    const text = shown.text.length > FILE_CHARS ? shown.text.slice(0, FILE_CHARS) + `\n… (cut at ${FILE_CHARS} of ${shown.text.length} characters)` : shown.text
-    lines.push('', `## ${shown.file} (current main)`, '```', text, '```')
+  // The files share FILE_CHARS, in order: a file past what is left is cut.
+  let left = FILE_CHARS
+  for (const f of shown) {
+    if (left <= 0) { lines.push('', `## ${f.file}: not shown (the files above fill the space); OPEN it to see it first`); continue }
+    const text = f.text.length > left ? f.text.slice(0, left) + `\n… (cut at ${left} of ${f.text.length} characters)` : f.text
+    left -= text.length
+    lines.push('', `## ${f.file} (current main)`, '```', text, '```')
   }
   const recent = attempts.slice(-10)
   if (recent.length) {

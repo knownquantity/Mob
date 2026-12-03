@@ -1,7 +1,7 @@
 // Reads a model's reply and applies its edits to the allowed files only.
 // A reply is exactly one of:
 //   SUMMARY: <one line> plus SEARCH/REPLACE blocks   one focused change
-//   OPEN: <file>                                      show that file next turn
+//   OPEN: <file>                                      show that file from next turn on
 //   DONE                                              no more ideas; ends the task
 import fs from 'node:fs'
 import path from 'node:path'
