@@ -1,0 +1,76 @@
+{
+ "id": "semver",
+ "taskVersion": 1,
+ "library": {
+  "name": "semver",
+  "version": "7.8.6",
+  "source": "https://github.com/npm/node-semver/archive/refs/tags/v7.8.6.tar.gz",
+  "sha256": "4090fb28b4763cea3353001e455a4f089ceafbee4903c09d3a14f8586cf5c0d1"
+ },
+ "language": "javascript",
+ "goal": "faster",
+ "description": "semver, npm's version-number library: parsing, comparing and sorting versions, and matching them against ranges such as ^1.2.0.",
+ "toolchain": {
+  "mob": "0.2.5"
+ },
+ "allowed": [
+  "index.js",
+  "classes/",
+  "functions/",
+  "ranges/",
+  "internal/"
+ ],
+ "protected": [
+  "package.json"
+ ],
+ "build": null,
+ "inputs": {
+  "count": 9560,
+  "fingerprint": "f569a98175cbf558480d22cd462a6b5d51136577e87abdec0e1295440718cbb4",
+  "note": "9,552 generated (seed 20261130) plus 8 the self-test found, in mob.inputs.json"
+ },
+ "recorded": {
+  "fingerprint": "54654456abb358b5e758c1bb7afe9a3b354f4368c1a52261714bc5b22199f530",
+  "throws": 1155
+ },
+ "holdout": {
+  "id": "semver-h1",
+  "count": 42508,
+  "sha256": "ffe0cdcb97e2f391f5e25e026edd971bedfe6a9b46d98ef16e3eb39a86000b6f",
+  "kind": "the contract generator with 5 secret seeds, plus object-mutation sequences"
+ },
+ "officialTests": {
+  "runner": "tap 16, json reporter",
+  "passOnOriginal": 23257,
+  "skipped": 15
+ },
+ "selftest": {
+  "planted": 300,
+  "of": 492,
+  "refused": 233,
+  "percent": 77.7,
+  "neverRun": [
+   "internal/debug.js debug (prints only with NODE_DEBUG)"
+  ]
+ },
+ "timing": {
+  "passMs": 106,
+  "noise": [
+   0.986,
+   1.007,
+   1.012,
+   1.0
+  ],
+  "landingPushSeconds": 6,
+  "machine": "8-core Intel Xeon @ 2.60GHz, 15 GB, timing on cores 6,7"
+ },
+ "target": {
+  "speedup": 2.0,
+  "provisional": true
+ },
+ "budget": {
+  "minutes": 60,
+  "maxDollars": 15
+ },
+ "contamination": "A public swarm run already sped semver 7.8.6 up 2.29x; its landed changes are in results/semver-hermes/landed.patch."
+}
