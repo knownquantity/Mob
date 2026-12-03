@@ -1,6 +1,6 @@
 {
  "id": "commonmark",
- "taskVersion": 1,
+ "taskVersion": 2,
  "library": {
   "name": "commonmark.js",
   "version": "0.31.2",
@@ -54,9 +54,10 @@
   "fingerprint": "c4248285a022ecb4170c8c11ee760ad68c4ce6b2e4252ec11631ae670cbf506e"
  },
  "holdout": {
-  "id": "commonmark-h1",
-  "count": 12625,
-  "sha256": "83d2fbee4b47a121ed30059a3096d98e5c4ee30defe6636efe63e6a9eb3d1127"
+  "id": "commonmark-h2",
+  "count": 22653,
+  "sha256": "a32e3fa487c5247e56aa135961f99da8440af9e78b4ff00625b0fe0336399ee4",
+  "kind": "every example in commonmark.js test files, the contract generator with 2 secret seeds, and 10,028 real documents (2,507 GitHub READMEs, 112 Rust book pages, 119 Vue docs pages, 7,290 tldr pages), each pinned by repo, commit, path and sha256 in the private store"
  },
  "officialTests": {
   "runner": "official.mjs (spec, smart punctuation, regression)",
