@@ -46,7 +46,7 @@ The model comes from `MOB_MODEL_BASE_URL`, `MOB_MODEL_API_KEY` and `MOB_MODEL_NA
 
 1. **Prepare:** a fresh workspace and gate; the recording must match `task.json`.
 2. **Calibrate:** the original timed against itself must read 1.0× ± 2% (three tries), or the machine is too noisy and the task is not run.
-3. **Loop:** every turn is a fresh prompt (the goal, progress, a profile of current main, the allowed files, one file's text, the last 10 attempts). The model replies with one change (SEARCH/REPLACE blocks), `OPEN: <file>`, or `DONE`. The clock counts model calls, profiling and pushes, not waiting out provider errors; a call over 15 minutes is cut off; 5 failed calls in a row stop the task as incomplete, which is never scored as a normal result.
+3. **Loop:** every turn is a fresh prompt (the goal, progress, a profile of current main, the allowed files, one file's text, the last 10 attempts). The model replies with one change (SEARCH/REPLACE blocks), `OPEN: <file>`, or `DONE`. The clock counts model calls, profiling and pushes, not waiting out provider errors; a call is cut off after 15 minutes, or when the budget runs out during it; 5 failed calls in a row stop the task as incomplete, which is never scored as a normal result.
 4. **Judge and score:** hidden holdout, official tests on the original and the final code, the final speed, and the original against itself once more (1.0× ± 2%, or the task is not scored).
 
 State is saved after every step under `bench/.work/runs/<run-id>/`; a killed run resumes with the same clock, and a push whose result was not saved is looked up in the gate's own log, never counted twice. `node bench/runner/check-runner.mjs` checks all of this with a scripted fake model (no model calls).

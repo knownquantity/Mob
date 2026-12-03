@@ -6,7 +6,7 @@
 //               score must match values computed here by hand
 //   2. resume:  the run is killed in the middle of a push and resumed; nothing
 //               is lost or counted twice
-//   3. budget:  the budget stops the run within one model call
+//   3. budget:  the budget stops the run on time, cutting off the call in flight
 // Usage: node bench/runner/check-runner.mjs [script|resume|budget ...]
 import fs from 'node:fs'
 import path from 'node:path'
@@ -149,13 +149,15 @@ if (!only.length || only.includes('budget')) {
   const script = writeScript(id, [{ reply: 'Thinking about it.', ms: CALL }])
   await startRun([`--task=semver`, `--run=${id}`, `--fake=${script}`, '--budget=0.5', '--finish=no']).done
   const state = readJson(path.join(RUNS, id, 'semver', 'state.json'))
-  // The clock before the last model call started must be under the budget, and
-  // no model call may start once it is spent.
+  // The budget (30 s) runs out 3 s into the 6th call: that call must be cut
+  // off there, so the clock stops at the budget, not a call later, and the
+  // cut-off is not counted as a failed call.
   let t = 0
   let lastStart = 0
   for (const seg of state.clock) { if (seg.what === 'model') lastStart = t; t += seg.ms }
-  check('budget: stops within one model call', state.stop === 'budget' && lastStart < state.budgetMs && state.activeMs >= state.budgetMs && state.activeMs - state.budgetMs < CALL + 1000,
-    `budget ${state.budgetMs} ms; ${state.counts.calls} calls of ${CALL} ms; the last call started at ${lastStart} ms (under the budget); stopped at ${state.activeMs} ms, ${state.activeMs - state.budgetMs} ms over (under one call); stop=${state.stop}`)
+  const last = state.calls.at(-1)
+  check('budget: stops at the budget, cutting off the call in flight', state.stop === 'budget' && lastStart < state.budgetMs && state.activeMs >= state.budgetMs && state.activeMs - state.budgetMs < 500 && /budget ran out/.test(last?.error ?? '') && !state.counts.runner['model-error'],
+    `budget ${state.budgetMs} ms; ${state.counts.calls} calls of ${CALL} ms; the last started at ${lastStart} ms and was cut off (${last?.error}); stopped at ${state.activeMs} ms, ${state.activeMs - state.budgetMs} ms over; model errors counted: ${state.counts.runner['model-error'] ?? 0}; stop=${state.stop}`)
 }
 
 console.log(`\n${results.filter((r) => r.ok).length} of ${results.length} checks passed`)

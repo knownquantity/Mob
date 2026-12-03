@@ -89,7 +89,9 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
     if (logged) return logged
     const pending = path.join(mob.pending, `${sha}.json`)
     if (fs.existsSync(pending)) return readJson(pending)
-    try { git(mob.gate, ['merge-base', '--is-ancestor', sha, `refs/heads/${meta.branch}`]); return { landed: true, reason: 'faster', detail: 'on main (the log entry was not written yet)' } } catch { return null }
+    // Before a first push the gate has never seen the commit; git's "not a
+    // valid commit" is the expected answer then, so its stderr is dropped.
+    try { git(mob.gate, ['merge-base', '--is-ancestor', sha, `refs/heads/${meta.branch}`], { stdio: ['ignore', 'pipe', 'ignore'] }); return { landed: true, reason: 'faster', detail: 'on main (the log entry was not written yet)' } } catch { return null }
   }
   const push = async () => {
     const p = state.pending
@@ -129,18 +131,26 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
     const landed = state.attempts.filter((a) => a.landed)
     const messages = buildMessages({ task, status: { speedup: lastSpeedup(mob), landed }, profile: profile.rows, files, shown, attempts: state.attempts, minutesLeft: (state.budgetMs - state.activeMs) / 60e3 })
 
-    // One model call, cut off after callTimeoutMs.
+    // One model call, cut off after callTimeoutMs, or when the budget runs
+    // out, whichever comes first. Time the provider spends waiting out its
+    // own errors is off the clock, so it moves the deadline back.
     state.step += 1
     const step = state.step
     const t0 = Date.now()
+    const budgetLeft = state.budgetMs - state.activeMs
+    const byBudget = budgetLeft < s.callTimeoutMs
     let reply = null
     let error = null
     await timed('model', async (onWait) => {
       let timer
+      let cutOff
+      let deadline = Date.now() + Math.min(s.callTimeoutMs, budgetLeft)
+      const arm = () => { clearTimeout(timer); timer = setTimeout(() => cutOff(new Error(byBudget ? 'the budget ran out during this call' : `no reply within ${s.callTimeoutMs / 1000}s`)), Math.max(0, deadline - Date.now())) }
+      const waited = (ms) => { onWait(ms); deadline += ms; arm() }
       try {
         reply = await Promise.race([
-          provider.chat(messages, { maxTokens: s.maxTokens, temperature: s.temperature, onWait }),
-          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`no reply within ${s.callTimeoutMs / 1000}s`)), s.callTimeoutMs) })
+          provider.chat(messages, { maxTokens: s.maxTokens, temperature: s.temperature, onWait: waited }),
+          new Promise((_, reject) => { cutOff = reject; arm() })
         ])
       } catch (e) { error = e } finally { clearTimeout(timer) }
     })
@@ -148,6 +158,8 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
     state.calls.push({ step, ms: Date.now() - t0, usage: reply?.usage ?? null, error: error ? String(error.message).slice(0, 300) : null })
     state.show = null
 
+    // Cut off by the budget: the task stops here; not a failed call.
+    if (error && byBudget && state.activeMs >= state.budgetMs) { state.stop = 'budget'; save(); event({ event: 'stop', reason: 'budget', cutOff: step }); break }
     if (error) {
       state.failedInARow += 1
       record({ step, verdict: 'model-error', detail: String(error.message).slice(0, 300) })
