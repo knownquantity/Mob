@@ -6,8 +6,10 @@
 // `hidden` maps of destination path → path inside the unpacked archive.
 // `keyFiles` are copied from the key's folder into the repo.
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { pathToFileURL } from 'node:url'
 import { CACHE, fetchPinned, git, mob, readJson, sha256 } from './util.mjs'
 
 export function fingerprints(repo) {
@@ -37,6 +39,22 @@ export async function prepareTask(keyDir, work, { bugs = 0, env = {}, check = tr
         fs.mkdirSync(path.dirname(path.join(where, dest)), { recursive: true })
         fs.cpSync(path.join(unpacked, src), path.join(where, dest), { recursive: true })
       }
+    }
+    // `yarn: true`: the source's own dependencies, installed once into the
+    // cache with its pinned Yarn and lockfile (its .yarnrc.yml turns install
+    // scripts off), and linked in; never committed.
+    if (source.yarn) {
+      const lock = fs.readFileSync(path.join(unpacked, 'yarn.lock'))
+      const modules = path.join(CACHE, `yarn-${task.id}-${sha256(lock).slice(0, 12)}`)
+      if (!fs.existsSync(path.join(modules, '.ready'))) {
+        fs.rmSync(modules, { recursive: true, force: true })
+        fs.mkdirSync(modules, { recursive: true })
+        for (const f of ['package.json', 'yarn.lock', '.yarnrc.yml', '.yarn']) fs.cpSync(path.join(unpacked, f), path.join(modules, f), { recursive: true })
+        const yarn = fs.readdirSync(path.join(modules, '.yarn', 'releases')).find((f) => /^yarn-.*\.cjs$/.test(f))
+        execFileSync(process.execPath, [path.join(modules, '.yarn', 'releases', yarn), 'install', '--immutable'], { cwd: modules, stdio: 'ignore', env: { ...process.env, NODE_ENV: '' } })
+        fs.writeFileSync(path.join(modules, '.ready'), '')
+      }
+      fs.symlinkSync(path.join(modules, 'node_modules'), path.join(repo, 'node_modules'))
     }
     fs.rmSync(unpacked, { recursive: true, force: true })
   }
@@ -69,12 +87,19 @@ for rel in sys.argv[2:]:
     }
     fs.symlinkSync(path.join(modules, 'node_modules'), path.join(repo, 'node_modules'))
   }
+  // A key may finish the repo itself (key.mjs `prepareRepo`), such as writing
+  // a pinned corpus the contract reads.
+  const key = fs.existsSync(path.join(keyDir, 'key.mjs')) ? await import(pathToFileURL(path.join(keyDir, 'key.mjs')).href) : {}
+  if (key.prepareRepo) await key.prepareRepo(repo)
   fs.writeFileSync(path.join(repo, '.gitignore'), '__pycache__/\nnode_modules\n')
   const dated = { env: { ...process.env, GIT_AUTHOR_DATE: '2026-12-03T00:00:00Z', GIT_COMMITTER_DATE: '2026-12-03T00:00:00Z' } }
   git(repo, ['init', '-q', '-b', 'main'])
   git(repo, ['add', '-A'])
   git(repo, ['commit', '-q', '-m', `${task.library.name} ${task.library.version} (official tests removed)`], dated)
-  const initOutput = mob(repo, ['init', `--bugs=${bugs}`], env)
+  // Timing gets cores 6 and 7 to itself on an 8-core machine (plan section
+  // 6); without them the gate's timing shares cores with everything else.
+  const cores = process.env.MOB_BENCH_CORES ?? (os.cpus().length >= 8 ? '6,7' : undefined)
+  const initOutput = mob(repo, ['init', `--bugs=${bugs}`], { ...(cores && { MOB_BENCH_CORES: cores }), ...env })
   const got = fingerprints(repo)
   if (check && (got.inputs !== task.inputs.fingerprint || got.recorded !== task.recorded.fingerprint)) {
     throw new Error(`${task.id}'s recording does not match task.json (inputs ${got.inputs}, outputs ${got.recorded}); the task changed`)

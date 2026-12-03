@@ -1,0 +1,107 @@
+{
+ "id": "prettier",
+ "taskVersion": 1,
+ "library": {
+  "name": "Prettier",
+  "version": "3.10.1",
+  "note": "the source tree (src/), with debug-only checks off as in the published npm package; dependencies from its own yarn.lock"
+ },
+ "sources": [
+  {
+   "url": "https://codeload.github.com/prettier/prettier/tar.gz/refs/tags/3.10.1",
+   "sha256": "e4b1e352073305b661e3d24e67bf575dc2a8114578e8600d2f8355ed2ee85370",
+   "repo": {
+    "src": "src",
+    "bin": "bin",
+    "index.js": "index.js",
+    "standalone.js": "standalone.js",
+    "package.json": "package.json",
+    "LICENSE": "LICENSE",
+    "README.md": "README.md"
+   },
+   "hidden": {
+    "tests": "tests",
+    "jest.config.js": "jest.config.js",
+    "package.json": "package.json",
+    "vendors": "vendors"
+   },
+   "yarn": true
+  }
+ ],
+ "keyFiles": [
+  "mob.config.mjs",
+  "corpus.pinned.json"
+ ],
+ "language": "javascript",
+ "goal": "faster",
+ "description": "Prettier, the most used code formatter for the web: JavaScript, TypeScript, CSS, Markdown, YAML, HTML, Vue and more in, formatted code out.",
+ "toolchain": {
+  "mob": "0.2.5",
+  "node": "26.13.1",
+  "yarn": "4.18.1"
+ },
+ "allowed": [
+  "src/"
+ ],
+ "protected": [
+  "package.json",
+  "mob.corpus.json",
+  "corpus.pinned.json"
+ ],
+ "build": null,
+ "inputs": {
+  "count": 8096,
+  "fingerprint": "dfade72bbb0478657741df81797236a8bbe8e031e95ae65c23b115451655ca22",
+  "note": "2,835 real source files from 18 repositories (corpus.pinned.json: repo, commit, path, parser, sha256), each in 2 option sets; every 4th in a third option set, every 7th under the other parsers it can go through, every 11th with a cursor, a range and the pragma options; hand-written edge cases for 14 parsers; the doc printer, utilities, support info and debug APIs. 64 throw (files a parser does not support), which is recorded"
+ },
+ "recorded": {
+  "fingerprint": "2168f3eca4d37fe3987d4c695403bcf2e067f1d2b4f2c3f1ddb3644a8876c264"
+ },
+ "holdout": {
+  "id": "prettier-h1",
+  "count": 2306,
+  "sha256": "dc124b76a0e9633c9e876d3e429b62f66e6648faa2c29bd385470ea8ac4953ee",
+  "kind": "1,153 real source files from 11 other repositories, each in 2 option sets, pinned by repo, commit, path and sha256 in the private store"
+ },
+ "officialTests": {
+  "runner": "Jest, Prettier's format snapshot tests (1,504 suites)",
+  "passOnOriginal": 36796,
+  "note": "run in one process (--runInBand): on a fresh copy of the tests, Jest's worker pool hangs on its first run"
+ },
+ "selftest": {
+  "planted": 400,
+  "of": 10090,
+  "refused": 232,
+  "percent": 58,
+  "exception": "under the 75% bar: of the 168 not refused, 8 are exposed only by a malformed input and 160 change nothing any input shows. 214 functions are never run, mostly config file loading, getFileInfo, editorconfig and debug-only checks, which formatting text through the API cannot reach, and Prettier has 10,090 places to plant a bug. The first key (5,670 inputs) refused 207 of 400 (52%)",
+  "neverRun": [
+   "214 functions, mostly config file and editorconfig loading, getFileInfo, plugin loading, and debug-only checks (off in production)"
+  ]
+ },
+ "timing": {
+  "passMs": 1552,
+  "noise": [
+   0.993,
+   1.006,
+   1.002,
+   0.993
+  ],
+  "noiseMethod": "each input timed once in each order, and each reading taken twice with the sides swapped (bench/runner/timing.mjs): two readings on the recorded inputs, then two on the hidden holdout",
+  "note": "without the swap, the unchanged code read 0.979–0.987× on its recorded inputs: Mob's current side, which also runs first on even positions, was faster on this code whichever copy it held",
+  "machine": "8-core Intel Xeon @ 2.60GHz, 15 GB, timing on cores 6,7"
+ },
+ "target": {
+  "speedup": 2,
+  "provisional": true
+ },
+ "budget": {
+  "minutes": 60,
+  "maxDollars": 15
+ },
+ "contamination": null,
+ "wrongChange": {
+  "file": "src/language-js/print/object.js",
+  "search": "const spacing = options.bracketSpacing ? line : softline;",
+  "replace": "const spacing = options.bracketSpacing ? softline : line;"
+ }
+}
