@@ -46,7 +46,7 @@ bench/
 
 ## Hidden holdouts
 
-Each task's holdout is made by `makeHoldout` in its `key.mjs` from secret seeds or private files, kept outside this repo (`$MOB_BENCH_HOLDOUT`, default `~/.mobbench-holdout`) and never in a model's workspace. A run without it is a **practice** run: it is judged on the official tests and the recorded inputs only. Only runs Mob makes on its own machine, with the holdout, go on the leaderboard.
+Each task's holdout is made by `makeHoldout` in its `key.mjs` from secret seeds, which live in a private store, never in this repo or a model's workspace. On the machine that judges runs, they are copied to `$MOB_BENCH_HOLDOUT` (default `~/.mobbench-holdout`), and the hidden inputs are rebuilt from them; `task.json` records each holdout's size and sha256, so a rebuilt holdout can be checked against it. A run without it is a **practice** run: it is judged on the official tests and the recorded inputs only. Only runs Mob makes on its own machine, with the holdout, go on the leaderboard.
 
 ## Requirements
 

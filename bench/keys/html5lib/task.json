@@ -80,8 +80,8 @@
  },
  "holdout": {
   "id": "html5lib-h1",
-  "count": 24931,
-  "sha256": "0025bcf1a3d2e0e34d2ba7dbdebe80fbe8253920b22a647a44420b38df6d7564",
+  "count": 24960,
+  "sha256": "0ab662dc031e708c32d72b1e7de81d759c9ca97c56540acbc98e7a65c4fa1cc8",
   "kind": "the contract generator with 3 secret seeds, plus every document in the html5lib-tests tree-construction data"
  },
  "officialTests": {
