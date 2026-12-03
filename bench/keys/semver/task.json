@@ -82,16 +82,17 @@
  "timing": {
   "passMs": 106,
   "noise": [
-   0.986,
-   1.007,
-   1.012,
-   1.0
+   1.01,
+   1.003,
+   0.996,
+   1.006
   ],
   "landingPushSeconds": 6,
-  "machine": "8-core Intel Xeon @ 2.60GHz, 15 GB, timing on cores 6,7"
+  "machine": "8-core Intel Xeon @ 2.60GHz, 15 GB, timing on cores 6,7",
+  "noiseMethod": "each input timed once in each order, and each reading taken twice with the sides swapped (bench/runner/timing.mjs): two readings on the recorded inputs, then two on the hidden holdout"
  },
  "target": {
-  "speedup": 2.0,
+  "speedup": 2,
   "provisional": true
  },
  "budget": {

@@ -15,10 +15,12 @@ export function providerConfig(env = process.env) {
 }
 
 const BACKOFF_SCALE = Number(process.env.MOB_BACKOFF_MS ?? 1000)
-function backoff(attempt, retryAfter) {
+function backoff(attempt, retryAfter, onWait) {
   const header = Number(retryAfter)
-  const wait = Number.isFinite(header) && header > 0 ? header * 1000 : Math.min(20000, BACKOFF_SCALE * 2 ** attempt) * (0.5 + Math.random() / 2)
-  return new Promise((resolve) => setTimeout(resolve, Math.min(wait, 30000)))
+  const wait = Math.min(Number.isFinite(header) && header > 0 ? header * 1000 : Math.min(20000, BACKOFF_SCALE * 2 ** attempt) * (0.5 + Math.random() / 2), 30000)
+  // Callers that keep a clock (MobBench) do not count waiting out provider errors.
+  onWait?.(wait)
+  return new Promise((resolve) => setTimeout(resolve, wait))
 }
 
 export function makeLiveProvider(config) {
@@ -47,7 +49,7 @@ export function makeLiveProvider(config) {
         })
       } catch (error) {
         lastError = Object.assign(new Error(`provider network error: ${error.message}`), { provider: true })
-        await backoff(attempt, null)
+        await backoff(attempt, null, options.onWait)
         continue
       }
       const text = await response.text()
@@ -57,7 +59,7 @@ export function makeLiveProvider(config) {
       }
       lastError = Object.assign(new Error(`provider HTTP ${response.status}: ${text.slice(0, 300)}`), { provider: true, status: response.status })
       if (response.status !== 429 && response.status < 500) throw lastError
-      await backoff(attempt, response.headers.get('retry-after'))
+      await backoff(attempt, response.headers.get('retry-after'), options.onWait)
     }
     throw lastError
   }

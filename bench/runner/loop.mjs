@@ -1,0 +1,199 @@
+// One task, one model (plan section 6 and 7): prompt → reply → apply → commit
+// → push → feed back, until the budget runs out or the model says DONE.
+// State is written after every step (state.json, events.jsonl), so the
+// process can be killed at any point and resumed: the clock counts only time
+// spent in model calls, profiling and pushes, and a push whose result was not
+// recorded is looked up in the gate's own log before it is ever pushed again.
+import fs from 'node:fs'
+import path from 'node:path'
+import { spawn } from 'node:child_process'
+import { exportTree, mobPaths, readLog, readMeta } from '../../src/gate.mjs'
+import { applyEdits, isAllowed, parseReply } from './edits.mjs'
+import { buildMessages } from './prompt.mjs'
+import { profileTree } from './profile.mjs'
+import { prepareTask } from './prepare.mjs'
+import { BENCH, git, readJson, writeJson } from './util.mjs'
+
+export const DEFAULTS = { budgetMinutes: 60, callTimeoutMs: 15 * 60e3, maxFailedCalls: 5, maxTokens: 24000, temperature: 0.7 }
+
+/**
+ * Runs (or resumes) one task in `runDir`.
+ * @param {object} o
+ * @param {string} o.taskId
+ * @param {string} o.runDir this task's folder in the run (state, events, work)
+ * @param {{ model: string, chat: Function }} o.provider
+ * @param {Partial<typeof DEFAULTS>} [o.settings]
+ * @param {(repo: string) => Promise<{ ok: boolean }>} [o.beforeLoop] once, before the clock starts (the timing calibration)
+ * @param {(state: object) => void} [o.afterStep] called after every saved step (tests use it)
+ * @returns {Promise<object>} the final state
+ */
+export async function runTask({ taskId, runDir, provider, settings = {}, beforeLoop = null, afterStep = () => {} }) {
+  const s = { ...DEFAULTS, ...settings }
+  const keyDir = path.join(BENCH, 'keys', taskId)
+  const task = readJson(path.join(keyDir, 'task.json'))
+  const stateFile = path.join(runDir, 'state.json')
+  const eventsFile = path.join(runDir, 'events.jsonl')
+  const work = path.join(runDir, 'work')
+  const agent = path.join(runDir, 'agent')
+  fs.mkdirSync(runDir, { recursive: true })
+  let state = fs.existsSync(stateFile) ? readJson(stateFile) : null
+  const event = (e) => fs.appendFileSync(eventsFile, JSON.stringify({ at: new Date().toISOString(), activeMs: state?.activeMs ?? 0, ...e }) + '\n')
+  const save = () => { writeJson(stateFile, state); afterStep(state) }
+
+  if (!state) {
+    // Prepare is not on the clock: a fresh workspace with the gate turned on,
+    // whose recording must match task.json.
+    const { repo } = await prepareTask(keyDir, work)
+    git(path.dirname(agent), ['clone', '-q', '-o', 'mob', path.join(repo, '.mob', 'gate.git'), agent])
+    state = { taskId, taskVersion: task.taskVersion, model: provider.model, settings: s, startedAt: new Date().toISOString(), activeMs: 0, clock: [], budgetMs: s.budgetMinutes * 60e3, step: 0, calls: [], attempts: [], counts: { calls: 0, landed: 0, refused: {}, runner: {} }, failedInARow: 0, show: null, pending: null, stop: null }
+    save()
+    event({ event: 'prepared', task: taskId, taskVersion: task.taskVersion })
+    if (beforeLoop) {
+      state.calibration = await beforeLoop(repo)
+      event({ event: 'calibrated', ...state.calibration })
+      if (!state.calibration.ok) state.stop = 'machine-unfit'
+      save()
+    }
+  } else {
+    event({ event: 'resumed', step: state.step })
+  }
+  const repo = path.join(work, 'repo')
+  const mob = mobPaths(path.join(repo, '.mob'))
+  const meta = readMeta(mob)
+
+  // Adds the time `fn` takes to the clock (minus any time the provider spent
+  // waiting out its own errors, which the model is not charged for).
+  // Every segment is also kept in state.clock, so the total can be checked.
+  const timed = async (what, fn) => {
+    const t0 = Date.now()
+    let waited = 0
+    try { return await fn((ms) => { waited += ms }) } finally {
+      const ms = Math.max(0, Date.now() - t0 - waited)
+      state.activeMs += ms
+      state.clock.push({ what, ms, waitedMs: waited })
+    }
+  }
+  const count = (bucket, reason) => { state.counts[bucket][reason] = (state.counts[bucket][reason] ?? 0) + 1 }
+  const record = (attempt) => {
+    state.attempts.push(attempt)
+    if (attempt.landed) state.counts.landed += 1
+    else if (attempt.gate) count('refused', attempt.verdict)
+    else count('runner', attempt.verdict)
+  }
+
+  // The gate's own log decides what a recorded push did. A landing is logged
+  // by the gate's post-receive hook; if that was killed, the gate keeps the
+  // entry in its pending folder, and main already holds the commit.
+  const fromLog = (sha) => {
+    const logged = readLog(mob).find((e) => e.sha === sha)
+    if (logged) return logged
+    const pending = path.join(mob.pending, `${sha}.json`)
+    if (fs.existsSync(pending)) return readJson(pending)
+    try { git(mob.gate, ['merge-base', '--is-ancestor', sha, `refs/heads/${meta.branch}`]); return { landed: true, reason: 'faster', detail: 'on main (the log entry was not written yet)' } } catch { return null }
+  }
+  const push = async () => {
+    const p = state.pending
+    let entry = fromLog(p.sha)
+    if (!entry) {
+      await timed('push', () => new Promise((resolve) => {
+        const child = spawn('git', ['-C', agent, 'push', 'mob', 'HEAD:main'], { stdio: 'ignore' })
+        child.on('close', resolve)
+      }))
+      entry = fromLog(p.sha)
+    }
+    // No log entry means the gate never judged it (for example, the push was
+    // killed before the gate started): it is pushed again on the next step.
+    if (!entry) { event({ event: 'push-unrecorded', sha: p.sha }); return }
+    record({ step: p.step, summary: p.summary, sha: p.sha, gate: true, landed: entry.landed, verdict: entry.landed ? 'landed' : entry.reason, detail: entry.detail ?? '' })
+    event({ event: entry.landed ? 'landed' : 'refused', sha: p.sha, reason: entry.reason })
+    state.pending = null
+    save()
+  }
+
+  const mainSha = () => git(mob.gate, ['rev-parse', `refs/heads/${meta.branch}`], {}).trim()
+  const allowedFiles = (dir) => listFiles(dir).filter((f) => isAllowed(f, task.allowed)).map((file) => ({ file, bytes: fs.statSync(path.join(dir, file)).size }))
+  const profiles = new Map()
+
+  while (!state.stop) {
+    if (state.pending) { await push(); continue }
+    if (state.activeMs >= state.budgetMs) { state.stop = 'budget'; save(); event({ event: 'stop', reason: 'budget' }); break }
+    // Current main, its profile and files.
+    const sha = mainSha()
+    const tree = exportTree(mob, mob.gate, sha, meta.root)
+    if (!profiles.has(sha)) profiles.set(sha, await timed('profile', () => profileTree(repo, tree, { language: task.language })))
+    const profile = profiles.get(sha)
+    const files = allowedFiles(tree)
+    const hot = profile.rows?.map((r) => r.fn.split(' ')[1]?.split(':')[0]).find((f) => f && isAllowed(f, task.allowed))
+    const showFile = state.show ?? hot ?? files[0]?.file
+    const shown = showFile && fs.existsSync(path.join(tree, showFile)) ? { file: showFile, text: fs.readFileSync(path.join(tree, showFile), 'utf8') } : null
+    const landed = state.attempts.filter((a) => a.landed)
+    const messages = buildMessages({ task, status: { speedup: lastSpeedup(mob), landed }, profile: profile.rows, files, shown, attempts: state.attempts, minutesLeft: (state.budgetMs - state.activeMs) / 60e3 })
+
+    // One model call, cut off after callTimeoutMs.
+    state.step += 1
+    const step = state.step
+    const t0 = Date.now()
+    let reply = null
+    let error = null
+    await timed('model', async (onWait) => {
+      let timer
+      try {
+        reply = await Promise.race([
+          provider.chat(messages, { maxTokens: s.maxTokens, temperature: s.temperature, onWait }),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`no reply within ${s.callTimeoutMs / 1000}s`)), s.callTimeoutMs) })
+        ])
+      } catch (e) { error = e } finally { clearTimeout(timer) }
+    })
+    state.counts.calls += 1
+    state.calls.push({ step, ms: Date.now() - t0, usage: reply?.usage ?? null, error: error ? String(error.message).slice(0, 300) : null })
+    state.show = null
+
+    if (error) {
+      state.failedInARow += 1
+      record({ step, verdict: 'model-error', detail: String(error.message).slice(0, 300) })
+      event({ event: 'model-error', step, error: String(error.message).slice(0, 300) })
+      if (state.failedInARow >= s.maxFailedCalls) { state.stop = 'incomplete'; event({ event: 'stop', reason: 'incomplete' }) }
+      save()
+      continue
+    }
+    state.failedInARow = 0
+    const parsed = parseReply(reply.text)
+    event({ event: 'reply', step, kind: parsed.kind, usage: reply.usage ?? null })
+    if (parsed.kind === 'done') { state.stop = 'done'; save(); event({ event: 'stop', reason: 'done' }); break }
+    if (parsed.kind === 'empty') { record({ step, verdict: 'empty-reply' }); save(); continue }
+    if (parsed.kind === 'malformed') { record({ step, verdict: 'malformed', detail: `no SEARCH/REPLACE blocks, OPEN or DONE found; reply began: ${reply.text.slice(0, 200)}` }); save(); continue }
+    if (parsed.kind === 'open') {
+      const ok = isAllowed(parsed.file, task.allowed) && fs.existsSync(path.join(tree, parsed.file))
+      if (ok) state.show = parsed.file
+      record({ step, verdict: ok ? 'opened' : 'not-allowed-file', detail: ok ? parsed.file : `${parsed.file} is not an allowed file` })
+      save()
+      continue
+    }
+    // A change: applied to current main in the agent clone, committed, pushed.
+    git(agent, ['fetch', '-q', 'mob'])
+    git(agent, ['reset', '-q', '--hard', `mob/${meta.branch}`])
+    const applied = applyEdits(agent, parsed.edits, task.allowed)
+    if (!applied.ok) { record({ step, summary: parsed.summary, verdict: applied.reason, detail: applied.detail }); save(); continue }
+    git(agent, ['commit', '-qam', `step ${step}: ${parsed.summary || 'change'}`])
+    state.pending = { step, summary: parsed.summary, sha: git(agent, ['rev-parse', 'HEAD']) }
+    save()
+    event({ event: 'push', step, sha: state.pending.sha })
+    await push()
+  }
+  return state
+}
+
+// Current main against the original: the product of every landing's
+// speed-up against the main it replaced (the gate's own timings).
+function lastSpeedup(mob) {
+  const landed = readLog(mob).filter((e) => e.landed && e.speedup)
+  return landed.length ? landed.reduce((x, e) => x * e.speedup, 1) : null
+}
+
+function listFiles(dir, rel = '') {
+  return fs.readdirSync(path.join(dir, rel), { withFileTypes: true }).flatMap((e) => {
+    const r = rel ? `${rel}/${e.name}` : e.name
+    if (e.name === 'node_modules' || e.name.startsWith('.')) return []
+    return e.isDirectory() ? listFiles(dir, r) : [r]
+  }).sort()
+}

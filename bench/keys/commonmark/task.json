@@ -69,13 +69,14 @@
  "timing": {
   "passMs": 928,
   "noise": [
-   0.977,
-   0.928,
-   0.97,
-   0.974
+   1.002,
+   1,
+   0.996,
+   0.997
   ],
-  "note": "the last two are the judge timing the unchanged code against itself; JavaScript timing is noisier than Python here",
-  "machine": "8-core Intel Xeon @ 2.60GHz, 15 GB, timing on cores 6,7"
+  "note": "Mob's own bench job alternates which side runs first by input position, which read the unchanged code at 0.93× here; timing.mjs times each input in both orders instead",
+  "machine": "8-core Intel Xeon @ 2.60GHz, 15 GB, timing on cores 6,7",
+  "noiseMethod": "each input timed once in each order, and each reading taken twice with the sides swapped (bench/runner/timing.mjs): two readings on the recorded inputs, then two on the hidden holdout"
  },
  "target": {
   "speedup": 2,

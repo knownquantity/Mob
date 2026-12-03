@@ -3,13 +3,15 @@
 // final code was written by the model.
 //   holdout: the original's outputs on the hidden inputs, recorded now,
 //            against the final code's (0 differences required)
-//   speed:   the gate's paired timing of final vs original, twice, smaller
-//            kept, on the hidden inputs and on the recorded ones
+//   speed:   final vs original with Mob's paired timing on a balanced sample
+//            (timing.mjs), twice, smaller kept, on the hidden inputs and on
+//            the recorded ones
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { exportTree, mobPaths, readMeta, runJob } from '../../src/gate.mjs'
 import { sha256 } from './util.mjs'
+import { speed } from './timing.mjs'
 
 // A Mob job directory for a set of inputs: the repo's config snapshot, the
 // inputs, and (after record) the original's outputs.
@@ -21,16 +23,6 @@ function jobDir(repo, name, inputsFile) {
   fs.copyFileSync(inputsFile, p.inputs)
   fs.writeFileSync(p.expected, '[]')
   return p
-}
-
-async function speed(p, meta, original, final) {
-  const runs = []
-  for (let i = 0; i < 2; i++) {
-    const t = await runJob(p, meta, { mode: 'bench', lib: final, current: original, samples: meta.samples, minMs: meta.minMs, alpha: meta.alpha }, { timeoutMs: 1800e3 })
-    if (!t.ok) return { error: `${t.reason}: ${t.detail ?? ''}` }
-    runs.push({ speedup: t.speedup, lower: t.lower, originalMs: t.currentMs, finalMs: t.candidateMs })
-  }
-  return { speedup: Math.min(...runs.map((r) => r.speedup)), lower: Math.min(...runs.map((r) => r.lower)), runs }
 }
 
 /**
@@ -48,7 +40,7 @@ export async function judgeTask({ repo, holdoutInputs, finalSha }) {
   // Recorded inputs: the final code must still give every recorded output.
   const recorded = await runJob(own, meta, { mode: 'check', lib: finalTree }, { timeoutMs: 1800e3 })
   result.recorded = { inputs: meta.inputs, differences: recorded.ok ? 0 : null, ok: recorded.ok, ...(recorded.ok ? {} : { reason: recorded.reason, detail: recorded.detail }) }
-  if (meta.goal === 'faster') result.recorded.speed = await speed(own, meta, originalTree, finalTree)
+  if (meta.goal === 'faster') result.recorded.speed = await speed(repo, { inputsFile: own.inputs, original: originalTree, final: finalTree })
 
   if (holdoutInputs) {
     // Recorded and checked in parts, since Mob writes one part's outputs as a
@@ -78,12 +70,7 @@ export async function judgeTask({ repo, holdoutInputs, finalSha }) {
       fs.rmSync(p.dir, { recursive: true, force: true })
     }
     result.holdout = { inputs: all.length, parts: parts.length, sha256: sha256(fs.readFileSync(holdoutInputs)), differences: differing, ok: !failed, ...(failed ?? {}) }
-    if (meta.goal === 'faster') {
-      // Timing samples the whole holdout (benchInputs of it) and writes no outputs.
-      const p = jobDir(repo, 'holdout', holdoutInputs)
-      result.holdout.speed = await speed(p, meta, originalTree, finalTree)
-      fs.rmSync(p.dir, { recursive: true, force: true })
-    }
+    if (meta.goal === 'faster') result.holdout.speed = await speed(repo, { inputsFile: holdoutInputs, original: originalTree, final: finalTree })
   }
   result.trees = { original: originalTree, final: finalTree }
   return result
