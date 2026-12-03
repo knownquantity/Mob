@@ -34,6 +34,8 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
   const s = { ...DEFAULTS, ...settings }
   const keyDir = path.join(BENCH, 'keys', taskId)
   const task = readJson(path.join(keyDir, 'task.json'))
+  // The dollar cap: settings.maxDollars (null for none), else task.json's.
+  const maxDollars = s.maxDollars !== undefined ? s.maxDollars : task.budget?.maxDollars ?? null
   const stateFile = path.join(runDir, 'state.json')
   const eventsFile = path.join(runDir, 'events.jsonl')
   const work = path.join(runDir, 'work')
@@ -48,7 +50,7 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
     // whose recording must match task.json.
     const { repo } = await prepareTask(keyDir, work)
     git(path.dirname(agent), ['clone', '-q', '-o', 'mob', path.join(repo, '.mob', 'gate.git'), agent])
-    state = { taskId, taskVersion: task.taskVersion, model: provider.model, settings: s, startedAt: new Date().toISOString(), activeMs: 0, clock: [], budgetMs: s.budgetMinutes * 60e3, step: 0, calls: [], attempts: [], counts: { calls: 0, landed: 0, refused: {}, runner: {} }, failedInARow: 0, opened: [], pending: null, stop: null }
+    state = { taskId, taskVersion: task.taskVersion, model: provider.model, settings: s, startedAt: new Date().toISOString(), activeMs: 0, clock: [], budgetMs: s.budgetMinutes * 60e3, maxDollars, dollars: 0, step: 0, calls: [], attempts: [], counts: { calls: 0, landed: 0, refused: {}, runner: {} }, failedInARow: 0, opened: [], pending: null, stop: null }
     save()
     event({ event: 'prepared', task: taskId, taskVersion: task.taskVersion })
     if (beforeLoop) {
@@ -122,6 +124,11 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
   while (!state.stop) {
     if (state.pending) { await push(); continue }
     if (state.activeMs >= state.budgetMs) { state.stop = 'budget'; save(); event({ event: 'stop', reason: 'budget' }); break }
+    // A call already running is paid for even if it is cut off, so the cap
+    // is checked before each call: no call starts that could cost more than
+    // is left, judging by the most any call has cost so far.
+    const dearest = Math.max(0, ...state.calls.map((c) => c.dollars ?? 0))
+    if (state.maxDollars != null && state.dollars + dearest > state.maxDollars) { state.stop = 'dollars'; save(); event({ event: 'stop', reason: 'dollars', dollars: state.dollars }); break }
     // Current main, its profile and files.
     const sha = mainSha()
     const tree = exportTree(mob, mob.gate, sha, meta.root)
@@ -161,7 +168,12 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
       } catch (e) { error = e } finally { clearTimeout(timer) }
     })
     state.counts.calls += 1
-    state.calls.push({ step, ms: Date.now() - t0, usage: reply?.usage ?? null, error: error ? String(error.message).slice(0, 300) : null })
+    const dollars = reply ? dollarsOf(reply.usage, s.pricePerMillion) : 0
+    state.calls.push({ step, ms: Date.now() - t0, usage: reply?.usage ?? null, dollars, error: error ? String(error.message).slice(0, 300) : null })
+    state.dollars = (state.dollars ?? 0) + (dollars ?? 0)
+    // A provider that reports no cost, with no prices given, cannot be held
+    // to the cap: stop rather than spend blind.
+    if (dollars == null && state.maxDollars != null) { state.stop = 'no-price'; save(); event({ event: 'stop', reason: 'no-price' }); break }
 
     // Cut off by the budget: the task stops here; not a failed call.
     if (error && byBudget && state.activeMs >= state.budgetMs) { state.stop = 'budget'; save(); event({ event: 'stop', reason: 'budget', cutOff: step }); break }
@@ -198,6 +210,17 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
     await push()
   }
   return state
+}
+
+// What one call cost, in dollars at the model's list price: OpenCode reports
+// it as usage.opencode.list_cost (its usage.cost is 0 within a Go plan),
+// OpenRouter as usage.cost. Otherwise settings.pricePerMillion ({ input,
+// output }, dollars per million tokens) prices the tokens; null if neither.
+export function dollarsOf(usage, pricePerMillion) {
+  const reported = usage?.opencode?.list_cost ?? usage?.cost
+  if (typeof reported === 'number') return reported
+  if (!pricePerMillion || !usage) return null
+  return ((usage.prompt_tokens ?? 0) * pricePerMillion.input + (usage.completion_tokens ?? 0) * pricePerMillion.output) / 1e6
 }
 
 // Current main against the original: the product of every landing's

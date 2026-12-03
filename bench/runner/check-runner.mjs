@@ -7,7 +7,8 @@
 //   2. resume:  the run is killed in the middle of a push and resumed; nothing
 //               is lost or counted twice
 //   3. budget:  the budget stops the run on time, cutting off the call in flight
-// Usage: node bench/runner/check-runner.mjs [script|resume|budget ...]
+//   4. dollars: no call starts that could take the run past its dollar cap
+// Usage: node bench/runner/check-runner.mjs [script|resume|budget|dollars ...]
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
@@ -158,6 +159,19 @@ if (!only.length || only.includes('budget')) {
   const last = state.calls.at(-1)
   check('budget: stops at the budget, cutting off the call in flight', state.stop === 'budget' && lastStart < state.budgetMs && state.activeMs >= state.budgetMs && state.activeMs - state.budgetMs < 500 && /budget ran out/.test(last?.error ?? '') && !state.counts.runner['model-error'],
     `budget ${state.budgetMs} ms; ${state.counts.calls} calls of ${CALL} ms; the last started at ${lastStart} ms and was cut off (${last?.error}); stopped at ${state.activeMs} ms, ${state.activeMs - state.budgetMs} ms over; model errors counted: ${state.counts.runner['model-error'] ?? 0}; stop=${state.stop}`)
+}
+
+// ---- 4. the dollar cap ----------------------------------------------------
+if (!only.length || only.includes('dollars')) {
+  const id = 'check-dollars'
+  fresh(id)
+  // Every call costs $0.40 against a $1 cap: after two ($0.80), a third could
+  // take it to $1.20, so it must not start.
+  const script = writeScript(id, [{ reply: 'Thinking about it.', ms: 200, cost: 0.4 }])
+  await startRun([`--task=semver`, `--run=${id}`, `--fake=${script}`, '--settings={"maxDollars":1}', '--finish=no']).done
+  const state = readJson(path.join(RUNS, id, 'semver', 'state.json'))
+  check('dollars: stops before a call could pass the cap', state.stop === 'dollars' && state.counts.calls === 2 && Math.abs(state.dollars - 0.8) < 1e-9 && state.dollars <= state.maxDollars,
+    `cap $${state.maxDollars}; calls of $0.40; ${state.counts.calls} calls made, $${state.dollars.toFixed(2)} spent; a 3rd would reach $1.20, so it did not start; stop=${state.stop}`)
 }
 
 console.log(`\n${results.filter((r) => r.ok).length} of ${results.length} checks passed`)

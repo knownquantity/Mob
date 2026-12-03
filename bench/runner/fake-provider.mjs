@@ -1,6 +1,6 @@
 // A scripted "model" for testing the runner without spending money. Each call
 // takes the next entry of the script:
-//   { reply: '…', ms }          answers after ms milliseconds
+//   { reply: '…', ms, cost }    answers after ms milliseconds, costing cost dollars (default 0)
 //   { reply: '…', ms, waitMs }  as if the provider first waited out an error
 //                               for waitMs (reported, not charged to the clock)
 //   { hang: true }              never answers (the runner's call timeout cuts it off)
@@ -19,7 +19,7 @@ export function makeFakeProvider(script, { positionFile = null } = {}) {
     if (entry.waitMs) { options.onWait?.(entry.waitMs); await sleep(entry.waitMs) }
     await sleep(entry.ms ?? 0)
     if (entry.error) throw new Error(entry.error)
-    return { text: entry.reply, usage: { prompt_tokens: Math.round(JSON.stringify(messages).length / 4), completion_tokens: Math.round(entry.reply.length / 4) }, model: 'fake' }
+    return { text: entry.reply, usage: { prompt_tokens: Math.round(JSON.stringify(messages).length / 4), completion_tokens: Math.round(entry.reply.length / 4), cost: entry.cost ?? 0 }, model: 'fake' }
   }
   return { mode: 'fake', model: 'fake', chat, position: () => position }
 }

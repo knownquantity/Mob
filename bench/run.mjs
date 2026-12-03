@@ -2,7 +2,10 @@
 //   node bench/run.mjs --task=<id> [--budget=60] [--run=<run-id>]
 //   node bench/run.mjs --tasks=all [--budget=60]
 //   node bench/run.mjs --resume=<run-id>
-// Options: --settings='{"callTimeoutMs":20000}' overrides runner settings;
+// Options: --settings='{"callTimeoutMs":20000}' overrides runner settings,
+// such as maxDollars (task.json's budget.maxDollars by default; null for no
+// cap) and pricePerMillion ({"input":…,"output":…}) for a provider that
+// reports no cost;
 // --finish=no skips judging (runner tests only).
 // The model comes from MOB_MODEL_BASE_URL, MOB_MODEL_API_KEY and
 // MOB_MODEL_NAME (OpenAI-compatible), or --fake=<script.json> for a scripted
@@ -48,7 +51,7 @@ for (const taskId of run.tasks) {
   // --finish=no (runner tests only): stop after the loop, without judging.
   if (!run.finish) { console.log(JSON.stringify({ task: taskId, stop: state.stop, counts: state.counts, activeMs: state.activeMs })); continue }
   const result = await finishTask({ taskId, taskDir, state })
-  console.log(JSON.stringify({ task: taskId, stop: state.stop, score: result.score, landed: state.counts.landed, refused: state.counts.refused, runner: state.counts.runner, activeMinutes: Math.round(state.activeMs / 600) / 100 }))
+  console.log(JSON.stringify({ task: taskId, stop: state.stop, score: result.score, landed: state.counts.landed, refused: state.counts.refused, runner: state.counts.runner, activeMinutes: Math.round(state.activeMs / 600) / 100, dollars: result.dollars }))
 }
 
 // A model call cut off by its timeout may leave a request open; do not wait for it.

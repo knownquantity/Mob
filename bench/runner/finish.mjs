@@ -4,8 +4,9 @@
 //   - The official tests run on the original and the final code.
 //   - The original timed against itself must read 1.0× ± 2% (timing.mjs);
 //     otherwise the speed cannot be trusted and the task is not scored.
-//   - A task stopped as incomplete (5 failed model calls in a row) or on an
-//     unfit machine is never scored as a normal result.
+//   - A task stopped as incomplete (5 failed model calls in a row), on an
+//     unfit machine, or for want of a price is never scored as a normal result.
+//     A stop at the dollar cap is scored like a stop at the time budget.
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -20,9 +21,10 @@ export async function finishTask({ taskId, taskDir, state }) {
   const repo = path.join(taskDir, 'work', 'repo')
   const hidden = path.join(taskDir, 'work', 'hidden')
   const tokens = state.calls.reduce((t, c) => ({ input: t.input + (c.usage?.prompt_tokens ?? 0), output: t.output + (c.usage?.completion_tokens ?? 0) }), { input: 0, output: 0 })
-  const base = { task: taskId, taskVersion: task.taskVersion, model: state.model, stop: state.stop, activeMs: state.activeMs, budgetMs: state.budgetMs, counts: state.counts, tokens, calibration: state.calibration ?? null, settings: state.settings, finishedAt: new Date().toISOString() }
-  if (state.stop === 'incomplete' || state.stop === 'machine-unfit') {
-    const result = { ...base, scored: false, score: null, why: state.stop === 'incomplete' ? 'incomplete: 5 failed model calls in a row; rerun once' : 'the original timed against itself was outside 1.0× ± 2%' }
+  const base = { task: taskId, taskVersion: task.taskVersion, model: state.model, stop: state.stop, activeMs: state.activeMs, budgetMs: state.budgetMs, dollars: Math.round((state.dollars ?? 0) * 1e4) / 1e4, maxDollars: state.maxDollars ?? null, counts: state.counts, tokens, calibration: state.calibration ?? null, settings: state.settings, finishedAt: new Date().toISOString() }
+  const UNSCORED = { incomplete: 'incomplete: 5 failed model calls in a row; rerun once', 'machine-unfit': 'the original timed against itself was outside 1.0× ± 2%', 'no-price': 'the provider reported no cost and no prices were given, so the dollar cap could not hold' }
+  if (UNSCORED[state.stop]) {
+    const result = { ...base, scored: false, score: null, why: UNSCORED[state.stop] }
     writeJson(path.join(taskDir, 'result.json'), result)
     return result
   }
