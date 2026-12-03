@@ -282,6 +282,11 @@ Mob/
 ├── examples/
 │   ├── wordfreq/               # A small project to try Mob on
 │   └── wordfreq-py/            # The same, in Python
+├── bench/
+│   ├── README.md               # What MobBench is, how to run it
+│   ├── keys/                   # One folder per library: config, inputs, self-test
+│   ├── runner/                 # One-agent runner, scoring, report
+│   └── results/                # v0.json, leaderboard, charts
 ├── experiments/
 │   ├── commonmark/             # The 20-agent commonmark.js runs: runner, briefs, checks
 │   ├── prettier/               # Prettier speed-up harness
