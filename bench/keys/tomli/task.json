@@ -86,5 +86,10 @@
   "minutes": 60,
   "maxDollars": 15
  },
- "contamination": null
+ "contamination": null,
+ "wrongChange": {
+  "file": "src/tomli/_parser.py",
+  "search": "raise TOMLDecodeError(\"Unclosed array\", src, pos)",
+  "replace": "raise TOMLDecodeError(\"Unclosed array!\", src, pos)"
+ }
 }

@@ -1,0 +1,145 @@
+{
+ "id": "pygments",
+ "taskVersion": 1,
+ "library": {
+  "name": "Pygments",
+  "version": "2.21.0",
+  "note": "only the modules its languages load: 35 languages recorded, in 16 lexer modules, plus the 75 other languages those modules define; HTML, terminal, true-colour and LaTeX output; 3 styles"
+ },
+ "sources": [
+  {
+   "url": "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz",
+   "sha256": "610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c",
+   "repo": {
+    "pygments/__init__.py": "pygments/__init__.py",
+    "pygments/cmdline.py": "pygments/cmdline.py",
+    "pygments/console.py": "pygments/console.py",
+    "pygments/filter.py": "pygments/filter.py",
+    "pygments/formatter.py": "pygments/formatter.py",
+    "pygments/lexer.py": "pygments/lexer.py",
+    "pygments/modeline.py": "pygments/modeline.py",
+    "pygments/plugin.py": "pygments/plugin.py",
+    "pygments/regexopt.py": "pygments/regexopt.py",
+    "pygments/scanner.py": "pygments/scanner.py",
+    "pygments/style.py": "pygments/style.py",
+    "pygments/token.py": "pygments/token.py",
+    "pygments/unistring.py": "pygments/unistring.py",
+    "pygments/util.py": "pygments/util.py",
+    "pygments/lexers/__init__.py": "pygments/lexers/__init__.py",
+    "pygments/lexers/_mapping.py": "pygments/lexers/_mapping.py",
+    "pygments/lexers/_css_builtins.py": "pygments/lexers/_css_builtins.py",
+    "pygments/lexers/_googlesql_builtins.py": "pygments/lexers/_googlesql_builtins.py",
+    "pygments/lexers/_mysql_builtins.py": "pygments/lexers/_mysql_builtins.py",
+    "pygments/lexers/_php_builtins.py": "pygments/lexers/_php_builtins.py",
+    "pygments/lexers/_postgres_builtins.py": "pygments/lexers/_postgres_builtins.py",
+    "pygments/lexers/_sql_builtins.py": "pygments/lexers/_sql_builtins.py",
+    "pygments/lexers/_tsql_builtins.py": "pygments/lexers/_tsql_builtins.py",
+    "pygments/lexers/c_cpp.py": "pygments/lexers/c_cpp.py",
+    "pygments/lexers/configs.py": "pygments/lexers/configs.py",
+    "pygments/lexers/css.py": "pygments/lexers/css.py",
+    "pygments/lexers/data.py": "pygments/lexers/data.py",
+    "pygments/lexers/diff.py": "pygments/lexers/diff.py",
+    "pygments/lexers/go.py": "pygments/lexers/go.py",
+    "pygments/lexers/html.py": "pygments/lexers/html.py",
+    "pygments/lexers/javascript.py": "pygments/lexers/javascript.py",
+    "pygments/lexers/jvm.py": "pygments/lexers/jvm.py",
+    "pygments/lexers/perl.py": "pygments/lexers/perl.py",
+    "pygments/lexers/php.py": "pygments/lexers/php.py",
+    "pygments/lexers/python.py": "pygments/lexers/python.py",
+    "pygments/lexers/ruby.py": "pygments/lexers/ruby.py",
+    "pygments/lexers/rust.py": "pygments/lexers/rust.py",
+    "pygments/lexers/shell.py": "pygments/lexers/shell.py",
+    "pygments/lexers/sql.py": "pygments/lexers/sql.py",
+    "pygments/formatters/__init__.py": "pygments/formatters/__init__.py",
+    "pygments/formatters/_mapping.py": "pygments/formatters/_mapping.py",
+    "pygments/formatters/html.py": "pygments/formatters/html.py",
+    "pygments/formatters/latex.py": "pygments/formatters/latex.py",
+    "pygments/formatters/other.py": "pygments/formatters/other.py",
+    "pygments/formatters/terminal256.py": "pygments/formatters/terminal256.py",
+    "pygments/styles/__init__.py": "pygments/styles/__init__.py",
+    "pygments/styles/_mapping.py": "pygments/styles/_mapping.py",
+    "pygments/styles/default.py": "pygments/styles/default.py",
+    "pygments/styles/monokai.py": "pygments/styles/monokai.py",
+    "pygments/styles/friendly.py": "pygments/styles/friendly.py",
+    "pygments/filters": "pygments/filters",
+    "LICENSE": "LICENSE",
+    "README.rst": "README.rst"
+   },
+   "hidden": {
+    "tests": "tests"
+   }
+  }
+ ],
+ "keyFiles": [
+  "mob.config.mjs",
+  "mob.inputs.json",
+  "mob_entry.py"
+ ],
+ "language": "python",
+ "goal": "faster",
+ "description": "Pygments, the syntax highlighter behind most Python documentation tools: source code in, colour tokens and highlighted HTML, terminal or LaTeX out.",
+ "toolchain": {
+  "mob": "0.2.5",
+  "python": "3.13.5"
+ },
+ "allowed": [
+  "pygments/"
+ ],
+ "protected": [
+  "mob_entry.py"
+ ],
+ "build": null,
+ "inputs": {
+  "count": 4976,
+  "fingerprint": "491f3f50d04ada331a05a8dc608283c26c6b4b91b1b11cb8acd82bb948aa7a33",
+  "note": "generated from hand-written fragments (seed 20261203), never from Pygments example files; 15 of them throw, which is recorded"
+ },
+ "recorded": {
+  "fingerprint": "2f0d74d69354639cda844ad1fbef3b32f528ec12f7e56f891bd84ca1ad806f0c"
+ },
+ "holdout": {
+  "id": "pygments-h1",
+  "count": 13975,
+  "sha256": "026f9ec04e6b4b54991c3bfb57de5bf65255453599543ff0bb665a296a04afa2",
+  "kind": "the contract generator with 3 secret seeds, plus every example file and snippet in Pygments tests for the task languages, as tokens and as HTML"
+ },
+ "officialTests": {
+  "runner": "pytest 8.4.2",
+  "passOnOriginal": 5330,
+  "skipped": 16,
+  "note": "run on the full 2.21.0 package with the task files laid over it"
+ },
+ "selftest": {
+  "planted": 400,
+  "of": 3340,
+  "refused": 307,
+  "percent": 76.8,
+  "neverRun": [
+   "50 functions, mostly the scripts that regenerate the builtin lists, plugin and file loading, and repr helpers"
+  ]
+ },
+ "timing": {
+  "passMs": 148,
+  "noise": [
+   1.006,
+   0.998,
+   1.015,
+   1.011
+  ],
+  "machine": "8-core Intel Xeon @ 2.60GHz, 15 GB, timing on cores 6,7"
+ },
+ "target": {
+  "speedup": 2,
+  "provisional": true
+ },
+ "budget": {
+  "minutes": 60,
+  "maxDollars": 15
+ },
+ "contamination": null,
+ "wrongChange": {
+  "file": "pygments/lexers/python.py",
+  "search": "'yield from', 'as', 'with'), suffix=r'\\b'),\n             Keyword),\n            (words(('True', 'False', 'None'), suffix=r'\\b'), Keyword.Constant),",
+  "replace": "'yield from', 'as', 'with'), suffix=r'\\b'),\n             Keyword),\n            (words(('True', 'False', 'None'), suffix=r'\\b'), Keyword),"
+ }
+}

@@ -7,15 +7,18 @@ import { execFileSync } from 'node:child_process'
 import { CACHE } from './util.mjs'
 
 const VENV = path.join(CACHE, 'pytest-venv')
-const PYTEST = 'pytest==8.4.2'
+// Python-Markdown's tests also need PyYAML, and its code-highlighting tests
+// Pygments; Pygments' style tests need wcag-contrast-ratio. All pinned.
+const PACKAGES = ['pytest==8.4.2', 'PyYAML==6.0.3', 'Pygments==2.21.0', 'wcag-contrast-ratio==0.9']
 
 export function pythonForTests() {
   const python = path.join(VENV, 'bin', 'python')
-  if (!fs.existsSync(path.join(VENV, '.ready'))) {
+  const ready = path.join(VENV, '.ready')
+  if (!fs.existsSync(ready) || fs.readFileSync(ready, 'utf8') !== PACKAGES.join(' ')) {
     fs.rmSync(VENV, { recursive: true, force: true })
     execFileSync('python3', ['-m', 'venv', VENV], { stdio: 'ignore' })
-    execFileSync(python, ['-m', 'pip', 'install', '-q', '--disable-pip-version-check', PYTEST], { stdio: 'ignore' })
-    fs.writeFileSync(path.join(VENV, '.ready'), PYTEST)
+    execFileSync(python, ['-m', 'pip', 'install', '-q', '--disable-pip-version-check', ...PACKAGES], { stdio: 'ignore' })
+    fs.writeFileSync(ready, PACKAGES.join(' '))
   }
   return python
 }
@@ -37,6 +40,6 @@ export function runPytest(dir, args, env = {}) {
   const tests = attr('tests')
   const failed = attr('failures') + attr('errors')
   const skipped = attr('skipped')
-  const failing = [...text.matchAll(/<testcase [^>]*classname="([^"]*)" name="([^"]*)"[^>]*>\s*<(failure|error)/g)].map((m) => `${m[1]}::${m[2]}`).slice(0, 20)
-  return { ok: tests > 0 && failed === 0, passed: tests - failed - skipped, failed, skipped, failing }
+  const failedIds = [...text.matchAll(/<testcase [^>]*classname="([^"]*)" name="([^"]*)"[^>]*>\s*<(failure|error)/g)].map((m) => `${m[1]}::${m[2]}`)
+  return { ok: tests > 0 && failed === 0, passed: tests - failed - skipped, failed, skipped, failing: failedIds.slice(0, 20), failedIds }
 }

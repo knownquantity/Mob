@@ -1,0 +1,130 @@
+{
+ "id": "html5lib",
+ "taskVersion": 1,
+ "library": {
+  "name": "html5lib",
+  "version": "1.1",
+  "dependencies": {
+   "six": "1.17.0",
+   "webencodings": "0.6.1"
+  }
+ },
+ "sources": [
+  {
+   "url": "https://files.pythonhosted.org/packages/ac/b6/b55c3f49042f1df3dcd422b7f224f939892ee94f22abcf503a9b7339eaf2/html5lib-1.1.tar.gz",
+   "sha256": "b2e5b40261e20f354d198eae92afc10d750afb487ed5e50f9c4eaf07c184146f",
+   "repo": {
+    "html5lib/__init__.py": "html5lib/__init__.py",
+    "html5lib/_ihatexml.py": "html5lib/_ihatexml.py",
+    "html5lib/_inputstream.py": "html5lib/_inputstream.py",
+    "html5lib/_tokenizer.py": "html5lib/_tokenizer.py",
+    "html5lib/_trie": "html5lib/_trie",
+    "html5lib/_utils.py": "html5lib/_utils.py",
+    "html5lib/constants.py": "html5lib/constants.py",
+    "html5lib/filters": "html5lib/filters",
+    "html5lib/html5parser.py": "html5lib/html5parser.py",
+    "html5lib/serializer.py": "html5lib/serializer.py",
+    "html5lib/treeadapters": "html5lib/treeadapters",
+    "html5lib/treebuilders": "html5lib/treebuilders",
+    "html5lib/treewalkers": "html5lib/treewalkers",
+    "LICENSE": "LICENSE",
+    "README.rst": "README.rst"
+   },
+   "hidden": {
+    "tests": "html5lib/tests"
+   }
+  },
+  {
+   "url": "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68a0e064b6af791aa332cf192da575fd474ed7d6f16a2/six-1.17.0.tar.gz",
+   "sha256": "ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81",
+   "repo": {
+    "six.py": "six.py"
+   }
+  },
+  {
+   "url": "https://files.pythonhosted.org/packages/d5/a0/8fd707bcb776a7be556bad06a2ea5fb9bd519df78ef8e26f70ccf0f38bff/webencodings-0.6.1.tar.gz",
+   "sha256": "565f9ad031c702dae404e27a099e3e09186a3ab1b9520f06d215502b651fd910",
+   "repo": {
+    "webencodings": "webencodings"
+   }
+  }
+ ],
+ "keyFiles": [
+  "mob.config.mjs",
+  "mob.inputs.json",
+  "mob_entry.py"
+ ],
+ "language": "python",
+ "goal": "faster",
+ "description": "html5lib, the pure-Python HTML parser that follows the HTML standard: it parses any HTML, however broken, exactly as browsers do, and serializes it back.",
+ "toolchain": {
+  "mob": "0.2.5",
+  "python": "3.13.5"
+ },
+ "allowed": [
+  "html5lib/"
+ ],
+ "protected": [
+  "mob_entry.py",
+  "six.pyc",
+  "webencodings/"
+ ],
+ "build": null,
+ "inputs": {
+  "count": 6072,
+  "fingerprint": "1ece4162f76c26dba4ad0006c1557e6cb797b58e8cc53504055922d6caf96bac",
+  "note": "hand-written parser edge cases plus generated documents (seed 20261203); 25 of them throw, which is recorded"
+ },
+ "recorded": {
+  "fingerprint": "e6890308f3cc2fdb993e390c4bc2b03afb5067ea67963b0a33b9f505e4264bce"
+ },
+ "holdout": {
+  "id": "html5lib-h1",
+  "count": 24931,
+  "sha256": "0025bcf1a3d2e0e34d2ba7dbdebe80fbe8253920b22a647a44420b38df6d7564",
+  "kind": "the contract generator with 3 secret seeds, plus every document in the html5lib-tests tree-construction data"
+ },
+ "officialTests": {
+  "runner": "official.py (html5lib-tests tree-construction data)",
+  "passOnOriginal": 1540,
+  "failOnOriginal": 160,
+  "note": "html5lib 1.1 fails 160 of the newer html5lib-tests cases; only tests that pass on the original count"
+ },
+ "selftest": {
+  "planted": 400,
+  "of": 3448,
+  "refused": 307,
+  "percent": 76.8,
+  "neverRun": [
+   "61 functions, mostly the lxml tree builder helpers, narrow-build Python paths, and debug printing"
+  ]
+ },
+ "timing": {
+  "passMs": 177,
+  "noise": [
+   0.996,
+   0.996,
+   0.999,
+   0.998
+  ],
+  "machine": "8-core Intel Xeon @ 2.60GHz, 15 GB, timing on cores 6,7"
+ },
+ "target": {
+  "speedup": 2,
+  "provisional": true
+ },
+ "budget": {
+  "minutes": 60,
+  "maxDollars": 15
+ },
+ "contamination": null,
+ "compiled": [
+  "six.py",
+  "webencodings"
+ ],
+ "wrongChange": {
+  "file": "html5lib/serializer.py",
+  "search": "v = v.replace(\"&\", \"&amp;\")",
+  "replace": "v = v.replace(\"&\", \"&\")"
+ }
+}

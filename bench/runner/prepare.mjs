@@ -8,7 +8,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { fetchPinned, git, mob, readJson, sha256 } from './util.mjs'
+import { CACHE, fetchPinned, git, mob, readJson, sha256 } from './util.mjs'
 
 export function fingerprints(repo) {
   const mobDir = path.join(repo, '.mob')
@@ -41,7 +41,35 @@ export async function prepareTask(keyDir, work, { bugs = 0, env = {}, check = tr
     fs.rmSync(unpacked, { recursive: true, force: true })
   }
   for (const file of task.keyFiles) fs.cpSync(path.join(keyDir, file), path.join(repo, file), { recursive: true })
-  fs.writeFileSync(path.join(repo, '.gitignore'), '__pycache__/\n*.pyc\nnode_modules/\n')
+  // Third-party dependencies (task.json `compiled`) ship as bytecode only, so
+  // the model never edits them and the self-test plants no bugs in them. The
+  // bytes are the same on every run for a given Python minor version.
+  if (task.compiled?.length) {
+    execFileSync('python3', ['-I', '-c', `
+import os, py_compile, sys
+root = sys.argv[1]
+for rel in sys.argv[2:]:
+    full = os.path.join(root, rel)
+    files = [full] if full.endswith('.py') else [os.path.join(d, f) for d, _, fs in os.walk(full) for f in fs if f.endswith('.py')]
+    for f in sorted(files):
+        py_compile.compile(f, cfile=f + 'c', dfile='<dependency>/' + os.path.relpath(f, root), doraise=True, invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH)
+        os.remove(f)
+`, repo, ...task.compiled])
+  }
+  // npm dependencies (task.json `npm`, exact versions), installed once into
+  // the cache without install scripts and linked in; never committed.
+  if (task.npm?.length) {
+    const modules = path.join(CACHE, `npm-${task.id}-${sha256(task.npm.join(' ')).slice(0, 12)}`)
+    if (!fs.existsSync(path.join(modules, '.ready'))) {
+      fs.rmSync(modules, { recursive: true, force: true })
+      fs.mkdirSync(modules, { recursive: true })
+      fs.writeFileSync(path.join(modules, 'package.json'), '{"private":true}\n')
+      execFileSync('npm', ['install', '-q', '--no-audit', '--no-fund', '--ignore-scripts', '--save-exact', ...task.npm], { cwd: modules, stdio: 'ignore' })
+      fs.writeFileSync(path.join(modules, '.ready'), '')
+    }
+    fs.symlinkSync(path.join(modules, 'node_modules'), path.join(repo, 'node_modules'))
+  }
+  fs.writeFileSync(path.join(repo, '.gitignore'), '__pycache__/\nnode_modules\n')
   const dated = { env: { ...process.env, GIT_AUTHOR_DATE: '2026-12-03T00:00:00Z', GIT_COMMITTER_DATE: '2026-12-03T00:00:00Z' } }
   git(repo, ['init', '-q', '-b', 'main'])
   git(repo, ['add', '-A'])

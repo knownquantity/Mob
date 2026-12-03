@@ -1,0 +1,24 @@
+[
+ [
+  "serialize",
+  "򏿿"
+ ],
+ [
+  "serialize",
+  "<p\nc\n>"
+ ],
+ [
+  "fragment",
+  "b",
+  {
+   "container": ""
+  }
+ ],
+ [
+  "walk",
+  ">",
+  {
+   "builder": "E"
+  }
+ ]
+]

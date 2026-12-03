@@ -1,0 +1,94 @@
+{
+ "id": "markdown",
+ "taskVersion": 1,
+ "library": {
+  "name": "Python-Markdown",
+  "version": "3.11.4"
+ },
+ "sources": [
+  {
+   "url": "https://files.pythonhosted.org/packages/1c/ff/8644daa33bfdf552c9cfec8d1fc2c690f57a347808f62c406ac6557329c2/markdown-3.11.4.tar.gz",
+   "sha256": "c911a757f33d64a2578bed2d20c57e007b2aedd8a67bceabd593b31143d54ead",
+   "repo": {
+    "markdown": "markdown",
+    "LICENSE.md": "LICENSE.md",
+    "README.md": "README.md",
+    "pyproject.toml": "pyproject.toml"
+   },
+   "hidden": {
+    "tests": "tests",
+    "Markdown.egg-info": "Markdown.egg-info"
+   }
+  }
+ ],
+ "keyFiles": [
+  "mob.config.mjs",
+  "mob.inputs.json",
+  "mob_entry.py"
+ ],
+ "language": "python",
+ "goal": "faster",
+ "description": "Python-Markdown, the reference Markdown-to-HTML converter for Python, with its bundled extensions (tables, footnotes, table of contents, admonitions…).",
+ "toolchain": {
+  "mob": "0.2.5",
+  "python": "3.13.5"
+ },
+ "allowed": [
+  "markdown/"
+ ],
+ "protected": [
+  "mob_entry.py",
+  "pyproject.toml"
+ ],
+ "build": null,
+ "inputs": {
+  "count": 3228,
+  "fingerprint": "cab927fde48a26c3e575ea465279aa5565e5408f804851e9434b38b00845908f",
+  "note": "generated (seed 20261203) in 5 extension profiles; pathological inputs capped at 600 characters"
+ },
+ "recorded": {
+  "fingerprint": "f2cca70762e9a30407daf4203b35d338ff81d6102c3815073ccf85e3fa682b32"
+ },
+ "holdout": {
+  "id": "markdown-h1",
+  "count": 9608,
+  "sha256": "a2952fb5c5c5a07d3c59cff1ad91220429e40039a605cd06c1513b837b0504b8",
+  "kind": "the contract generator with 3 secret seeds, plus every Markdown document in Python-Markdown tests, in every profile"
+ },
+ "officialTests": {
+  "runner": "pytest 8.4.2",
+  "passOnOriginal": 1253,
+  "skipped": 65
+ },
+ "selftest": {
+  "planted": 400,
+  "of": 2754,
+  "refused": 313,
+  "percent": 78.3,
+  "neverRun": [
+   "46 functions, mostly deprecated APIs, the command line, and extension hooks no profile loads"
+  ]
+ },
+ "timing": {
+  "passMs": 1051,
+  "noise": [
+   0.998,
+   1.004
+  ],
+  "machine": "8-core Intel Xeon @ 2.60GHz, 15 GB, timing on cores 6,7"
+ },
+ "target": {
+  "speedup": 2,
+  "provisional": true
+ },
+ "budget": {
+  "minutes": 60,
+  "maxDollars": 15
+ },
+ "contamination": null,
+ "wrongChange": {
+  "file": "markdown/blockprocessors.py",
+  "search": "etree.SubElement(parent, 'hr')",
+  "replace": "etree.SubElement(parent, 'hr ')"
+ }
+}

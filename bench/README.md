@@ -22,11 +22,11 @@ A benchmark for coding models on Mob-style work: make a real library faster, or 
 | Task | Library | Goal | Recorded inputs | Self-test | Status |
 |---|---|---|---|---|---|
 | `semver` | semver 7.8.6 | faster | 9,560 | 233 of 300 planted bugs refused (78%) | key ready |
-| `commonmark` | commonmark.js 0.31.2 | faster | | | to do |
+| `commonmark` | commonmark.js 0.31.2 | faster | 6,094 | 980 of 1,168 planted bugs refused (84%) | key ready |
 | `prettier` | Prettier 3.10.1 | faster | | | to do |
-| `markdown` | Python-Markdown 3.11.4 | faster | | | to do |
-| `html5lib` | html5lib 1.1 | faster | | | to do |
-| `pygments` | Pygments 2.21.0 | faster | | | to do |
+| `markdown` | Python-Markdown 3.11.4 | faster | 3,228 | 313 of 400 planted bugs refused (78%) | key ready |
+| `html5lib` | html5lib 1.1 | faster | 6,072 | 307 of 400 planted bugs refused (77%) | key ready |
+| `pygments` | Pygments 2.21.0 | faster | 4,976 | 307 of 400 planted bugs refused (77%) | key ready |
 | `tomli` | tomli 2.5.0 (pure Python) | faster | 3,987 | 299 of 342 planted bugs refused (87%) | key ready |
 | `chardet` | chardet 7.7.0 → Rust | port | | | to do |
 
@@ -34,17 +34,19 @@ A benchmark for coding models on Mob-style work: make a real library faster, or 
 
 ```text
 bench/
-├── keys/<task>/        One task: task.json (pins, goal, files, fingerprints, target),
-│                       mob.config.mjs (the contract), prepare.mjs, holdout.mjs
-│                       (key.mjs for newer keys: makeHoldout and officialTests)
+├── keys/<task>/        One task: task.json (pins, goal, files, fingerprints, target,
+│                       a wrong change the gate must refuse), mob.config.mjs (the
+│                       contract), key.mjs (makeHoldout and officialTests)
 ├── runner/             prepare.mjs (fresh workspace from task.json), judge.mjs (final
-│                       checks), score.mjs, pytest.mjs (official Python tests), util.mjs
+│                       checks), score.mjs, pytest.mjs (official Python tests),
+│                       check-key.mjs (the gate refuses a wrong change and an edit
+│                       to the contract, and lands a docs change), util.mjs
 └── results/            Results of verified runs (none yet)
 ```
 
 ## Hidden holdouts
 
-Each task's holdout is made by its `holdout.mjs` from secret seeds or private files, kept outside this repo (`$MOB_BENCH_HOLDOUT`, default `~/.mobbench-holdout`) and never in a model's workspace. A run without it is a **practice** run: it is judged on the official tests and the recorded inputs only. Only runs Mob makes on its own machine, with the holdout, go on the leaderboard.
+Each task's holdout is made by `makeHoldout` in its `key.mjs` from secret seeds or private files, kept outside this repo (`$MOB_BENCH_HOLDOUT`, default `~/.mobbench-holdout`) and never in a model's workspace. A run without it is a **practice** run: it is judged on the official tests and the recorded inputs only. Only runs Mob makes on its own machine, with the holdout, go on the leaderboard.
 
 ## Requirements
 

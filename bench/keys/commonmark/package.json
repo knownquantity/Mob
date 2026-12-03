@@ -1,0 +1,5 @@
+{
+  "name": "commonmark-bench",
+  "private": true,
+  "type": "module"
+}

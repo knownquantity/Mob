@@ -7,7 +7,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { generate } from './mob.config.mjs'
 
-export function makeHoldout(dir) {
+export function makeHoldout(dir, hidden) {
   fs.mkdirSync(dir, { recursive: true })
   const seedsFile = path.join(dir, 'seeds.json')
   if (!fs.existsSync(seedsFile)) fs.writeFileSync(seedsFile, JSON.stringify(Array.from({ length: 5 }, () => crypto.randomInt(1, 2 ** 31))))

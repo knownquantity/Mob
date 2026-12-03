@@ -12,7 +12,10 @@
  * @param {{ original: object, final: object }} official officialTests() on each tree
  */
 export function scoreTask(task, judged, official, port = null) {
-  const broken = Math.max(0, (official.final.failed ?? Infinity) - (official.original.failed ?? 0))
+  // With test ids, a test the original passes and the final fails counts as
+  // broken even if the final also fixes another; without them, the counts.
+  const ids = official.original.failedIds && official.final.failedIds
+  const broken = ids ? official.final.failedIds.filter((id) => !official.original.failedIds.includes(id)).length : Math.max(0, (official.final.failed ?? Infinity) - (official.original.failed ?? 0))
   const failures = []
   if (!judged.recorded.ok) failures.push('recorded outputs differ')
   if (judged.holdout && !judged.holdout.ok) failures.push(`${judged.holdout.differences} hidden outputs differ`)
