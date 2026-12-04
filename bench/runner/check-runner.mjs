@@ -2,7 +2,7 @@
 // model on the semver task (no model calls, no money). Each check prints
 // PASS or FAIL with its evidence.
 //   1. script:  a good change, a wrong change, malformed text, an empty reply,
-//               a hang and DONE; landed/refused counts, the clock and the
+//               OPEN of one function (file:line), a hang and DONE; landed/refused counts, the clock and the
 //               score must match values computed here by hand
 //   2. resume:  the run is killed in the middle of a push and resumed; nothing
 //               is lost or counted twice
@@ -74,6 +74,7 @@ if (!only.length || only.includes('script')) {
     { reply: wrongChange(), ms: CALL },
     { reply: 'I think the parser could be faster if we cached things.', ms: CALL, waitMs: WAIT },
     { reply: '', ms: CALL },
+    { reply: 'OPEN: classes/range.js:1', ms: CALL },
     { hang: true },
     { reply: 'DONE', ms: CALL }
   ])
@@ -84,12 +85,12 @@ if (!only.length || only.includes('script')) {
   const result = fs.existsSync(path.join(RUNS, id, 'semver', 'result.json')) ? readJson(path.join(RUNS, id, 'semver', 'result.json')) : null
   if (code !== 0) console.log(out.slice(-2000))
   const c = state.counts
-  check('script: every reply handled as scripted', state.stop === 'done' && c.calls === 6 && c.landed === 1 && JSON.stringify(c.refused) === '{"changed-output":1}' && JSON.stringify(Object.entries(c.runner).sort()) === JSON.stringify([['empty-reply', 1], ['malformed', 1], ['model-error', 1]]),
-    `stop=${state.stop}, calls=${c.calls} (expected 6), landed=${c.landed} (1), refused=${JSON.stringify(c.refused)} (changed-output 1), runner=${JSON.stringify(c.runner)} (malformed 1, empty-reply 1, model-error 1)`)
+  check('script: every reply handled as scripted', state.stop === 'done' && c.calls === 7 && c.landed === 1 && JSON.stringify(c.refused) === '{"changed-output":1}' && JSON.stringify(Object.entries(c.runner).sort()) === JSON.stringify([['empty-reply', 1], ['malformed', 1], ['model-error', 1], ['opened', 1]]) && JSON.stringify(state.opened) === '["classes/range.js:1"]',
+    `stop=${state.stop}, calls=${c.calls} (expected 7), landed=${c.landed} (1), refused=${JSON.stringify(c.refused)} (changed-output 1), runner=${JSON.stringify(c.runner)} (malformed 1, empty-reply 1, model-error 1, opened 1), opened=${JSON.stringify(state.opened)} (classes/range.js:1)`)
   const model = state.clock.filter((x) => x.what === 'model').map((x) => x.ms)
-  const expectModel = 5 * CALL + HANG
-  check('script: clock', state.activeMs === sum(state.clock.map((x) => x.ms)) && Math.abs(sum(model) - expectModel) < 6 * 250 && sum(state.clock.map((x) => x.waitedMs)) === WAIT && state.activeMs < wall,
-    `activeMs ${state.activeMs} = sum of ${state.clock.length} segments ${sum(state.clock.map((x) => x.ms))}; model time ${sum(model)} ms vs ${expectModel} by hand (5 × ${CALL} + the ${HANG} ms hang cut-off); the ${WAIT} ms provider wait is excluded (waited ${sum(state.clock.map((x) => x.waitedMs))}); pushes ${sum(state.clock.filter((x) => x.what === 'push').map((x) => x.ms))} ms, profiles ${sum(state.clock.filter((x) => x.what === 'profile').map((x) => x.ms))} ms; wall ${wall} ms includes prepare, calibration and judging, which are off the clock`)
+  const expectModel = 6 * CALL + HANG
+  check('script: clock', state.activeMs === sum(state.clock.map((x) => x.ms)) && Math.abs(sum(model) - expectModel) < 7 * 250 && sum(state.clock.map((x) => x.waitedMs)) === WAIT && state.activeMs < wall,
+    `activeMs ${state.activeMs} = sum of ${state.clock.length} segments ${sum(state.clock.map((x) => x.ms))}; model time ${sum(model)} ms vs ${expectModel} by hand (6 × ${CALL} + the ${HANG} ms hang cut-off); the ${WAIT} ms provider wait is excluded (waited ${sum(state.clock.map((x) => x.waitedMs))}); pushes ${sum(state.clock.filter((x) => x.what === 'push').map((x) => x.ms))} ms, profiles ${sum(state.clock.filter((x) => x.what === 'profile').map((x) => x.ms))} ms; wall ${wall} ms includes prepare, calibration and judging, which are off the clock`)
   if (!result) check('script: score', false, 'no result.json')
   else {
     // By hand: S is the hidden-holdout speed if its lower bound is at least 1,

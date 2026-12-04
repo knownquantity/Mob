@@ -17,7 +17,7 @@ import { BENCH, git, readJson, writeJson } from './util.mjs'
 // Files shown in full each turn (the prompt also caps their total size).
 const SHOW_FILES = 3
 
-export const DEFAULTS = { budgetMinutes: 60, callTimeoutMs: 15 * 60e3, maxFailedCalls: 5, maxTokens: 24000, temperature: 0.7 }
+export const DEFAULTS = { budgetMinutes: 60, callTimeoutMs: 15 * 60e3, maxFailedCalls: 5, maxTokens: 64000, temperature: 0.7 }
 
 /**
  * Runs (or resumes) one task in `runDir`.
@@ -138,12 +138,17 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
     if (!profiles.has(sha)) profiles.set(sha, await timed('profile', () => profileTree(repo, tree, { language: task.language })))
     const profile = profiles.get(sha)
     const files = allowedFiles(tree)
-    // Up to SHOW_FILES files in full: the ones the model opened (newest
-    // first, and they stay open), then the hottest allowed files in the
-    // profile. One file at a time made the model re-open the same two files
-    // in turn (semver practice run: 10 of 21 calls).
-    const hot = [...new Set(profile.rows?.map((r) => r.fn.split(' ')[1]?.split(':')[0]).filter((f) => f && isAllowed(f, task.allowed)) ?? [])]
-    const shown = [...new Set([...(state.opened ?? []), ...hot, files[0]?.file])].filter((f) => f && fs.existsSync(path.join(tree, f))).slice(0, SHOW_FILES).map((file) => ({ file, text: fs.readFileSync(path.join(tree, file), 'utf8') }))
+    // Up to SHOW_FILES files: the ones the model opened (newest first, and
+    // they stay open), then the hottest allowed files in the profile. One
+    // file at a time made the model re-open the same two files in turn
+    // (semver practice run: 10 of 21 calls). A file too big to show in full
+    // is shown as the functions at its opened lines (OPEN: file:line), then
+    // at its profiled lines.
+    const at = (ref) => { const m = ref.match(/^(.*?)(?::(\d+))?$/); return { file: m[1], line: m[2] ? Number(m[2]) : null } }
+    const hotRefs = (profile.rows ?? []).map((r) => r.fn.split(' ')[1]).filter(Boolean).map(at).filter((r) => isAllowed(r.file, task.allowed))
+    const openRefs = (state.opened ?? []).map(at)
+    const shown = [...new Set([...openRefs, ...hotRefs, { file: files[0]?.file }].map((r) => r.file))].filter((f) => f && fs.existsSync(path.join(tree, f))).slice(0, SHOW_FILES)
+      .map((file) => ({ file, text: fs.readFileSync(path.join(tree, file), 'utf8'), lines: [...openRefs, ...hotRefs].filter((r) => r.file === file && r.line).map((r) => r.line) }))
     const landed = state.attempts.filter((a) => a.landed)
     const messages = buildMessages({ task, status: { speedup: lastSpeedup(mob), landed }, profile: profile.rows, files, shown, attempts: state.attempts, minutesLeft: (state.budgetMs - state.activeMs) / 60e3 })
 
@@ -192,12 +197,27 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
     const parsed = parseReply(reply.text)
     event({ event: 'reply', step, kind: parsed.kind, usage: reply.usage ?? null })
     if (parsed.kind === 'done') { state.stop = 'done'; save(); event({ event: 'stop', reason: 'done' }); break }
-    if (parsed.kind === 'empty') { record({ step, verdict: 'empty-reply' }); save(); continue }
+    // An empty reply that used every token was all reasoning, cut off by
+    // maxTokens (every empty reply in the first DeepSeek suite, 9 of 205
+    // calls at 24k): told apart, and the model is told why.
+    if (parsed.kind === 'empty') {
+      const outOfTokens = (reply.usage?.completion_tokens ?? 0) >= s.maxTokens
+      record({ step, verdict: outOfTokens ? 'out-of-tokens' : 'empty-reply', detail: outOfTokens ? `your reasoning used all ${s.maxTokens} output tokens before you wrote a reply; think less and reply sooner` : '' })
+      save()
+      continue
+    }
     if (parsed.kind === 'malformed') { record({ step, verdict: 'malformed', detail: `no SEARCH/REPLACE blocks, OPEN or DONE found; reply began: ${reply.text.slice(0, 200)}` }); save(); continue }
     if (parsed.kind === 'open') {
-      const ok = isAllowed(parsed.file, task.allowed) && fs.existsSync(path.join(tree, parsed.file))
-      if (ok) state.opened = [parsed.file, ...(state.opened ?? []).filter((f) => f !== parsed.file)].slice(0, SHOW_FILES - 1)
-      record({ step, verdict: ok ? 'opened' : 'not-allowed-file', detail: ok ? parsed.file : `${parsed.file} is not an allowed file` })
+      // OPEN: file or OPEN: file:line (one function of a big file). The
+      // newest opened refs stay shown, in at most SHOW_FILES - 1 files.
+      const file = parsed.file.replace(/:\d+$/, '')
+      const ok = isAllowed(file, task.allowed) && fs.existsSync(path.join(tree, file))
+      if (ok) {
+        const opened = [parsed.file, ...(state.opened ?? []).filter((r) => r !== parsed.file)]
+        const keep = [...new Set(opened.map((r) => r.replace(/:\d+$/, '')))].slice(0, SHOW_FILES - 1)
+        state.opened = opened.filter((r) => keep.includes(r.replace(/:\d+$/, ''))).slice(0, 6)
+      }
+      record({ step, verdict: ok ? 'opened' : 'not-allowed-file', detail: ok ? parsed.file : `${file} is not an allowed file` })
       save()
       continue
     }
