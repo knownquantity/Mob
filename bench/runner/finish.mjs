@@ -2,7 +2,8 @@
 //   - The hidden holdout is rebuilt from the private store ($MOB_BENCH_HOLDOUT)
 //     and must match task.json's sha256; without the store the run is practice.
 //   - The official tests run on the original and the final code.
-//   - The original timed against itself must read 1.0× ± 2% (timing.mjs);
+//   - The original timed against itself must read 1.0× ± 2% (timing.mjs,
+//     up to three tries);
 //     otherwise the speed cannot be trusted and the task is not scored.
 //   - A task stopped as incomplete (5 failed model calls in a row), on an
 //     unfit machine, or for want of a price is never scored as a normal result.
@@ -12,7 +13,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { judgeTask } from './judge.mjs'
 import { scoreTask } from './score.mjs'
-import { selfTiming } from './timing.mjs'
+import { calibrate } from './timing.mjs'
 import { BENCH, HOLDOUT, readJson, sha256, writeJson } from './util.mjs'
 
 export async function finishTask({ taskId, taskDir, state }) {
@@ -38,7 +39,7 @@ export async function finishTask({ taskId, taskDir, state }) {
   }
   const judged = await judgeTask({ repo, holdoutInputs })
   const official = { original: await key.officialTests(judged.trees.original, hidden), final: await key.officialTests(judged.trees.final, hidden) }
-  const selfCheck = await selfTiming(repo, holdoutInputs)
+  const selfCheck = await calibrate(repo, holdoutInputs)
   const scored = scoreTask(task, judged, official)
   const { trees, ...judgedOut } = judged
   const result = {

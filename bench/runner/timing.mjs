@@ -108,13 +108,14 @@ export async function selfTiming(repo, holdoutInputs = null) {
 }
 
 /**
- * Before a run: the original against itself on the recorded inputs must read
- * 1.0× ± 2%. A noisy machine gets three tries.
+ * Before a run, and again when judging: the original against itself must read
+ * 1.0× ± 2% (on the recorded inputs, or the hidden ones when given). A noisy
+ * machine gets three tries, so one stray reading does not cost a whole run.
  */
-export async function calibrate(repo) {
+export async function calibrate(repo, holdoutInputs = null) {
   const tries = []
   for (let i = 0; i < 3; i++) {
-    const r = await selfTiming(repo)
+    const r = await selfTiming(repo, holdoutInputs)
     tries.push(r.readings)
     if (r.ok) return { ok: true, readings: r.readings, tries: tries.length }
   }
