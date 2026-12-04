@@ -69,11 +69,14 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
   // Adds the time `fn` takes to the clock (minus any time the provider spent
   // waiting out its own errors, which the model is not charged for).
   // Every segment is also kept in state.clock, so the total can be checked.
-  const timed = async (what, fn) => {
+  // maxMs caps what a segment charges: a model call charges no more than its
+  // deadline, even when the machine slept through it and its timer fired
+  // late (tomli: a 5-hour orb pause was charged to one call).
+  const timed = async (what, fn, maxMs = Infinity) => {
     const t0 = Date.now()
     let waited = 0
     try { return await fn((ms) => { waited += ms }) } finally {
-      const ms = Math.max(0, Date.now() - t0 - waited)
+      const ms = Math.min(maxMs, Math.max(0, Date.now() - t0 - waited))
       state.activeMs += ms
       state.clock.push({ what, ms, waitedMs: waited })
     }
@@ -166,7 +169,7 @@ export async function runTask({ taskId, runDir, provider, settings = {}, beforeL
           new Promise((_, reject) => { cutOff = reject; arm() })
         ])
       } catch (e) { error = e } finally { clearTimeout(timer) }
-    })
+    }, Math.min(s.callTimeoutMs, budgetLeft))
     state.counts.calls += 1
     const dollars = reply ? dollarsOf(reply.usage, s.pricePerMillion) : 0
     state.calls.push({ step, ms: Date.now() - t0, usage: reply?.usage ?? null, dollars, error: error ? String(error.message).slice(0, 300) : null })
